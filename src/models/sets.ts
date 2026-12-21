@@ -8,6 +8,7 @@ import {
 import { scale, numberLine, setPreview } from "../draw/sets.ts";
 import { slider, segments, watchPlot, type Model } from "../ui/controls.ts";
 import { icon } from "../ui/icons.ts";
+import { setNotes } from "../content.ts";
 export const sets: Model = {
   id: "sets",
   topic: "集合",
@@ -23,8 +24,22 @@ export const sets: Model = {
     let items = defaults(),
       op = 0;
     root.innerHTML = `<section class="board"><div class="toolbar"><h2>动态数轴</h2><button class="reset">${icon("reset")}重置</button></div>
-<div class="plot draggable"></div><div class="legend">可拖动端点　● 包含　○ 不含</div><output></output></section>
-<section class="panel"><h2>集合运算</h2>${segments(ops, op)}<div class="edit"></div><p class="hint">点击开闭按钮切换端点。左端大于右端时为空集，端点相等时只有双闭区间保留该点。</p></section>`;
+<div class="plot draggable"></div><div class="legend">可拖动端点　● 包含　○ 不含</div><output class="readout"></output></section>
+<section class="panel"><h2>集合运算</h2>${segments(ops, op)}<div class="edit"></div><p class="hint">点击开闭按钮切换端点。区间为空时，可用滑块调回端点。</p>
+<section class="set-guide" aria-label="集合知识速查"></section></section>`;
+    const guide = root.querySelector(".set-guide")!;
+    for (const { title, lines } of setNotes) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = title;
+      details.append(summary);
+      for (const line of lines) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        details.append(p);
+      }
+      guide.append(details);
+    }
     const edit = root.querySelector<HTMLElement>(".edit")!;
     const plot = watchPlot(root.querySelector(".plot")!, (w) =>
       numberLine(w, items[0], items[1], combine(items[0], items[1], op)),
@@ -110,7 +125,9 @@ export const sets: Model = {
     edit.innerHTML = items
       .map(
         (item, i) =>
-          `<div class="interval"><strong></strong>${(["l", "r"] as const)
+          `<div class="interval"><strong class="readout"></strong>${(
+            ["l", "r"] as const
+          )
             .map((side) => {
               const name = side === "l" ? "左端" : "右端";
               return `<div class="endpoint"><span>${name}</span>${slider((i ? "B " : "A ") + name, item[side], -10, 10, 1)}<b></b><button></button></div>`;

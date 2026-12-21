@@ -26,7 +26,7 @@ export const lineModel: Model = {
   mount(root) {
     let k = 1;
     root.innerHTML = `<section class="board"><div class="plot"></div></section>
-      <section class="panel">${slider("斜率", k, -5, 5, 0.1)}<output></output></section>`;
+      <section class="panel">${slider("斜率", k, -5, 5, 0.1)}<output class="readout"></output></section>`;
     const input = root.querySelector("input")!;
     const plot = watchPlot(root.querySelector(".plot")!, w => drawLine(w, k));
     function update() {
@@ -40,6 +40,16 @@ export const lineModel: Model = {
   }
 };
 ```
+
+## 动态数值与布局稳定性
+
+1. 在 `.board` 或 `.panel` 内给动态读数加 `.readout`。它按字号预留一行并留出字形空间，`output` 默认两行。用 `--lines` 指定所需行数，用 `@container` 适应分栏后的实际宽度。根据最长合法值设计，不能依赖初始值或只设置最小高度。
+2. 标签和数字分开。固定按钮和端点读数的列宽，数字采用等宽数字特性。两个根可以在逗号后换行，单个根保持完整。常用宽度下所有有效数字都应直接可见。用户放大文字时允许局部滚动，禁止省略、裁切或降低计算精度来换取空间。
+3. 输入值保留原精度。一次状态更新计算一次，文字和图形共享同一份解。用 `textContent` 更新读数，保留滑块和指针捕获节点。手动输入可扩展量程，拖动中保持上下限和步长不变。错误和提示共用预留区域。
+4. 在 `tests/stability.spec.mjs` 复用 `measure` 和 `drag`。先定位控件，等字体和布局就绪，使用真实指针事件往返拖动。再用精确输入补足正负跨零、长小数、空集、根数变化、退化和错误恢复。旋转、主动滚动或展开讲解后重新建立基准。
+5. 每帧比较全部滑块、画板、绘图区、结果栏和面板的位置及尺寸，同时核对滚动偏移和页面高度。任何一项相对基准的最大变化须小于 0.5 CSS 像素。检查读数无溢出、控件未被替换、数值和图形确实发生变化。WebKit 与 Chromium 均覆盖手机横竖屏、深浅主题和 320 像素窄屏。
+
+构建后用 `npm run e2e -- tests/stability.spec.mjs` 单独复测。发布前运行 `npm run check`，检查每组日志中的帧数与最大位移。
 
 ## 检查清单
 

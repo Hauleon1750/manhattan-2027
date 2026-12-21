@@ -1,0 +1,215 @@
+import { test, expect } from "@playwright/test";
+
+// Follow every animation frame, including frames between Playwright actions.
+// Page extent and scroll offsets expose shifts hidden by scroll anchoring.
+async function measure(page, interact) {
+  const stop = await page
+    .locator(".experiment")
+    .evaluateHandle(async (root) => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      const boxes = [
+        ...root.querySelectorAll(
+          ".board, .plot, output, .panel, input[type=range]",
+        ),
+      ];
+      const readouts = root.querySelectorAll(
+        ".readout, .endpoint b, input[type=text]",
+      );
+      const positions = () => [
+        scrollX,
+        scrollY,
+        document.documentElement.scrollHeight,
+        ...boxes.flatMap((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return [x, y, width, height];
+        }),
+      ];
+      const initial = positions();
+      const result = { frames: 0, shift: 0, overflow: "", replaced: false };
+      let frame;
+      function sample() {
+        result.frames++;
+        const changes = positions().map((v, i) => Math.abs(v - initial[i]));
+        result.shift = Math.max(result.shift, ...changes);
+        result.replaced ||= boxes.some((el) => !el.isConnected);
+        for (const el of readouts) {
+          if (
+            el.scrollWidth > el.clientWidth + 1 ||
+            el.scrollHeight > el.clientHeight + 1
+          ) {
+            result.overflow ||= el.value || el.textContent || el.className;
+          }
+        }
+        frame = requestAnimationFrame(sample);
+      }
+      sample();
+      return async () => {
+        await new Promise(requestAnimationFrame);
+        cancelAnimationFrame(frame);
+        return result;
+      };
+    });
+  await interact();
+  const stats = await stop.evaluate((finish) => finish());
+  await stop.dispose();
+  expect(stats.replaced).toBe(false);
+  expect(stats.overflow).toBe("");
+  expect(stats.frames).toBeGreaterThan(2);
+  expect(stats.shift, JSON.stringify(stats)).toBeLessThan(0.5);
+  return stats;
+}
+
+// Dispatch exact boundaries that a pointer can skip without focusing fields
+// or asking the browser to scroll them into view during a measurement.
+async function input(page, selector, values) {
+  await page.locator(selector).evaluateAll(async (els, values) => {
+    els.forEach((el, i) => {
+      el.value = String(values[i]);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await new Promise(requestAnimationFrame);
+  }, values);
+}
+
+async function drag(page, slider) {
+  await slider.evaluate((el) => {
+    const top = el.getBoundingClientRect().top;
+    scrollBy(0, top - innerHeight * (innerWidth < innerHeight ? 0.72 : 0.5));
+  });
+  const { x, y, width, height } = await slider.boundingBox();
+  const point = (fraction) => [x + width * fraction, y + height / 2];
+  const bounds = await slider.evaluate((el) => [el.min, el.max, el.step]);
+  const states = new Set();
+  const paths = new Set();
+  return measure(page, async () => {
+    await page.mouse.move(...point(0.08));
+    await page.mouse.down();
+    try {
+      for (const fraction of [
+        0.15, 0.24, 0.32, 0.42, 0.5, 0.64, 0.78, 0.92, 0.8, 0.65, 0.5, 0.35,
+        0.2, 0.08,
+      ]) {
+        await page.mouse.move(...point(fraction));
+        const step = await slider.evaluate(async (el) => {
+          await new Promise(requestAnimationFrame);
+          return {
+            bounds: [el.min, el.max, el.step],
+            value: el.value,
+            svg: document.querySelector(".plot svg").innerHTML,
+          };
+        });
+        expect(step.bounds).toEqual(bounds);
+        states.add(step.value);
+        paths.add(step.svg);
+      }
+    } finally {
+      await page.mouse.up();
+    }
+    expect(states.size).toBeGreaterThan(6);
+    expect(paths.size).toBeGreaterThan(3);
+  });
+}
+
+async function layouts(page, route, run) {
+  test.setTimeout(120000);
+  const { width, height } = page.viewportSize();
+  const sizes = [[width, height, "light"]];
+  if (width < height) sizes.push([height, width, "dark"], [320, 640, "dark"]);
+  await page.goto("./#" + route);
+  await expect(page.locator(".plot svg")).toBeVisible();
+  for (const [w, h, theme] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await page.locator(".reset").evaluate((btn) => btn.click());
+    const results = await run();
+    const frames = results.reduce((sum, r) => sum + r.frames, 0);
+    const shift = Math.max(...results.map((r) => r.shift));
+    console.log(
+      route,
+      w + "×" + h,
+      theme,
+      frames + " 帧，最大位移 " + shift + " CSS px",
+    );
+  }
+}
+
+test("函数连续拖动、变号、长小数和零点换行时滑块与面板位置稳定", async ({
+  page,
+}) => {
+  await layouts(page, "curve", async () => {
+    const sliders = page.getByRole("slider");
+    await expect(sliders).toHaveCount(3);
+    const fields = ".coeff input[type=text]";
+    const results = [];
+    for (const i of [2, 1, 0]) {
+      if (i === 0) await input(page, fields, [-99.123456, -2, -3]);
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(
+      await measure(page, async () => {
+        for (const [coeffs, result] of [
+          [[1, -2, -3], "-1，3"],
+          [[1, -2, 1], "重根"],
+          [[1, -2, 2], "无实零点"],
+          [[-0.1, -2, -3], "-18.3666002653，-1.63339973466"],
+          [[-99.123456, -99.123456, -99.123456], "无实零点"],
+          [[0.000001, 99.999999, -99.999999], "-100000000"],
+          [[99.999999, 99.999999, -0.0001], "9.99999010002e-7"],
+          [[99.999999, 0.000231, 0], "-0.0000023100000231，0"],
+          [[0, 1, -3], "3"],
+          [[0, 0, 1], "无实零点"],
+          [[0, 0, 0], "全体实数"],
+          [[300, "-", "0.0000001"], "全体实数"],
+        ]) {
+          await input(page, fields, coeffs);
+          await expect(page.locator("output")).toContainText(result);
+        }
+        await expect(page.getByRole("alert")).toContainText("a、b、c 输入无效");
+        await page.locator(".reset").evaluate((btn) => btn.click());
+        await expect(page.locator("output")).toContainText("-1，3");
+      }),
+    );
+    return results;
+  });
+});
+
+test("集合端点跨零、空集和分段差集保持滑块位置", async ({ page }) => {
+  await layouts(page, "sets", async () => {
+    const sliders = page.getByRole("slider");
+    await expect(sliders).toHaveCount(4);
+    const results = [];
+    const fields = ".endpoint input";
+    for (const slider of await sliders.all()) {
+      await input(page, fields, [-10, 10, -8, 9]);
+      results.push(await drag(page, slider));
+    }
+    results.push(
+      await measure(page, async () => {
+        await page
+          .getByText("A 差 B", { exact: true })
+          .evaluate((btn) => btn.click());
+        for (const [endpoints, result] of [
+          [[-10, 10, -8, 9], "∪"],
+          [[-10, -9, 0, 10], "[-10, -9)"],
+          [[10, -10, -1, 3], "空集"],
+          [[-1, 10, 1, 2], "∪"],
+          [[1, 1, 0, 10], "空集"],
+        ]) {
+          await input(page, fields, endpoints);
+          await expect(page.locator("output")).toContainText(result);
+        }
+        for (const btn of await page
+          .locator(".endpoint button, .segments button, .reset")
+          .all()) {
+          await btn.evaluate(async (el) => {
+            el.click();
+            await new Promise(requestAnimationFrame);
+          });
+        }
+      }),
+    );
+    return results;
+  });
+});

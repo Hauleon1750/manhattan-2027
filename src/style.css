@@ -477,18 +477,41 @@ footer {
 .panel {
   padding: 24px;
   min-width: 0;
+  container-type: inline-size;
+  font-variant-numeric: tabular-nums;
 }
 .toolbar button {
   font-size: 0.9rem;
   flex-shrink: 0;
 }
-.formula,
-output,
-.interval strong,
-.coeff label,
-dd {
+.readout,
+.coeff label {
   font-family: var(--serif);
+}
+/* Reserve lines by available width, independent of the value or its sign.
+   Leave room for glyphs and keep enlarged text reachable by scrolling. */
+.readout {
+  display: block;
+  min-inline-size: 0;
+  line-height: 1.35;
+  block-size: calc(var(--lines, 1) * 1.35em + var(--extra, 4px));
+  align-content: safe center;
   overflow-wrap: anywhere;
+  overflow: auto;
+}
+.formula {
+  flex: 1;
+  --lines: 2;
+}
+@container (width < 24rem) {
+  .experiment .formula {
+    font-size: 1.06rem;
+  }
+}
+@container (width < 19rem) {
+  .formula {
+    --lines: 3;
+  }
 }
 .plot {
   margin: 15px 0 4px;
@@ -502,15 +525,41 @@ dd {
   text-align: center;
 }
 output {
-  display: block;
+  --lines: 2;
+  --extra: 12px;
   background: var(--sand);
-  padding: 14px 12px;
+  padding: 0 12px;
   font-size: 1.2rem;
   text-align: center;
   border-radius: 6px;
   margin-top: 16px;
   font-weight: bold;
   color: var(--green);
+}
+.roots {
+  display: flex;
+  justify-content: safe center;
+  align-items: safe center;
+  gap: 0.7em;
+}
+.roots > :first-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.root-values > span {
+  display: inline-block;
+  white-space: nowrap;
+}
+@container (width < 21rem) {
+  .board output {
+    font-size: 1.06rem;
+    padding-inline: 6px;
+  }
+}
+@container (width < 19rem) {
+  .board output {
+    font-size: 1rem;
+  }
 }
 .segments {
   margin: 18px 0 20px;
@@ -549,14 +598,35 @@ output {
   align-items: center;
   gap: 10px;
   margin: 8px 0;
-  grid-template-columns: 2.1em 1fr 2em auto;
+  grid-template-columns: 2.1em 1fr 2em 4.25rem;
 }
 .endpoint button {
   font-size: 0.9rem;
-  min-width: 66px;
+  padding-inline: 4px;
+  white-space: nowrap;
 }
 .endpoint b {
   text-align: center;
+  white-space: nowrap;
+}
+.set-guide {
+  margin-top: 16px;
+}
+.set-guide details {
+  border-top: 1px solid var(--border);
+}
+.set-guide summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  font-family: var(--serif);
+  font-weight: bold;
+}
+.set-guide p {
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 0.95rem;
 }
 input[type="range"] {
   margin: 0;
@@ -564,7 +634,7 @@ input[type="range"] {
   height: 44px;
 }
 .coeff {
-  grid-template-columns: 16px 1fr 44px 108px;
+  grid-template-columns: 16px 1fr 44px 6.5rem;
   accent-color: var(--blue);
   margin: 14px 0;
 }
@@ -574,7 +644,7 @@ input[type="range"] {
 }
 input[type="text"] {
   width: 100%;
-  padding: 6px;
+  padding: 6px 3px;
   height: 44px;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -583,6 +653,15 @@ input[type="text"] {
 }
 input[aria-invalid="true"] {
   border-color: var(--rust);
+}
+.coeff-note {
+  display: grid;
+}
+.coeff-note > * {
+  grid-area: 1 / 1;
+}
+.coeff-note .error:not(:empty) + .hint {
+  visibility: hidden;
 }
 .error {
   color: var(--rust);
@@ -601,8 +680,22 @@ dt {
   white-space: nowrap;
   color: var(--muted);
 }
+.properties div {
+  align-items: center;
+}
 dd {
   text-align: right;
+}
+.properties .vertex {
+  --lines: 2;
+}
+@container (width < 20rem) {
+  .properties div {
+    padding-block: 4px;
+  }
+  .properties dd {
+    --lines: 2;
+  }
 }
 @media (hover: hover) {
   .card:hover {
@@ -876,7 +969,6 @@ dd {
     margin: 6px 0;
   }
   .coeff {
-    grid-template-columns: 14px 1fr 44px 96px;
     gap: 7px;
   }
   .tabs {
@@ -942,7 +1034,6 @@ dd {
   }
   .coeff {
     gap: 6px;
-    grid-template-columns: 13px 1fr 44px 90px;
   }
 }
 @media (max-width: 840px) and (min-height: 491px) {
@@ -961,7 +1052,8 @@ dd {
     max-height: 29vh;
   }
   .experiment input,
-  .experiment button {
+  .experiment button,
+  .set-guide summary {
     scroll-margin-top: 55vh;
   }
   .board button {
