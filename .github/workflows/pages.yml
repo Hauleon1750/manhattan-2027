@@ -41,8 +41,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     permissions:
+      actions: read
       pages: write
       id-token: write
       contents: read
@@ -64,14 +65,54 @@ jobs:
       - name: 验证线上版本
         env:
           SITE_URL: ${{ steps.release.outputs.page_url }}
-        run: |
-          for i in {1..24}; do
-            revision=$(curl -fsSL --max-time 10 "${SITE_URL%/}/revision.txt?rev=$GITHUB_SHA" || true)
-            if [[ "$revision" == "$GITHUB_SHA" ]]; then exit 0; fi
-            sleep 5
-          done
-          exit 1
+          EXPECTED_SHA: ${{ github.sha }}
+        run: bash scripts/verify-release.sh
       - name: 线上手机回归
         run: npm run e2e -- --project=android --retries=2
         env:
           SITE_URL: ${{ steps.release.outputs.page_url }}
+      - name: 查找上次通过验收的主分支版本
+        if: failure() && steps.release.outcome == 'success'
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/pages.yml/runs?branch=main&status=success&per_page=100" > "$RUNNER_TEMP/runs.json"
+          jq -r --arg repo "$GITHUB_REPOSITORY" '
+            [.workflow_runs[] | select(.head_repository.full_name == $repo and (.event == "push" or .event == "workflow_dispatch"))]
+            | sort_by(.updated_at) | last
+            | if . then "run=\(.id)\nsha=\(.head_sha)" else empty end
+          ' "$RUNNER_TEMP/runs.json" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: failure() && steps.previous.outputs.run != ''
+        id: fetch
+        with:
+          name: github-pages
+          path: previous
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run }}
+      - name: 核对恢复包版本
+        if: failure() && steps.fetch.outcome == 'success'
+        id: validate
+        env:
+          EXPECTED_SHA: ${{ steps.previous.outputs.sha }}
+        run: test "$(tar -xOf previous/artifact.tar ./revision.txt)" = "$EXPECTED_SHA"
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.validate.outcome == 'success'
+        id: backup
+        with:
+          name: rollback-${{ github.run_attempt }}
+          path: previous/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - uses: actions/deploy-pages@v4
+        if: failure() && steps.backup.outcome == 'success'
+        id: restore
+        with:
+          artifact_name: rollback-${{ github.run_attempt }}
+      - name: 验证已恢复版本
+        if: failure() && steps.restore.outcome == 'success'
+        env:
+          SITE_URL: ${{ steps.restore.outputs.page_url }}
+          EXPECTED_SHA: ${{ steps.previous.outputs.sha }}
+        run: bash scripts/verify-release.sh

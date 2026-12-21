@@ -52,7 +52,7 @@ function featureCards() {
     models
       .map(
         (m) =>
-          `<a class="card" href="#${m.id}"><div class="copy"><small>${chapter(m.chapter)} · ${m.id === "sets" ? "集合" : "函数"}</small><h3>${m.title}</h3><p>${m.description}</p><span>${icon("play")}开始实验</span></div><div class="sketch">${m.preview()}</div></a>`,
+          `<a class="card" href="#${m.id}"><div class="copy"><small>${chapter(m.chapter)} · ${m.topic}</small><h3>${m.title}</h3><p>${m.description}</p><span>${icon("play")}开始实验</span></div><div class="sketch">${m.preview()}</div></a>`,
       )
       .join("") +
     "</div>"

@@ -35,7 +35,7 @@ export function graph(
   const dx = step(xmax, compact ? 5 : Math.max(2, Math.floor(width / 86))),
     dy = step(ymax, compact ? 3 : Math.floor(height / 60));
   function tick(n: number) {
-    return Math.abs(n) >= 10000 ? n.toExponential(0).replace("+", "") : n;
+    return Math.abs(n) >= 10000 ? n.toExponential().replace("+", "") : n;
   }
   for (let i = -Math.floor(xmax / dx); i <= xmax / dx; i++) {
     const x = X(i * dx);

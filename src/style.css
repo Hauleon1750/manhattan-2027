@@ -1039,3 +1039,20 @@ dd {
     grid-template-columns: 58% 42%;
   }
 }
+.draggable {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.draggable circle {
+  cursor: grab;
+}
+.draggable:active circle {
+  cursor: grabbing;
+}
+@media (min-width: 841px) {
+  nav a {
+    min-width: 44px;
+    justify-content: center;
+  }
+}

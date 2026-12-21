@@ -20,6 +20,7 @@ export default defineConfig({
   projects: [
     {
       name: "mini",
+      grepInvert: /窄屏和横屏边界尺寸/,
       use: {
         browserName: "webkit",
         viewport: { width: 375, height: 812 },
@@ -40,6 +41,7 @@ export default defineConfig({
     },
     {
       name: "desktop",
+      grepInvert: /窄屏和横屏边界尺寸/,
       use: { browserName: "chromium", viewport: { width: 1366, height: 900 } },
     },
   ],

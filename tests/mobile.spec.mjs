@@ -136,3 +136,84 @@ test("函数绘图、滑块、输入与退化", async ({ page }, info) => {
   await action(page.locator(".reset"), info);
   await expect(output).toContainText("-1，3");
 });
+test("数轴拖动、读数与缩放", async ({ page }, info) => {
+  await page.goto("./#sets");
+  const handle = page.locator(".plot circle").first();
+  await expect(handle).toBeVisible();
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2,
+    y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 45, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("slider", { name: "A 左端" })).not.toHaveValue(
+    "-3",
+  );
+  await action(page.locator(".reset"), info);
+  await expect(page.locator("output")).toContainText("(-1, 1)");
+  const size = page.viewportSize();
+  await page.setViewportSize({ width: size.height, height: size.width });
+  await expect(page.locator("output")).toContainText("(-1, 1)");
+  await fit(page);
+});
+test("小数重根、非法输入和切换恢复", async ({ page }, info) => {
+  await page.goto("./#lab");
+  await action(page.locator(".tabs button").last(), info);
+  for (const [id, value] of [
+    ["a", "0.1"],
+    ["b", "0.6"],
+    ["c", "0.9"],
+  ])
+    await page.locator("#num-" + id).fill(value);
+  await expect(page.locator("output")).toContainText("-3（重根）");
+  await expect(page.locator("dd").first()).toHaveText("0");
+  await expect(page.locator("dd").last()).toHaveText("x = -3");
+  await page.locator("#num-a").fill("0.0000001");
+  await expect(page.getByRole("alert")).toContainText("输入无效");
+  await expect(page.locator("output")).toContainText("-3（重根）");
+  await action(page.locator(".tabs button").first(), info);
+  await expect(page.locator("output")).toContainText("(-1, 1)");
+  await action(page.locator(".tabs button").last(), info);
+  await expect(page.locator("#num-a")).toHaveValue("1");
+});
+test("窄屏和横屏边界尺寸", async ({ page }, info) => {
+  test.setTimeout(60000);
+  for (const [width, height] of [
+    [320, 640],
+    [390, 844],
+    [414, 896],
+    [568, 320],
+    [667, 375],
+    [844, 390],
+    [915, 412],
+    [844, 1050],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const id of ["home", "lab", "curve", "catalog"]) {
+      await page.goto("./#" + id);
+      await expect(page.locator("h1")).toHaveText(
+        {
+          home: "数学超级工厂",
+          lab: "自由实验室",
+          curve: "二次函数与零点",
+          catalog: "知识目录",
+        }[id],
+      );
+      await fit(page);
+      const bad = await page
+        .locator("nav a,main button,main input")
+        .evaluateAll((elements) =>
+          elements
+            .filter(
+              (e) =>
+                e.getBoundingClientRect().height < 44 ||
+                e.getBoundingClientRect().width < 44,
+            )
+            .map((e) => e.textContent),
+        );
+      expect(bad, width + "×" + height + " " + id).toEqual([]);
+    }
+  }
+});

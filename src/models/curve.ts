@@ -4,6 +4,7 @@ import { slider, watchPlot, type Model } from "../ui/controls.ts";
 import { icon } from "../ui/icons.ts";
 export const curve: Model = {
   id: "curve",
+  topic: "函数",
   chapter: 2,
   title: "二次函数与零点",
   description: "改变函数系数，探索图像与零点的关系。",
