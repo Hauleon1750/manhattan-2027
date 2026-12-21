@@ -1,5 +1,5 @@
 import { defineConfig } from "@playwright/test";
-const online = process.env.SITE_URL;
+const online = process.env.SITE_URL?.replace(/\/?$/, "/");
 export default defineConfig({
   testDir: "tests",
   testMatch: "**/*.spec.mjs",

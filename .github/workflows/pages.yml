@@ -17,11 +17,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      index_sha256: ${{ steps.version.outputs.index_sha256 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -31,8 +33,11 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run e2e
       - name: 记录已验证版本
-        run: echo "$GITHUB_SHA" > dist/revision.txt
-      - uses: actions/upload-pages-artifact@v3
+        id: version
+        run: |
+          echo "$GITHUB_SHA" > dist/revision.txt
+          echo "index_sha256=$(sha256sum dist/index.html | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: dist
@@ -51,24 +56,25 @@ jobs:
       name: github-pages
       url: ${{ steps.release.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - id: release
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
       - name: 验证线上版本
         env:
           SITE_URL: ${{ steps.release.outputs.page_url }}
           EXPECTED_SHA: ${{ github.sha }}
+          EXPECTED_INDEX: ${{ needs.test.outputs.index_sha256 }}
         run: bash scripts/verify-release.sh
       - name: 线上手机回归
-        run: npm run e2e -- --project=android --retries=2
+        run: npm run e2e -- --project=mini --project=android --retries=2
         env:
           SITE_URL: ${{ steps.release.outputs.page_url }}
       - name: 查找上次通过验收的主分支版本
@@ -83,7 +89,7 @@ jobs:
             | sort_by(.updated_at) | last
             | if . then "run=\(.id)\nsha=\(.head_sha)" else empty end
           ' "$RUNNER_TEMP/runs.json" >> "$GITHUB_OUTPUT"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: failure() && steps.previous.outputs.run != ''
         id: fetch
         with:
@@ -96,8 +102,10 @@ jobs:
         id: validate
         env:
           EXPECTED_SHA: ${{ steps.previous.outputs.sha }}
-        run: test "$(tar -xOf previous/artifact.tar ./revision.txt)" = "$EXPECTED_SHA"
-      - uses: actions/upload-artifact@v4
+        run: |
+          test "$(tar -xOf previous/artifact.tar ./revision.txt)" = "$EXPECTED_SHA"
+          echo "index_sha256=$(tar -xOf previous/artifact.tar ./index.html | sha256sum | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure() && steps.validate.outcome == 'success'
         id: backup
         with:
@@ -105,7 +113,7 @@ jobs:
           path: previous/artifact.tar
           retention-days: 1
           if-no-files-found: error
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
         if: failure() && steps.backup.outcome == 'success'
         id: restore
         with:
@@ -114,5 +122,6 @@ jobs:
         if: failure() && steps.restore.outcome == 'success'
         env:
           SITE_URL: ${{ steps.restore.outputs.page_url }}
+          EXPECTED_INDEX: ${{ steps.validate.outputs.index_sha256 }}
           EXPECTED_SHA: ${{ steps.previous.outputs.sha }}
         run: bash scripts/verify-release.sh

@@ -8,7 +8,7 @@
 
 ## 上线前跟踪
 
-- 完成目标 GitHub 仓库授权，核实主分支远端 SHA、Actions 验收、Pages 服务和恢复机制。
+- 每次发布核实主分支远端 SHA、Actions 验收、Pages 服务和恢复机制。
 - 在 iPhone 13 mini Safari 及 Android Chrome 真机核对安全区、横竖屏、软键盘和触摸拖动。
 - 为接近重根或尺度悬殊的零点评估局部放大视图。
 
