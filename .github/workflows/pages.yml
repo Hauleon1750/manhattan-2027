@@ -1,0 +1,77 @@
+name: 数学测试与发布
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium webkit
+      - run: npm run e2e
+      - name: 记录已验证版本
+        run: echo "$GITHUB_SHA" > dist/revision.txt
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+          retention-days: 30
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - id: release
+        uses: actions/deploy-pages@v4
+      - name: 验证线上版本
+        env:
+          SITE_URL: ${{ steps.release.outputs.page_url }}
+        run: |
+          for i in {1..24}; do
+            revision=$(curl -fsSL --max-time 10 "${SITE_URL%/}/revision.txt?rev=$GITHUB_SHA" || true)
+            if [[ "$revision" == "$GITHUB_SHA" ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: 线上手机回归
+        run: npm run e2e -- --project=android --retries=2
+        env:
+          SITE_URL: ${{ steps.release.outputs.page_url }}
