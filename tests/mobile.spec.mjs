@@ -564,3 +564,51 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
     }
   }
 });
+test("最短射线的无穷标记、端点和行名互不遮挡", async ({ page }, info) => {
+  if (info.project.use.hasTouch)
+    await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./#sets");
+  await action(page.getByLabel("A 左端负无穷"), info);
+  await action(page.getByLabel("B 右端正无穷"), info);
+  await page.getByRole("slider", { name: "A 右端" }).fill("-10");
+  await page.getByRole("slider", { name: "B 左端" }).fill("10");
+  await action(page.getByRole("button", { name: "并集", exact: true }), info);
+  const labels = page.locator(".plot [data-row] text");
+  await expect(labels).toHaveText([
+    "A",
+    "−∞",
+    "-10",
+    "B",
+    "10",
+    "+∞",
+    "解",
+    "−∞",
+    "+∞",
+  ]);
+  const issues = await labels.evaluateAll(async (nodes) => {
+    await document.fonts.ready;
+    const bad = [];
+    const bounds = nodes[0].ownerSVGElement.viewBox.baseVal;
+    const boxes = nodes.map((node) => node.getBBox());
+    for (const [i, a] of boxes.entries()) {
+      if (
+        a.x < 0 ||
+        a.y < 0 ||
+        a.x + a.width > bounds.width ||
+        a.y + a.height > bounds.height
+      )
+        bad.push(nodes[i].textContent);
+      for (const [j, b] of boxes.slice(0, i).entries()) {
+        if (
+          a.x < b.x + b.width &&
+          b.x < a.x + a.width &&
+          a.y < b.y + b.height &&
+          b.y < a.y + a.height
+        )
+          bad.push([nodes[i].textContent, nodes[j].textContent]);
+      }
+    }
+    return bad;
+  });
+  expect(issues).toEqual([]);
+});

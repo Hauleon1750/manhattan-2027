@@ -74,6 +74,8 @@ export function numberLine(
     ' 185l5 4-5 4" stroke="var(--axis)"/>';
   function row(items: Interval[], i: number, title: string, col: string) {
     const y = rowY(i);
+    // Keep the endpoint labels clear of the row name, even with tall CJK fonts.
+    const labelY = y - 18;
     s += `<g data-row="${title}">`;
     s +=
       label(17, y + 5, title, col, 15) +
@@ -84,13 +86,13 @@ export function numberLine(
     for (const item of items) {
       if (empty(item)) continue;
       const { l, r } = item;
-      const spread = r !== l && x(r) - x(l) < 32 ? 7 : 0;
-      if (l === -Infinity) s += label(29, y - 13, "−∞", col);
-      else if (i < 2) s += label(x(l) - spread, y - 13, l, col);
-      if (r === Infinity) s += label(w - 14, y - 13, "+∞", col);
-      else if (i < 2 && r !== l) s += label(x(r) + spread, y - 13, r, col);
+      const spread = r !== l && x(r) - x(l) < 32 ? 9 : 0;
+      if (l === -Infinity) s += label(32, labelY, "−∞", col);
+      else if (i < 2) s += label(x(l) - spread, labelY, l, col);
+      if (r === Infinity) s += label(w - 14, labelY, "+∞", col);
+      else if (i < 2 && r !== l) s += label(x(r) + spread, labelY, r, col);
       if (l === -Infinity && r === Infinity)
-        s += label(w / 2, y - 13, "ℝ", col, 15);
+        s += label(w / 2, labelY, "ℝ", col, 15);
     }
     s += "</g>";
   }
