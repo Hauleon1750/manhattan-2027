@@ -698,8 +698,9 @@ output {
 .answer-title {
   margin-right: 0.35em;
 }
-.inequality-panel .segments {
-  margin-top: 12px;
+.inequality-panel .segments,
+.inequality-panel .coeff {
+  margin-block: 12px;
 }
 .inequality-panel .segments button {
   font-family: var(--serif);
@@ -728,18 +729,17 @@ output {
   .board .inequality-result {
     --lines: 3;
     font-size: 1rem;
+    margin-top: 6px;
     padding-inline: 5px;
   }
 }
-@container (width < 19rem) {
+@container (width < 18rem) {
   .board .inequality-result {
     --lines: 4;
   }
   .discriminant {
     --lines: 2;
   }
-}
-@container (width < 18rem) {
   .inequality-panel .roots {
     --lines: 3;
   }

@@ -271,6 +271,38 @@ test("不等式四种关系联动图像、数轴、解集和退化步骤", async
   await expect(roots).toHaveText("零点 -1，3");
   await expect(delta).toHaveText("判别式 Δ = 16");
   await expect(steps).toContainText("两根外侧为正");
+  if (info.project.use.hasTouch) {
+    // Pin the board and put the four choices just below it. All three
+    // sliders must still be reachable above the fixed bottom navigation.
+    const covered = await page.evaluate(async () => {
+      const board = document.querySelector(".inequality-board");
+      const choices = document.querySelector(".segments");
+      scrollBy(
+        0,
+        choices.getBoundingClientRect().top - board.offsetHeight - 12,
+      );
+      await new Promise(requestAnimationFrame);
+      const top = board.getBoundingClientRect().bottom;
+      const bottom = document.querySelector("nav").getBoundingClientRect().top;
+      return [
+        ...document.querySelectorAll(
+          ".segments button, .coeff input, .coeff button",
+        ),
+      ]
+        .filter((el) => {
+          const r = el.getBoundingClientRect();
+          return (
+            r.top < top ||
+            r.bottom > bottom ||
+            !el.contains(
+              document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2),
+            )
+          );
+        })
+        .map((el) => el.id || el.getAttribute("aria-label"));
+    });
+    expect(covered).toEqual([]);
+  }
   await shot(page, info, "inequality");
   for (const [label, symbol, result, outside, included] of [
     ["大于零", ">", "(-∞, -1) ∪ (3, +∞)", true, false],
