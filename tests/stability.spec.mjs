@@ -10,7 +10,7 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range]",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button",
         ),
       ];
       const readouts = root.querySelectorAll(
@@ -254,6 +254,40 @@ test("不等式双栏画板在公式换行临界宽度完整显示三项和关�
       await expect(page.locator(".answer")).toContainText("[-0.");
     });
   }
+});
+
+test("集合无界开关、两段补集、全轴和射线拖动保持布局稳定", async ({ page }) => {
+  await layouts(page, "sets", async () => {
+    const press = async (name) =>
+      page.getByRole("button", { name, exact: true }).evaluate(async (el) => {
+        el.click();
+        await new Promise(requestAnimationFrame);
+      });
+    const changes = await measure(page, async () => {
+      await input(page, ".endpoint input", [-10, 10, -10, 10]);
+      for (const [button, expected] of [
+        ["A 的补集", "ℝ ∖ A = (-∞, -10) ∪ [10, +∞)"],
+        ["A 左端负无穷", "ℝ ∖ A = [10, +∞)"],
+        ["A 右端点闭合", "ℝ ∖ A = (10, +∞)"],
+        ["A 右端正无穷", "ℝ ∖ A = ∅（空集）"],
+        ["B 的补集", "ℝ ∖ B = (-∞, -10] ∪ (10, +∞)"],
+        ["B 右端正无穷", "ℝ ∖ B = (-∞, -10]"],
+        ["B 左端负无穷", "ℝ ∖ B = ∅（空集）"],
+        ["交集", "A ∩ B = ℝ"],
+        ["A 右端正无穷", "A ∩ B = (-∞, 10]"],
+        ["A 的补集", "ℝ ∖ A = (10, +∞)"],
+      ]) {
+        await press(button);
+        await expect(page.locator("output")).toHaveText(expected);
+      }
+    });
+    const motion = await drag(
+      page,
+      page.getByRole("slider", { name: "A 右端" }),
+    );
+    await expect(page.locator(".plot .ray")).toHaveCount(4);
+    return [changes, motion];
+  });
 });
 
 test("集合端点跨零、空集和分段差集保持滑块位置", async ({ page }) => {

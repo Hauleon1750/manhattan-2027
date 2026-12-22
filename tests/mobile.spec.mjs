@@ -162,6 +162,38 @@ test("集合无界端点、补集、有限端点恢复和重置", async ({ page 
   await expect(result).toHaveText("ℝ ∖ A = ℝ");
   await fit(page);
 });
+test("集合射线只允许拖动有限端点，箭头不吸附到边界刻度", async ({
+  page,
+}, info) => {
+  await page.goto("./#sets");
+  await action(page.getByLabel("A 左端负无穷"), info);
+  const finite = page.getByRole("slider", { name: "A 右端" });
+  await finite.fill("-10");
+  await page.locator(".board").evaluate((el) => el.scrollIntoView());
+  const a = page.locator('.plot [data-row="A"]');
+  const zero = await page
+    .locator(".plot svg > text")
+    .filter({ hasText: /^0$/ })
+    .boundingBox();
+  async function moveToZero(handle) {
+    const box = await handle.boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width / 2, y);
+    await page.mouse.down();
+    await page.mouse.move(zero.x + zero.width / 2, y, { steps: 6 });
+    await page.mouse.up();
+  }
+  await moveToZero(a.locator(".ray"));
+  await expect(finite).toHaveValue("-10");
+  await moveToZero(a.locator("circle"));
+  await expect(finite).toHaveValue("0");
+  await expect(page.locator(".interval strong").first()).toHaveText(
+    "A = (-∞, 0)",
+  );
+  await expect(page.locator("output")).toHaveText("A ∩ B = (-1, 0)");
+  await expect(a.locator(".ray")).toHaveCount(1);
+  await fit(page);
+});
 test("函数绘图、滑块、输入与退化", async ({ page }, info) => {
   await action(page.locator('.card[href="#curve"]'), info);
   const output = page.locator("output");
