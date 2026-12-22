@@ -508,7 +508,9 @@ footer {
     font-size: 1.06rem;
   }
 }
-@container (width < 19rem) {
+/* Leave room for one six-decimal term per line, including the wider
+   fallback fonts and the larger heading just above the 24rem breakpoint. */
+@container (width < 26rem) {
   .formula {
     --lines: 3;
   }
@@ -559,6 +561,14 @@ output {
 @container (width < 19rem) {
   .board output {
     font-size: 1rem;
+  }
+}
+@container (width < 18rem) {
+  .roots {
+    /* Give each root the full width, with a separate line for the label. */
+    flex-direction: column;
+    gap: 0;
+    --lines: 3;
   }
 }
 .segments {
