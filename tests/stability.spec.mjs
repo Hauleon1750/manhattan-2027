@@ -10,7 +10,7 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, output, .panel, input[type=range]",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range]",
         ),
       ];
       const readouts = root.querySelectorAll(
@@ -169,6 +169,59 @@ test("函数连续拖动、变号、长小数和零点换行时滑块与面板�
         await expect(page.getByRole("alert")).toContainText("a、b、c 输入无效");
         await page.locator(".reset").evaluate((btn) => btn.click());
         await expect(page.locator("output")).toContainText("-1，3");
+      }),
+    );
+    return results;
+  });
+});
+
+test("不等式连续拖动、切换关系、长端点和解集换行时保持布局稳定", async ({
+  page,
+}) => {
+  await layouts(page, "inequality", async () => {
+    const fields = ".coeff input[type=text]";
+    const sliders = page.getByRole("slider");
+    const buttons = page.locator(".segments button");
+    const results = [];
+    for (const i of [2, 1, 0]) {
+      if (i === 0) await input(page, fields, [-99.123456, -2, -3]);
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(
+      await measure(page, async () => {
+        for (const [coeffs, op, answer] of [
+          [[1, -2, -3], 0, "(-∞, -1) ∪ (3, +∞)"],
+          [[99.999999, 0.000231, 0], 0, "(-∞, -0.0000023100000231) ∪ (0, +∞)"],
+          [
+            [0.000003, 99.993333, 0.000103],
+            1,
+            "(-∞, -33331111] ∪ [-0.00000103006867468, +∞)",
+          ],
+          [
+            [99.999999, 99.999999, -0.0001],
+            1,
+            "(-∞, -1.000001] ∪ [9.99999010002e-7, +∞)",
+          ],
+          [[-99.123456, -99.123456, -99.123456], 1, "∅（空集）"],
+          [[0.000001, 100, 0.000001], 2, "(-100000000, -1e-8)"],
+          [[-0.1, -2, -3], 3, "(-∞, -18.3666002653] ∪ [-1.63339973466, +∞)"],
+          [[0.1, 0.6, 0.9], 3, "{-3}"],
+          [[1, -2, 1], 0, "(-∞, 1) ∪ (1, +∞)"],
+          [[1, -2, 2], 0, "ℝ（全体实数）"],
+          [[0, -2, 1], 3, "[0.5, +∞)"],
+          [[0, 0, 0], 2, "∅（空集）"],
+          [[300, "-", "0.0000001"], 1, "ℝ（全体实数）"],
+        ]) {
+          await input(page, fields, coeffs);
+          await buttons.nth(op).evaluate(async (el) => {
+            el.click();
+            await new Promise(requestAnimationFrame);
+          });
+          await expect(page.locator(".answer")).toHaveText(answer);
+        }
+        await expect(page.getByRole("alert")).toContainText("a、b、c 输入无效");
+        await page.locator(".reset").evaluate((btn) => btn.click());
+        await expect(page.locator(".answer")).toHaveText("(-∞, -1) ∪ (3, +∞)");
       }),
     );
     return results;
