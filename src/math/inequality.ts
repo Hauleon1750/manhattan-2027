@@ -10,6 +10,14 @@ export type InequalitySolution = Solution & {
   positive: boolean;
 };
 
+export function matchesSign(
+  sign: number,
+  positive: boolean,
+  inclusive: boolean,
+) {
+  return sign === 0 ? inclusive : sign === (positive ? 1 : -1);
+}
+
 export function solveInequality(
   a: number,
   b: number,
@@ -30,7 +38,7 @@ export function solveInequality(
   const cuts = [-Infinity, ...roots, Infinity];
   const intervals: Interval[] = [];
   signs.forEach((sign, i) => {
-    if (sign === 0 ? inclusive : sign > 0 === positive)
+    if (matchesSign(sign, positive, inclusive))
       appendCell(intervals, cuts[i], cuts[i + 1], false);
     if (inclusive && i < roots.length)
       appendCell(intervals, roots[i], roots[i], true);

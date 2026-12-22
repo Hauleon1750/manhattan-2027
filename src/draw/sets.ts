@@ -1,5 +1,5 @@
 import type { Interval } from "../math/sets.ts";
-import { empty } from "../math/sets.ts";
+import { contains, empty } from "../math/sets.ts";
 import { line, dot, label, svg, blue, rust, green } from "./svg.ts";
 export function scale(width: number) {
   const unit = (width - 64) / 20;
@@ -10,6 +10,39 @@ export function scale(width: number) {
     y: (row: number) => 38 + row * 59,
   };
 }
+// The numeric scale belongs to the caller. Finite endpoints use the same
+// open/closed markers on the draggable axis and the inequality sign chart.
+export function intervalRow(
+  items: Interval[],
+  x: (value: number) => number,
+  y: number,
+  color: string,
+  marks: number[] = [],
+) {
+  const points = new Set(marks);
+  let drawing = "";
+  for (const item of items) {
+    if (empty(item)) continue;
+    const { l, r } = item;
+    if (l < r) drawing += line(x(l), y, x(r), y, color, 4);
+    for (const end of [l, r]) {
+      if (Number.isFinite(end)) points.add(end);
+      else {
+        const dx = end < 0 ? 7 : -7;
+        drawing += `<path class="ray" d="M${x(end) + dx} ${y - 5}L${x(end)} ${y}l${dx} 5" stroke="${color}" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>`;
+      }
+    }
+  }
+  for (const end of points)
+    drawing += dot(
+      x(end),
+      y,
+      color,
+      items.some((item) => contains(item, end)),
+    );
+  return drawing;
+}
+
 export function numberLine(
   w: number,
   a: Interval,
@@ -37,12 +70,11 @@ export function numberLine(
       line(35, y, w - 7, y, "var(--grid)", 1, "3 3");
     if (!items.length || items.every(empty))
       s += label(w / 2, y + 6, "∅", col, 20);
-    for (const item of items) {
-      if (empty(item)) continue;
-      const { l, r, lc, rc } = item;
-      s += line(x(l), y, x(r), y, col, 4) + dot(x(l), y, col, lc);
-      if (r !== l) s += dot(x(r), y, col, rc);
-      if (i < 2) {
+    s += intervalRow(items, x, y, col);
+    if (i < 2) {
+      for (const item of items) {
+        if (empty(item)) continue;
+        const { l, r } = item;
         const spread = r !== l && x(r) - x(l) < 32 ? 7 : 0;
         s += label(x(l) - spread, y - 13, l, col);
         if (r !== l) s += label(x(r) + spread, y - 13, r, col);

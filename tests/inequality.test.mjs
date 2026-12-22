@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { solveInequality, solutionText } from "../src/math/inequality.ts";
 import { contains, empty } from "../src/math/sets.ts";
 
+import { graph } from "../src/draw/curve.ts";
+import { signLine } from "../src/draw/inequality.ts";
+
 const ops = [">", "≥", "<", "≤"];
 const answers = (a, b, c) =>
   ops.map((op) => solutionText(solveInequality(a, b, c, op).intervals));
@@ -104,7 +107,7 @@ test("142,884 次代入核对四种关系，并检查区间规范、根的归属
           }
           if (roots !== "all")
             for (const x of roots)
-              assert.equal(includes(x), op.includes("≥") || op.includes("≤"));
+              assert.equal(includes(x), op === "≥" || op === "≤");
           for (let n = -24; n <= 24; n++) {
             const x = n / 4,
               y = a * x * x + b * x + c;
@@ -113,4 +116,40 @@ test("142,884 次代入核对四种关系，并检查区间规范、根的归属
           }
         }
   assert.equal(checks, 142884);
+});
+
+test("图像和数轴共用端点开闭，无界区间使用箭头，单点只画一次", () => {
+  for (const [coefs, op, arrows, points, solid] of [
+    [[1, -2, -3], ">", 2, 2, false],
+    [[1, -2, -3], "≤", 0, 2, true],
+    [[1, -2, 1], ">", 2, 1, false],
+    [[1, -2, 1], "≤", 0, 1, true],
+    [[1, -2, 1], "≥", 2, 1, true],
+    [[1, 0, 1], "<", 0, 0, false],
+    [[0, -2, 3], "≥", 1, 1, true],
+    [[0, 0, 0], "≤", 2, 0, false],
+    [[0, 0, 1], "≤", 0, 0, false],
+    [[0.000001, 100, 0.000001], "<", 0, 2, false],
+  ]) {
+    const s = solveInequality(...coefs, op);
+    for (const w of [260, 313, 620]) {
+      const axis = signLine(w, s);
+      const plot = graph(w, ...coefs, s);
+      assert.doesNotMatch(axis + plot, /NaN|Infinity|undefined/);
+      assert.equal((axis.match(/<circle/g) || []).length, points);
+      assert.equal((axis.match(/class="ray"/g) || []).length, arrows);
+      assert.equal(
+        (axis.match(/fill="var\(--paper\)"/g) || []).length,
+        solid ? 0 : points,
+      );
+      assert.equal(
+        (plot.match(/fill="var\(--paper\)"/g) || []).length,
+        solid ? 0 : points,
+      );
+      assert.equal(
+        (plot.match(/class="selected-curve"/g) || []).length,
+        s.intervals.filter((i) => i.l < i.r).length,
+      );
+    }
+  }
 });

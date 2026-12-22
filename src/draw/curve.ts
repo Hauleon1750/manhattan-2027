@@ -1,5 +1,6 @@
 import type { Solution } from "../math/curve.ts";
-import { line, dot, label, svg, blue, rust } from "./svg.ts";
+import { contains, type Interval } from "../math/sets.ts";
+import { line, dot, label, svg, blue, rust, green } from "./svg.ts";
 function step(extent: number, ticks: number) {
   const unit = 10 ** Math.floor(Math.log10(extent / ticks));
   return [1, 2, 5, 10].find((n) => n * unit >= extent / ticks)! * unit;
@@ -9,13 +10,17 @@ export function graph(
   a: number,
   b: number,
   c: number,
-  solution: Solution,
+  solution: Solution & { intervals?: Interval[] },
   compact = false,
   local = false,
 ) {
-  const { vertex, roots } = solution;
+  const { vertex, roots, intervals } = solution;
   const zeros = roots === "all" ? [] : roots;
-  const height = compact ? 154 : Math.min(355, Math.max(232, width * 0.62));
+  const height = compact
+    ? 154
+    : intervals
+      ? Math.min(300, Math.max(162, width * 0.51))
+      : Math.min(355, Math.max(232, width * 0.62));
   const xmax = local
     ? 5
     : Math.max(
@@ -73,17 +78,31 @@ export function graph(
     l = Math.max(l, vertex[0] - radius);
     r = Math.min(r, vertex[0] + radius);
   }
-  if (l < r) {
+  function path(l: number, r: number) {
     const mid = (l + r) / 2,
       control = 2 * f(mid) - (f(l) + f(r)) / 2;
-    s += `<path d="M${X(l)} ${Y(f(l))} Q${X(mid)} ${Y(control)} ${X(r)} ${Y(f(r))}" stroke="${blue}" stroke-width="2.7"/>`;
+    return `M${X(l)} ${Y(f(l))} Q${X(mid)} ${Y(control)} ${X(r)} ${Y(f(r))}`;
   }
-  if (vertex) s += dot(X(vertex[0]), Y(vertex[1]), blue, true, compact ? 3 : 4);
-  for (const z of zeros) s += dot(X(z), Y(0), rust, true, compact ? 3.5 : 4.3);
+  if (l < r)
+    s += `<path d="${path(l, r)}" stroke="${blue}" stroke-width="2.7"/>`;
+  for (const interval of intervals ?? []) {
+    const start = Math.max(l, interval.l),
+      end = Math.min(r, interval.r);
+    if (start < end)
+      s += `<path class="selected-curve" d="${path(start, end)}" stroke="${green}" stroke-width="4"/>`;
+  }
+  if (vertex && !intervals)
+    s += dot(X(vertex[0]), Y(vertex[1]), blue, true, compact ? 3 : 4);
+  for (const z of zeros) {
+    const solid = !intervals || intervals.some((i) => contains(i, z));
+    s += dot(X(z), Y(0), intervals ? green : rust, solid, compact ? 3.5 : 4.3);
+  }
   return svg(
     width,
     height,
     s + '<g class="ticks">' + labels + "</g>",
-    "函数图像，虚线为二次函数对称轴，棕色圆点表示实零点",
+    intervals
+      ? "函数图像，绿色粗线表示满足不等式的部分，实心点包含零点，空心点排除零点"
+      : "函数图像，虚线为二次函数对称轴，棕色圆点表示实零点",
   );
 }
