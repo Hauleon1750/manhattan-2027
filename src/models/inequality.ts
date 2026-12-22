@@ -27,7 +27,6 @@ function steps([a, b, c]: Coefficients, op: Relation, s: InequalitySolution) {
       "直接判断 " + c + " " + op + " 0 是否成立。",
       s.intervals.length ? "恒成立，取全体实数。" : "恒不成立，解集为空集。",
     ];
-  const take = "取" + (s.positive ? "正" : "负") + "值区间";
   const boundary = s.inclusive ? "包含零点。" : "不含零点。";
   if (s.delta === undefined)
     return [
@@ -46,12 +45,12 @@ function steps([a, b, c]: Coefficients, op: Relation, s: InequalitySolution) {
         ? "条件恒成立，取全体实数。"
         : "条件恒不成立，解集为空集。",
     ];
+  const outside = s.positive ? a > 0 : a < 0;
   if (s.delta === 0) {
-    const bothSides = s.positive === a > 0;
     return [
       "Δ = 0，图像与 x 轴相切。",
       a > 0 ? "重根两侧都为正。" : "重根两侧都为负。",
-      bothSides
+      outside
         ? s.inclusive
           ? "两侧和重根都满足，取全体实数。"
           : "取两侧，排除重根。"
@@ -61,9 +60,9 @@ function steps([a, b, c]: Coefficients, op: Relation, s: InequalitySolution) {
     ];
   }
   return [
-    "Δ > 0，有两个不同的实零点。",
+    "Δ > 0，两个实零点按 x₁ < x₂ 排列。",
     a > 0 ? "两根外侧为正，内侧为负。" : "两根外侧为负，内侧为正。",
-    take + "，" + boundary,
+    (outside ? "取两根外侧，" : "取两根之间，") + boundary,
   ];
 }
 
@@ -97,7 +96,7 @@ export const inequality: Model = {
       <h2>函数系数</h2>
       ${coefficientInputs(values)}
       <div class="roots readout">${rootValues}</div>
-      <p class="hint">绿色粗线标出解集。数轴按零点顺序分段，不按距离绘制。上方的正负号表示函数值的符号。实心点包含，空心点不含。数值最多显示 12 位有效数字。</p>
+      <p class="hint">绿色粗线标出解集，实心点包含，空心点不含。数轴按零点顺序分段，不按距离绘制。上方的正负号表示函数值的符号。数值最多显示 12 位有效数字，端点取舍按舍入前的零点判断。</p>
       <section class="set-guide" aria-label="不等式解题指导">
         <details class="working" open><summary>本题解法</summary><ol>
           <li><span class="readout"></span></li><li><span class="readout"></span></li><li><span class="readout"></span></li>

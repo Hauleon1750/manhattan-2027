@@ -672,6 +672,13 @@ output {
   color: var(--muted);
   font-size: 0.93rem;
 }
+/* The comparison and its right-hand zero can push a third term onto
+   another line with the larger two-column heading and a wide serif font. */
+@container (width < 29rem) {
+  .inequality-board .formula {
+    --lines: 3;
+  }
+}
 .ineq-facts .kind {
   white-space: nowrap;
 }

@@ -228,6 +228,34 @@ test("不等式连续拖动、切换关系、长端点和解集换行时保持�
   });
 });
 
+test("不等式双栏画板在公式换行临界宽度完整显示三项和关系符", async ({
+  page,
+}) => {
+  await page.goto("./#inequality");
+  for (const width of [954, 980, 1021]) {
+    await page.setViewportSize({ width, height: 1100 });
+    await page.locator(".reset").evaluate((btn) => btn.click());
+    await measure(page, async () => {
+      await input(
+        page,
+        ".coeff input[type=text]",
+        [-99.999999, -99.999999, -99.999999],
+      );
+      await page.getByLabel("小于等于零").evaluate((el) => el.click());
+      await expect(page.locator(".formula")).toHaveText(
+        "−99.999999x² − 99.999999x − 99.999999 ≤ 0",
+      );
+      await expect(page.locator(".answer")).toHaveText("ℝ（全体实数）");
+      await input(
+        page,
+        ".coeff input[type=text]",
+        [99.999999, 0.020003, 0.000001],
+      );
+      await expect(page.locator(".answer")).toContainText("[-0.");
+    });
+  }
+});
+
 test("集合端点跨零、空集和分段差集保持滑块位置", async ({ page }) => {
   await layouts(page, "sets", async () => {
     const sliders = page.getByRole("slider");
