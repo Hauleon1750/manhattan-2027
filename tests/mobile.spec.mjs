@@ -234,12 +234,15 @@ test("集合知识可独立展开，运算时保留阅读状态", async ({ page 
   await page.goto("./#sets");
   const guide = page.getByRole("region", { name: "集合知识速查" });
   const notes = guide.locator("details");
-  await expect(notes).toHaveCount(3);
+  await expect(notes).toHaveCount(6);
   await expect(guide.locator("details[open]")).toHaveCount(0);
   for (const [i, example] of [
     "a ≤ x < b",
     "A ∖ B",
     "[0, 2] ∩ [2, 4] = {2}",
+    "(−∞, 2] 表示 x ≤ 2",
+    "[0, 1) ∪ (3, 4]",
+    "空集的补集是全集",
   ].entries()) {
     const note = notes.nth(i);
     await action(note.locator("summary"), info);
@@ -247,9 +250,9 @@ test("集合知识可独立展开，运算时保留阅读状态", async ({ page 
   }
   await action(page.getByText("并集", { exact: true }), info);
   await expect(page.locator("output")).toHaveText("A ∪ B = [-3, 3]");
-  await expect(guide.locator("details[open]")).toHaveCount(3);
+  await expect(guide.locator("details[open]")).toHaveCount(6);
   await action(notes.nth(1).locator("summary"), info);
-  await expect(guide.locator("details[open]")).toHaveCount(2);
+  await expect(guide.locator("details[open]")).toHaveCount(5);
   await fit(page);
 });
 test("三个系数变号、纠错、固定视野和重置同步", async ({ page }, info) => {
