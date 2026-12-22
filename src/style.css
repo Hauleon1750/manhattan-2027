@@ -611,6 +611,40 @@ output {
   background: var(--ink);
   border-color: var(--ink);
 }
+.sets-panel .segments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0 14px;
+}
+.sets-panel .segments button:nth-child(n + 5) {
+  grid-column: span 2;
+}
+.universe {
+  font-family: var(--serif);
+  color: var(--accent);
+}
+.interval-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.interval-header strong {
+  flex: 1;
+}
+.infinity {
+  padding: 0;
+  width: 48px;
+  font: 600 1.05rem var(--serif);
+}
+.infinity[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.endpoint :disabled {
+  cursor: default;
+  opacity: 0.5;
+}
 .interval {
   margin: 14px 0;
   accent-color: var(--blue);
@@ -626,6 +660,14 @@ output {
 }
 .interval + .interval strong {
   color: var(--rust);
+}
+@container (width < 19rem) {
+  .interval strong {
+    font-size: 1rem;
+  }
+  .infinity {
+    width: 44px;
+  }
 }
 .endpoint,
 .coeff {

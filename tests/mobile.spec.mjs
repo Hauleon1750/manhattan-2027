@@ -103,6 +103,65 @@ test("数轴的开闭、交并差与空集", async ({ page }, info) => {
   await expect(output).toHaveText("A ∩ B = {1}");
   await fit(page);
 });
+test("集合无界端点、补集、有限端点恢复和重置", async ({ page }, info) => {
+  await page.goto("./#sets");
+  const result = page.locator("output");
+  const row = page.locator('.plot [data-row="解"]');
+  const left = page.getByRole("slider", { name: "A 左端" });
+  const closeLeft = page.getByLabel("A 左端点闭合");
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  await expect(page.locator(".universe")).toHaveText("全集 U = ℝ");
+  await left.fill("-7");
+  await press("A 的补集");
+  await expect(result).toHaveText("ℝ ∖ A = (-∞, -7) ∪ [1, +∞)");
+  await expect(row.locator(".ray")).toHaveCount(2);
+  await expect(row.locator('circle[fill="var(--paper)"]')).toHaveCount(1);
+  await expect(row.locator('circle[fill="var(--green)"]')).toHaveCount(1);
+  await press("B 右端正无穷");
+  await expect(result).toHaveText("ℝ ∖ A = (-∞, -7) ∪ [1, +∞)");
+  await press("A 左端负无穷");
+  await expect(left).toBeDisabled();
+  await expect(closeLeft).toBeDisabled();
+  await expect(closeLeft).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".interval strong").first()).toHaveText(
+    "A = (-∞, 1)",
+  );
+  await expect(result).toHaveText("ℝ ∖ A = [1, +∞)");
+  await expect(row.locator(".ray")).toHaveCount(1);
+  await expect(row.locator("circle")).toHaveCount(1);
+  await press("A 右端点闭合");
+  await expect(result).toHaveText("ℝ ∖ A = (1, +∞)");
+  await press("并集");
+  await expect(result).toHaveText("A ∪ B = ℝ");
+  await expect(row.locator(".ray")).toHaveCount(2);
+  await expect(row.locator("circle")).toHaveCount(0);
+  await expect(row).toContainText("ℝ");
+  await press("B 的补集");
+  await expect(result).toHaveText("ℝ ∖ B = (-∞, -1]");
+  await press("B 左端负无穷");
+  await expect(result).toHaveText("ℝ ∖ B = ∅（空集）");
+  await expect(row).toContainText("∅");
+  await expect(row.locator(".ray, circle")).toHaveCount(0);
+  await press("A 右端正无穷");
+  await expect(page.getByRole("slider", { disabled: true })).toHaveCount(4);
+  await press("A 左端负无穷");
+  await expect(left).toHaveValue("-7");
+  await expect(left).toBeEnabled();
+  await expect(closeLeft).toHaveAttribute("aria-pressed", "true");
+  await press("A 右端正无穷");
+  await expect(page.locator(".interval strong").first()).toHaveText(
+    "A = [-7, 1]",
+  );
+  await press("重置");
+  await expect(page.locator(".infinity[aria-pressed=false]")).toHaveCount(4);
+  await expect(page.getByRole("slider", { disabled: false })).toHaveCount(4);
+  await expect(result).toHaveText("A ∩ B = (-1, 1)");
+  await left.fill("2");
+  await press("A 的补集");
+  await expect(result).toHaveText("ℝ ∖ A = ℝ");
+  await fit(page);
+});
 test("函数绘图、滑块、输入与退化", async ({ page }, info) => {
   await action(page.locator('.card[href="#curve"]'), info);
   const output = page.locator("output");
@@ -435,12 +494,20 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
     [1024, 768],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const id of ["home", "lab", "curve", "inequality", "catalog"]) {
+    for (const id of [
+      "home",
+      "lab",
+      "sets",
+      "curve",
+      "inequality",
+      "catalog",
+    ]) {
       await page.goto("./#" + id);
       await expect(page.locator("h1")).toHaveText(
         {
           home: "数学超级工厂",
           lab: "自由实验室",
+          sets: "集合与动态数轴",
           curve: "二次函数与零点",
           inequality: "一元二次不等式",
           catalog: "知识目录",
