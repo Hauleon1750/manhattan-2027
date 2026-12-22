@@ -34,6 +34,9 @@ export function fmt(x: number) {
   return String(Number(x.toPrecision(12)));
 }
 export function equation(a: number, b: number, c: number) {
+  return "y = " + polynomial(a, b, c);
+}
+export function polynomial(a: number, b: number, c: number) {
   let s = "";
   for (const [i, n] of [a, b, c].entries()) {
     if (!n) continue;
@@ -42,5 +45,5 @@ export function equation(a: number, b: number, c: number) {
       (Math.abs(n) === 1 && i !== 2 ? "" : Math.abs(n).toString()) +
       ["x²", "x", ""][i];
   }
-  return "y = " + (s || "0");
+  return s || "0";
 }
