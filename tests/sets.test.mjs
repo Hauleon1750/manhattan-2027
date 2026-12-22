@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { numberLine, scale } from "../src/draw/sets.ts";
 import { combine, contains, empty, intervalText } from "../src/math/sets.ts";
 
 const interval = (l, r, lc = false, rc = false) => ({ l, r, lc, rc });
@@ -89,4 +90,46 @@ test("124,416 种有界和无界区间运算，独立核对端点、开段和远
         }
       }
   assert.equal(count, 124416);
+});
+
+test("无界数轴把箭头画在有限刻度之外，只为有限端点绘制圆点", () => {
+  for (const width of [260, 298, 313, 610]) {
+    const axis = scale(width);
+    assert.ok(axis.x(-Infinity) >= 0 && axis.x(-Infinity) < axis.x(-10));
+    assert.ok(axis.x(Infinity) < width && axis.x(Infinity) > axis.x(10));
+    for (const [a, b, op, arrows, dots, solid, marker] of [
+      [
+        interval(-Infinity, -10, false, true),
+        interval(10, Infinity),
+        1,
+        4,
+        4,
+        2,
+        "−∞",
+      ],
+      [R, none, 4, 2, 0, 0, "∅"],
+      [none, none, 5, 2, 0, 0, "ℝ"],
+      [interval(0, 0, true, true), none, 4, 2, 2, 1, "+∞"],
+      [interval(-Infinity, 0), interval(0, Infinity, true), 1, 4, 2, 1, "ℝ"],
+      [
+        interval(-Infinity, 0, false, true),
+        interval(0, Infinity, true),
+        0,
+        2,
+        3,
+        3,
+        "0",
+      ],
+    ]) {
+      const svg = numberLine(width, a, b, combine(a, b, op));
+      assert.doesNotMatch(svg, /Infinity|NaN|undefined/);
+      assert.equal((svg.match(/class="ray"/g) || []).length, arrows);
+      assert.equal((svg.match(/<circle/g) || []).length, dots);
+      assert.equal(
+        (svg.match(/fill="var\(--paper\)"/g) || []).length,
+        dots - solid,
+      );
+      assert.ok(svg.includes(">" + marker + "</text>"));
+    }
+  }
 });
