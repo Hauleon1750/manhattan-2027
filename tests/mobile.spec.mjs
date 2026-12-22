@@ -57,7 +57,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
       await expect(page.locator("li").first()).toBeVisible();
     }
     if (route === "lab") {
-      await action(page.locator(".tabs button").last(), info);
+      await action(page.getByRole("button", { name: "二次函数与零点" }), info);
       await expect(page.locator("#num-a")).toBeVisible();
     }
   }
@@ -72,18 +72,19 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "lab",
     "sets",
     "curve",
+    "inequality",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
     await fit(page);
-    if (["sets", "curve"].includes(id)) {
+    if (["sets", "curve", "inequality"].includes(id)) {
       await expect(page.locator(".plot svg")).toBeVisible();
       await shot(page, info, "wide-" + id);
     }
   }
 });
 test("数轴的开闭、交并差与空集", async ({ page }, info) => {
-  await action(page.locator(".card").first(), info);
+  await action(page.locator('.card[href="#sets"]'), info);
   const output = page.locator("output");
   await expect(output).toHaveText("A ∩ B = (-1, 1)");
   await shot(page, info, "sets");
@@ -103,7 +104,7 @@ test("数轴的开闭、交并差与空集", async ({ page }, info) => {
   await fit(page);
 });
 test("函数绘图、滑块、输入与退化", async ({ page }, info) => {
-  await action(page.locator(".card").last(), info);
+  await action(page.locator('.card[href="#curve"]'), info);
   const output = page.locator("output");
   await expect(output).toContainText("-1，3");
   await shot(page, info, "curve");
@@ -235,7 +236,7 @@ test("三个系数变号、纠错、固定视野和重置同步", async ({ page 
 });
 test("小数重根、非法输入和切换恢复", async ({ page }, info) => {
   await page.goto("./#lab");
-  await action(page.locator(".tabs button").last(), info);
+  await action(page.getByRole("button", { name: "二次函数与零点" }), info);
   for (const [id, value] of [
     ["a", "0.1"],
     ["b", "0.6"],
@@ -248,11 +249,146 @@ test("小数重根、非法输入和切换恢复", async ({ page }, info) => {
   await page.locator("#num-a").fill("0.0000001");
   await expect(page.getByRole("alert")).toContainText("输入无效");
   await expect(page.locator("output")).toContainText("-3（重根）");
-  await action(page.locator(".tabs button").first(), info);
+  await action(page.getByRole("button", { name: "集合与动态数轴" }), info);
   await expect(page.locator("output")).toContainText("(-1, 1)");
-  await action(page.locator(".tabs button").last(), info);
+  await action(page.getByRole("button", { name: "二次函数与零点" }), info);
   await expect(page.locator("#num-a")).toHaveValue("1");
 });
+test("不等式四种关系联动图像、数轴、解集和退化步骤", async ({ page }, info) => {
+  await action(page.locator('.card[href="#inequality"]'), info);
+  const answer = page.locator(".answer");
+  const roots = page.locator(".roots");
+  const delta = page.locator(".discriminant");
+  const steps = page.locator(".working ol");
+  const rays = page.locator(".sign-line .ray");
+  const selected = page.locator(".plot .selected-curve");
+  const choose = async (name) => {
+    const button = page.getByRole("button", { name, exact: true });
+    await action(button, info);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".segments [aria-pressed=true]")).toHaveCount(1);
+  };
+  await expect(roots).toHaveText("零点 -1，3");
+  await expect(delta).toHaveText("判别式 Δ = 16");
+  await expect(steps).toContainText("两根外侧为正");
+  await shot(page, info, "inequality");
+  for (const [label, symbol, result, outside, included] of [
+    ["大于零", ">", "(-∞, -1) ∪ (3, +∞)", true, false],
+    ["大于等于零", "≥", "(-∞, -1] ∪ [3, +∞)", true, true],
+    ["小于零", "<", "(-1, 3)", false, false],
+    ["小于等于零", "≤", "[-1, 3]", false, true],
+  ]) {
+    await choose(label);
+    await expect(page.locator(".formula")).toHaveText(
+      "x² − 2x − 3 " + symbol + " 0",
+    );
+    await expect(answer).toHaveText(result);
+    await expect(rays).toHaveCount(outside ? 2 : 0);
+    await expect(selected).toHaveCount(outside ? 2 : 1);
+    await expect(page.locator(".sign-line svg")).toHaveAttribute(
+      "aria-label",
+      "解集数轴，按零点分段，解集为 " + result,
+    );
+    const fill = included ? "var(--green)" : "var(--paper)";
+    await expect(
+      page.locator('.experiment circle[fill="' + fill + '"]'),
+    ).toHaveCount(4);
+  }
+  await page.locator("#num-c").fill("1");
+  await expect(answer).toHaveText("{1}");
+  await expect(roots).toContainText("1（重根）");
+  await expect(delta).toContainText("Δ = 0");
+  await expect(steps).toContainText("单点");
+  await expect(selected).toHaveCount(0);
+  await expect(page.locator(".sign-line circle")).toHaveCount(1);
+  await page.locator("#num-c").fill("2");
+  await expect(answer).toHaveText("∅（空集）");
+  await expect(roots).toContainText("无实零点");
+  await expect(delta).toContainText("Δ = -4");
+  await expect(page.locator(".sign-line circle")).toHaveCount(0);
+  await page.getByRole("slider", { name: "系数 a" }).fill("0");
+  await expect(delta).toHaveText("判别式不适用");
+  await expect(steps).toContainText("不等号反向");
+  await expect(answer).toHaveText("[1, +∞)");
+  await expect(rays).toHaveCount(1);
+  await action(page.getByLabel("b 变号"), info);
+  await expect(answer).toHaveText("(-∞, -1]");
+  await page.locator("#num-b").fill("0");
+  await expect(answer).toHaveText("∅（空集）");
+  await page.locator("#num-c").fill("0");
+  await expect(roots).toContainText("全体实数");
+  await expect(answer).toHaveText("ℝ（全体实数）");
+  await expect(rays).toHaveCount(2);
+  await choose("小于零");
+  await expect(answer).toHaveText("∅（空集）");
+  await action(page.locator(".reset"), info);
+  await expect(answer).toHaveText("(-∞, -1) ∪ (3, +∞)");
+  await expect(page.getByLabel("大于零", { exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await fit(page);
+});
+
+test("不等式的章节、方法与实验室入口，小数重根和转屏", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(page.locator("summary.chapter").first(), info);
+  await action(page.locator('.links a[href="#inequality"]'), info);
+  await expect(page.locator("h1")).toHaveText("一元二次不等式");
+  await action(page.locator(".pitfalls summary"), info);
+  await expect(page.getByText(/重根两侧不变号/)).toBeVisible();
+  await page.goto("./#methods");
+  const lesson = page
+    .locator(".lesson")
+    .filter({ hasText: "图像法解一元二次不等式" });
+  await action(lesson.locator("summary"), info);
+  await action(lesson.locator("a"), info);
+  await expect(page.locator(".answer")).toHaveText("(-∞, -1) ∪ (3, +∞)");
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "一元二次不等式" });
+  await action(tab, info);
+  await action(page.getByLabel("小于等于零"), info);
+  for (const [i, value] of ["0.1", "0.6", "0.9"].entries()) {
+    await page.locator(".coeff input[type=text]").nth(i).fill(value);
+    await expect(page.getByRole("slider").nth(i)).toHaveValue(value);
+  }
+  await expect(page.locator(".answer")).toHaveText("{-3}");
+  await page.locator("#num-a").fill("101");
+  await expect(page.getByRole("alert")).toContainText("输入无效");
+  await expect(page.locator(".answer")).toHaveText("{-3}");
+  await page.locator("#num-a").press("Escape");
+  await expect(page.locator("#num-a")).toHaveValue("0.1");
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { width, height } = page.viewportSize();
+  for (const size of [
+    { width: height, height: width },
+    { width, height },
+  ]) {
+    await page.setViewportSize(size);
+    for (const chart of [".plot", ".sign-line"]) {
+      await expect
+        .poll(() =>
+          page
+            .locator(chart)
+            .evaluate(
+              (el) =>
+                el.querySelector("svg").viewBox.baseVal.width ===
+                Math.max(260, el.clientWidth),
+            ),
+        )
+        .toBe(true);
+    }
+    await expect(page.locator(".answer")).toHaveText("{-3}");
+    await fit(page);
+  }
+  await action(page.getByRole("button", { name: "集合与动态数轴" }), info);
+  await expect(page.locator(".sign-line")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.locator(".answer")).toHaveText("(-∞, -1) ∪ (3, +∞)");
+});
+
 test("窄屏和横屏边界尺寸", async ({ page }, info) => {
   test.setTimeout(60000);
   for (const [width, height] of [
@@ -267,13 +403,14 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
     [1024, 768],
   ]) {
     await page.setViewportSize({ width, height });
-    for (const id of ["home", "lab", "curve", "catalog"]) {
+    for (const id of ["home", "lab", "curve", "inequality", "catalog"]) {
       await page.goto("./#" + id);
       await expect(page.locator("h1")).toHaveText(
         {
           home: "数学超级工厂",
           lab: "自由实验室",
           curve: "二次函数与零点",
+          inequality: "一元二次不等式",
           catalog: "知识目录",
         }[id],
       );

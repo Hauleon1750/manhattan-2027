@@ -366,6 +366,31 @@ footer {
   position: relative;
   font-family: Georgia, serif;
 }
+@media (min-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    grid-template-columns: 56% 44%;
+    padding: 20px 10px 12px 18px;
+  }
+  .card h3 {
+    font-size: 1.25rem;
+  }
+  .card p {
+    font-size: 0.95rem;
+  }
+}
+@media (min-width: 841px) and (max-width: 1099px) {
+  .card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    grid-template-columns: 1fr 200px;
+  }
+  .card:last-child:nth-child(odd) p {
+    max-width: none;
+  }
+}
 .chapter {
   gap: 24px;
   min-height: 72px;
@@ -637,6 +662,80 @@ output {
   margin-bottom: 12px;
   color: var(--muted);
   font-size: 0.95rem;
+}
+.ineq-facts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+.ineq-facts .kind {
+  white-space: nowrap;
+}
+.discriminant {
+  flex: 1;
+  text-align: right;
+  font-family: inherit;
+}
+.sign-line {
+  margin-top: 7px;
+  font-weight: 600;
+}
+.answer-title,
+.answer span {
+  white-space: nowrap;
+}
+.answer-title {
+  margin-right: 0.35em;
+}
+.inequality-panel .segments {
+  margin-top: 12px;
+}
+.inequality-panel .segments button {
+  font-family: var(--serif);
+  font-size: 1.14rem;
+  font-weight: bold;
+}
+.inequality-panel .roots {
+  margin: 15px 0 8px;
+  border-top: 1px solid var(--border);
+  --lines: 2;
+  font-weight: bold;
+  color: var(--accent);
+}
+.working ol {
+  margin: 0 0 10px;
+  padding-left: 1.5rem;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.working .readout {
+  --lines: 2;
+  font-family: inherit;
+  align-content: start;
+}
+@container (width < 27rem) {
+  .board .inequality-result {
+    --lines: 3;
+    font-size: 1rem;
+    padding-inline: 5px;
+  }
+}
+@container (width < 19rem) {
+  .board .inequality-result {
+    --lines: 4;
+  }
+  .discriminant {
+    --lines: 2;
+  }
+}
+@container (width < 18rem) {
+  .inequality-panel .roots {
+    --lines: 3;
+  }
 }
 input[type="range"] {
   margin: 0;
@@ -985,8 +1084,8 @@ dd {
     gap: 6px;
   }
   .tabs button {
-    padding: 0 7px;
-    font-size: 0.9rem;
+    padding: 0 2px;
+    font-size: clamp(0.75rem, 3.6vw, 0.9rem);
     flex: 1;
   }
   output {
@@ -1133,9 +1232,6 @@ dd {
   }
   .hero a {
     padding: 0 10px;
-  }
-  .tabs button {
-    font-size: 0.82rem;
   }
   .card {
     grid-template-columns: 58% 42%;
