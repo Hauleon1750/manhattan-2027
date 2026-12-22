@@ -6,27 +6,29 @@ export type Solution = {
 };
 // Inputs are bounded to six decimal places. Determine the sign before rounding.
 export function solve(a: number, b: number, c: number): Solution {
-  if (a === 0) {
-    if (b === 0)
+  // Keep the same integer scale through the root divisions. Converting
+  // coefficients back to decimals first can move an open endpoint by one ulp.
+  const [A, B, C] = [a, b, c].map((n) => Math.round(n * 1e6));
+  if (A === 0) {
+    if (B === 0)
       return {
-        kind: c === 0 ? "零函数" : "常数函数",
-        roots: c === 0 ? "all" : [],
+        kind: C === 0 ? "零函数" : "常数函数",
+        roots: C === 0 ? "all" : [],
       };
-    return { kind: "一次函数", roots: [c === 0 ? 0 : -c / b] };
+    return { kind: "一次函数", roots: [C === 0 ? 0 : -C / B] };
   }
-  const [A, B, C] = [a, b, c].map((n) => BigInt(Math.round(n * 1e6)));
-  const D = B * B - 4n * A * C;
+  const D = BigInt(B) ** 2n - 4n * BigInt(A) * BigInt(C);
   const delta = Number(D) / 1e12;
   const vertex: [number, number] = [
-    B === 0n ? 0 : -Number(B) / (2 * Number(A)),
-    D === 0n ? 0 : -delta / (4 * a),
+    B === 0 ? 0 : -B / (2 * A),
+    D === 0n ? 0 : -Number(D) / (4e6 * A),
   ];
   let roots: number[] = [];
   if (D === 0n) roots = [vertex[0]];
   if (D > 0n) {
     // Avoid subtracting nearly equal numbers in the smaller root.
-    const q = -0.5 * (b + (b < 0 ? -1 : 1) * Math.sqrt(delta));
-    roots = [q / a, c === 0 ? 0 : c / q].sort((x, y) => x - y);
+    const q = -0.5 * (B + (B < 0 ? -1 : 1) * Math.sqrt(Number(D)));
+    roots = [q / A, C === 0 ? 0 : C / q].sort((x, y) => x - y);
   }
   return { kind: a > 0 ? "开口向上" : "开口向下", delta, vertex, roots };
 }

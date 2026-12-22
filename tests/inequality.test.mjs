@@ -118,6 +118,44 @@ test("142,884 次代入核对四种关系，并检查区间规范、根的归属
   assert.equal(checks, 142884);
 });
 
+test("小数系数整体缩放不改变解集，精确端点按等号取舍", () => {
+  // Evaluate the original polynomial at x = k/4 using only integers.
+  // In particular, −0.4x² − 0.4x + 0.3 has roots −1.5 and 0.5.
+  let checks = 0;
+  for (const scale of [10, 1_000_000])
+    for (let a = -5; a <= 5; a++)
+      for (let b = -5; b <= 5; b++)
+        for (let c = -5; c <= 5; c++)
+          for (const [i, op] of ops.entries()) {
+            const { intervals } = solveInequality(
+              a / scale,
+              b / scale,
+              c / scale,
+              op,
+            );
+            for (let k = -24; k <= 24; k++) {
+              const y = a * k * k + 4 * b * k + 16 * c;
+              const actual = intervals.some((v) => contains(v, k / 4));
+              const expected = [y > 0, y >= 0, y < 0, y <= 0][i];
+              if (actual !== expected)
+                assert.fail(
+                  JSON.stringify({
+                    a,
+                    b,
+                    c,
+                    scale,
+                    op,
+                    x: k / 4,
+                    intervals,
+                    expected,
+                  }),
+                );
+              checks++;
+            }
+          }
+  assert.equal(checks, 521752);
+});
+
 test("图像和数轴共用端点开闭，无界区间使用箭头，单点只画一次", () => {
   for (const [coefs, op, arrows, points, solid] of [
     [[1, -2, -3], ">", 2, 2, false],
