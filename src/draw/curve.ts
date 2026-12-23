@@ -84,6 +84,7 @@ export function coordinatePlane(
   ymax: number,
   compact = false,
   xInset = 12,
+  originOffset = -9,
 ) {
   const sx = (width / 2 - xInset) / xmax,
     sy = (height / 2 - 10) / ymax;
@@ -115,7 +116,7 @@ export function coordinatePlane(
   s +=
     line(3, Y(0), width - 5, Y(0)) +
     line(X(0), height - 3, X(0), 4) +
-    label(X(0) - 9, Y(0) + 16, "0") +
+    label(X(0) + originOffset, Y(0) + 16, "0") +
     label(width - 8, Y(0) - 8, "x") +
     label(X(0) + 12, 14, "y");
   s += `<path d="M${width - 11} ${Y(0) - 4}l6 4-6 4M${X(0) - 4} 10l4-6 4 6"/>`;

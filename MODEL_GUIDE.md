@@ -13,6 +13,8 @@
 
 复用多参数输入时参考 `src/models/transform.ts`。按相同顺序传入数值数组、参数符号与中文标签，使用 `parameterInputs`、`parameterNote` 和 `bindParameters`。绑定函数返回的更新器无参调用会重置，传入等长新数组会同步所有字段并只通知一次。多条曲线对照时共用一个 `coordinatePlane`，先计算能容纳全部特征点的范围，再绘制各条路径。
 
+对于有额外约束的数值，向 `parameterInputs` 和 `bindParameters` 传入同一份 `ParameterRules`。用 `signed` 决定是否提供变号按钮，用 `range` 返回量程和步长，用 `accepts` 验证六位小数解析后的数值，`error` 提供中文提示。默认沿用原系数规则。若量程中有单个禁用刻度，滑块会按移动方向跳过一步。见 `src/models/exp-log.ts` 中的底数 1。
+
 ## 示例骨架
 
 以下为接入形式，示例中的计算与绘图函数需要在相应模块实现后导入。
