@@ -55,6 +55,29 @@ test("图像变换 · 共用同一坐标系，曲线经过变换顶点，重合�
   }
 });
 
+test("图像变换 · 大幅平移后改变 b 的符号，仅对应点换边，视野与曲线保持不变", () => {
+  for (const family of families) {
+    for (const h of [-100, -8, 5, 100]) {
+      const views = [-0.25, 0.25].map((b) =>
+        transformGraph(313, transform(family, [h, 2, b, -4])),
+      );
+      for (const part of [
+        "image-curve",
+        "base-curve",
+        "image-vertex",
+        "ticks",
+      ]) {
+        const markup = new RegExp(
+          '<(path|g) class="' + part + '".*?(?:/>|</g>)',
+        );
+        assert.equal(views[0].match(markup)[0], views[1].match(markup)[0]);
+      }
+      const point = /class="image-point" d="([^"]+)"/;
+      assert.notEqual(views[0].match(point)[1], views[1].match(point)[1]);
+    }
+  }
+});
+
 test("图像变换 · 零值、负数与极端系数的路径有限，常数图像不标顶点", () => {
   for (const width of [260, 313, 610])
     for (const family of families)

@@ -14,17 +14,11 @@ export function transformGraph(
   compact = false,
 ) {
   const height = compact ? 154 : Math.min(360, Math.max(184, width * 0.61));
-  const { h, k, vertex, point } = model;
-  const xmax = Math.max(
-    5,
-    1.25 * Math.abs(vertex ? h : 0),
-    1.25 * Math.abs(point?.[0] ?? 0),
-  );
-  const ymax = Math.max(
-    4,
-    1.25 * Math.abs(k),
-    1.25 * Math.abs(point?.[1] ?? 0),
-  );
+  const { h, k, b, a, vertex, point } = model;
+  // Fit both possible locations of the marked point. Changing a sign alone
+  // should never zoom the axes or make an even curve appear to move.
+  const xmax = Math.max(5, b ? 1.25 * (Math.abs(h) + 1 / Math.abs(b)) : 0);
+  const ymax = Math.max(4, 1.25 * (Math.abs(k) + (b ? Math.abs(a) : 0)));
   const { grid, X, Y, sx, sy, quadraticPath, labels } = coordinatePlane(
     width,
     height,
