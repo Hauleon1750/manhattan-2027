@@ -31,7 +31,61 @@ export function graph(
   const ymax = local
     ? 6
     : Math.max(6, Math.abs(c) * 1.3, Math.abs(vertex?.[1] ?? 0) * 1.35);
-  const sx = (width / 2 - 12) / xmax,
+  const { X, Y, sx, sy, grid, labels, quadraticPath } = coordinatePlane(
+    width,
+    height,
+    xmax,
+    ymax,
+    compact,
+  );
+  let s = grid;
+  if (vertex)
+    s += line(X(vertex[0]), 0, X(vertex[0]), height, rust, 1.25, "4 4");
+  // Clip the domain before mapping to pixels. Quadratic Bézier is exact.
+  const f = (x: number) => (a * x + b) * x + c;
+  let l = -width / (2 * sx),
+    r = -l;
+  if (vertex) {
+    const radius = Math.sqrt(
+      Math.max(0, ((Math.sign(a) * height) / (2 * sy) - vertex[1]) / a),
+    );
+    l = Math.max(l, vertex[0] - radius);
+    r = Math.min(r, vertex[0] + radius);
+  }
+  if (l < r)
+    s += `<path d="${quadraticPath(l, r, f)}" stroke="${blue}" stroke-width="2.7"/>`;
+  for (const interval of intervals ?? []) {
+    const start = Math.max(l, interval.l),
+      end = Math.min(r, interval.r);
+    if (start < end)
+      s += `<path class="selected-curve" d="${quadraticPath(start, end, f)}" stroke="${green}" stroke-width="4"/>`;
+  }
+  if (vertex && !intervals)
+    s += dot(X(vertex[0]), Y(vertex[1]), blue, true, compact ? 3 : 4);
+  for (const z of zeros) {
+    const solid = !intervals || intervals.some((i) => contains(i, z));
+    s += dot(X(z), Y(0), intervals ? green : rust, solid, compact ? 3.5 : 4.3);
+  }
+  return svg(
+    width,
+    height,
+    s + '<g class="ticks">' + labels + "</g>",
+    intervals
+      ? "函数图像，绿色粗线表示满足不等式的部分，实心点包含零点，空心点排除零点"
+      : "函数图像，虚线为二次函数对称轴，棕色圆点表示实零点",
+  );
+}
+
+// All curves drawn together must share exactly the same coordinate mapping.
+export function coordinatePlane(
+  width: number,
+  height: number,
+  xmax: number,
+  ymax: number,
+  compact = false,
+  xInset = 12,
+) {
+  const sx = (width / 2 - xInset) / xmax,
     sy = (height / 2 - 10) / ymax;
   const X = (x: number) => width / 2 + sx * x,
     Y = (y: number) => height / 2 - sy * y;
@@ -65,44 +119,10 @@ export function graph(
     label(width - 8, Y(0) - 8, "x") +
     label(X(0) + 12, 14, "y");
   s += `<path d="M${width - 11} ${Y(0) - 4}l6 4-6 4M${X(0) - 4} 10l4-6 4 6"/>`;
-  if (vertex)
-    s += line(X(vertex[0]), 0, X(vertex[0]), height, rust, 1.25, "4 4");
-  // Clip the domain before mapping to pixels. Quadratic Bézier is exact.
-  const f = (x: number) => (a * x + b) * x + c;
-  let l = -width / (2 * sx),
-    r = -l;
-  if (vertex) {
-    const radius = Math.sqrt(
-      Math.max(0, ((Math.sign(a) * height) / (2 * sy) - vertex[1]) / a),
-    );
-    l = Math.max(l, vertex[0] - radius);
-    r = Math.min(r, vertex[0] + radius);
-  }
-  function path(l: number, r: number) {
+  function quadraticPath(l: number, r: number, f: (x: number) => number) {
     const mid = (l + r) / 2,
       control = 2 * f(mid) - (f(l) + f(r)) / 2;
     return `M${X(l)} ${Y(f(l))} Q${X(mid)} ${Y(control)} ${X(r)} ${Y(f(r))}`;
   }
-  if (l < r)
-    s += `<path d="${path(l, r)}" stroke="${blue}" stroke-width="2.7"/>`;
-  for (const interval of intervals ?? []) {
-    const start = Math.max(l, interval.l),
-      end = Math.min(r, interval.r);
-    if (start < end)
-      s += `<path class="selected-curve" d="${path(start, end)}" stroke="${green}" stroke-width="4"/>`;
-  }
-  if (vertex && !intervals)
-    s += dot(X(vertex[0]), Y(vertex[1]), blue, true, compact ? 3 : 4);
-  for (const z of zeros) {
-    const solid = !intervals || intervals.some((i) => contains(i, z));
-    s += dot(X(z), Y(0), intervals ? green : rust, solid, compact ? 3.5 : 4.3);
-  }
-  return svg(
-    width,
-    height,
-    s + '<g class="ticks">' + labels + "</g>",
-    intervals
-      ? "函数图像，绿色粗线表示满足不等式的部分，实心点包含零点，空心点排除零点"
-      : "函数图像，虚线为二次函数对称轴，棕色圆点表示实零点",
-  );
+  return { X, Y, sx, sy, grid: s, labels, quadraticPath };
 }

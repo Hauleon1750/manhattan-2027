@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { transformGraph } from "../src/draw/transform.ts";
 import {
   defaults,
   transform,
@@ -13,6 +14,72 @@ const families = ["square", "absolute"];
 const formula = (model) => formulaTerms(model).join("");
 const near = (a, b) =>
   assert.ok(Math.abs(a - b) <= 1e-10 * Math.max(1, Math.abs(b)), a + " ≠ " + b);
+const coordinates = (path) =>
+  path
+    .replace(/[MQHL]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map(Number);
+
+test("图像变换 · 共用同一坐标系，曲线经过变换顶点，重合时保留两种线型", () => {
+  for (const family of families) {
+    const model = transform(family, defaults);
+    const svg = transformGraph(320, model);
+    const [, width, height] = svg
+      .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
+      .map(Number);
+    const [x, y] = [
+      width / 2 + (2 * (width / 2 - 12)) / 5,
+      height / 2 + (height / 2 - 10) / 4,
+    ];
+    const d = svg.match(/class="image-curve" d="([^"]+)"/)[1];
+    const coords = coordinates(d);
+    assert.equal(coords.length, 6);
+    const [l, ly, mid, my, r, ry] = coords;
+    near(mid, x);
+    if (family === "square") {
+      assert.ok(d.includes("Q"));
+      near((l + 2 * mid + r) / 4, x);
+      near((ly + 2 * my + ry) / 4, y);
+    } else {
+      assert.equal(d.split("L").length, 3);
+      near(my, y);
+    }
+    assert.match(svg, /class="image-vertex"/);
+    const same = transformGraph(320, transform(family, [0, 0, 1, 1]));
+    assert.equal(
+      same.match(/class="base-curve" d="([^"]+)"/)[1],
+      same.match(/class="image-curve" d="([^"]+)"/)[1],
+    );
+    assert.match(same, /class="base-curve"[^>]+stroke-dasharray=/);
+  }
+});
+
+test("图像变换 · 零值、负数与极端系数的路径有限，常数图像不标顶点", () => {
+  for (const width of [260, 313, 610])
+    for (const family of families)
+      for (const b of [-100, -0.000001, 0, 0.000001, 100])
+        for (const a of [-100, -0.000001, 0, 0.000001, 100]) {
+          const svg = transformGraph(
+            width,
+            transform(family, [-100, 100, b, a]),
+          );
+          assert.doesNotMatch(svg, /NaN|Infinity|undefined/);
+          assert.equal(svg.includes('class="image-vertex"'), Boolean(a && b));
+          assert.equal(svg.includes('class="image-point"'), Boolean(b));
+          if (!a || !b) assert.match(svg, /class="image-curve" d="M0 [^"]+H/);
+          for (const [, path] of svg.matchAll(
+            /class="(?:image|base)-curve" d="([^"]+)"/g,
+          )) {
+            const coords = coordinates(path);
+            assert.ok(
+              coords.every(
+                (n) => Number.isFinite(n) && Math.abs(n) < width * 3,
+              ),
+            );
+          }
+        }
+});
 
 test("图像变换 · 先伸缩后平移，括号内减正数右移、加正数左移", () => {
   assert.equal(baseFormula("square"), "f(x) = x²");
