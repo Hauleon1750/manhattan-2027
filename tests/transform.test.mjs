@@ -52,6 +52,14 @@ test("图像变换 · 共用同一坐标系，曲线经过变换顶点，重合�
       same.match(/class="image-curve" d="([^"]+)"/)[1],
     );
     assert.match(same, /class="base-curve"[^>]+stroke-dasharray=/);
+    const shared = transformGraph(320, transform(family, [1, 1, 1, 1]));
+    // The hollow diamond at (1,1) must not paint over the solid vertex.
+    assert.match(shared, /class="base-point".*class="image-vertex"/);
+    assert.ok(
+      shared.includes(
+        `class="image-vertex"><circle cx="${width / 2 + (width / 2 - 12) / 5}" cy="${height / 2 - (height / 2 - 10) / 4}"`,
+      ),
+    );
   }
 });
 

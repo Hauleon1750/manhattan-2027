@@ -51,19 +51,20 @@ export function transformGraph(
   s += `<path class="image-curve" d="${path(model)}" stroke="${green}" stroke-width="3.3"/>`;
   s += `<path class="base-curve" d="${path(base)}" stroke="${blue}" stroke-width="2.5" stroke-dasharray="7 5"/>`;
   s += '<g class="ticks">' + labels + "</g>";
+  // A translated vertex may land exactly at (1,1). Paint both hollow
+  // reference marks before the smaller solid marks of the transformed graph.
   s += dot(X(0), Y(0), blue, false, compact ? 4.4 : 5.7);
+  const diamond = (x: number, y: number, r: number) =>
+    `M${X(x)} ${Y(y) - r}l${r} ${r} -${r} ${r} -${r} -${r}Z`;
+  if (!compact)
+    s += `<path class="base-point" d="${diamond(1, 1, 7.5)}" stroke="${blue}" fill="var(--paper)" stroke-width="2"/>`;
   if (vertex)
     s +=
       '<g class="image-vertex">' +
       dot(X(h), Y(k), green, true, compact ? 2.2 : 3) +
       "</g>";
-  if (!compact) {
-    const diamond = (x: number, y: number, r: number) =>
-      `M${X(x)} ${Y(y) - r}l${r} ${r} -${r} ${r} -${r} -${r}Z`;
-    s += `<path class="base-point" d="${diamond(1, 1, 6)}" stroke="${blue}" fill="var(--paper)" stroke-width="2"/>`;
-    if (point)
-      s += `<path class="image-point" d="${diamond(...point, 3.8)}" fill="${green}" stroke="${green}"/>`;
-  }
+  if (!compact && point)
+    s += `<path class="image-point" d="${diamond(...point, 5.2)}" fill="${green}" stroke="var(--paper)" stroke-width="1.1"/>`;
   return svg(
     width,
     height,
