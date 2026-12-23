@@ -10,11 +10,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span",
       );
       const positions = () => [
         scrollX,
@@ -400,4 +400,45 @@ test("集合端点跨零、空集和分段差集保持滑块位置", async ({ pa
     );
     return results;
   });
+});
+
+test("指数与对数 · 连续拖动底数、切换视图和接近 1 时保持画板及滑块稳定", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await layouts(page, "exp-log", async () => {
+    const field = ".coeff input[type=text]";
+    const slider = page.getByRole("slider", { name: "底数 a" });
+    const press = (name) =>
+      page.getByRole("button", { name, exact: true }).evaluate(async (el) => {
+        el.click();
+        await new Promise(requestAnimationFrame);
+      });
+    const results = [await drag(page, slider)];
+    await input(page, field, [99.123456]);
+    results.push(await drag(page, slider));
+    results.push(
+      await measure(page, async () => {
+        for (const mode of ["指数函数", "对数函数", "同屏对照"]) {
+          await press(mode);
+          for (const a of [
+            99.999999, 0.000001, 0.999999, 1.000001, 0.5, 2, 4, 4.000001, 100,
+          ]) {
+            await input(page, field, [a]);
+            await expect(page.locator(".pair")).toContainText(String(a));
+            await expect(slider).toHaveValue(String(a));
+          }
+          await input(page, field, [1]);
+          await expect(page.getByRole("alert")).toContainText("输入无效");
+          await expect(page.locator(".pair")).toContainText("100");
+        }
+        for (const preset of ["0.5", "0.99", "1.01", "2"]) await press(preset);
+        await press("重置");
+        await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
+      }),
+    );
+    return results;
+  });
+  expect(errors).toEqual([]);
 });

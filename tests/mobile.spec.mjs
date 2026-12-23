@@ -74,11 +74,12 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "curve",
     "inequality",
     "transform",
+    "exp-log",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
     await fit(page);
-    if (["sets", "curve", "inequality", "transform"].includes(id)) {
+    if (["sets", "curve", "inequality", "transform", "exp-log"].includes(id)) {
       await expect(page.locator(".plot svg")).toBeVisible();
       await shot(page, info, "wide-" + id);
     }
@@ -537,6 +538,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "curve",
       "inequality",
       "transform",
+      "exp-log",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -548,6 +550,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           curve: "二次函数与零点",
           inequality: "一元二次不等式",
           transform: "函数图像变换实验室",
+          "exp-log": "指数函数与对数函数实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -809,4 +812,248 @@ test("图像变换 · 第二章、方法库和自由实验室入口，转屏保�
   await expect(page.locator(".transform-board")).toHaveCount(0);
   await action(tab, info);
   await expect(page.locator(".formula")).toHaveText("g(x) = (x − 2)² − 1");
+});
+
+test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底数联动", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#exp-log"]'), info);
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  const slider = page.getByRole("slider", { name: "底数 a" });
+  const field = page.getByRole("textbox");
+  const exp = page.locator(".plot .exp-curve");
+  const log = page.locator(".plot .log-curve");
+  const separation = page.locator(".plot .mirror-line");
+  await expect(page.locator("footer span")).toHaveText("V0.1.5");
+  await expect(field).toHaveValue("2");
+  await expect(slider).toHaveValue("2");
+  await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
+  await expect(page.locator("output")).toContainText(
+    "互为反函数，关于 y = x 对称",
+  );
+  await expect(page.locator(".base-properties td")).toHaveText([
+    "ℝ",
+    "(0, +∞)",
+    "(0, +∞)",
+    "ℝ",
+    "严格递增",
+    "严格递增",
+    "(0, 1)",
+    "(1, 0)",
+    "y = 0",
+    "x = 0",
+  ]);
+  await expect(separation).toHaveCount(1);
+  await expect(page.locator(".plot circle")).toHaveCount(2);
+  await expect(page.locator(".plot .moving-pair")).toHaveCount(1);
+  const exp2 = await exp.getAttribute("d"),
+    log2 = await log.getAttribute("d");
+  if (info.project.use.hasTouch) {
+    const covered = await page.locator(".experiment").evaluate(async (root) => {
+      root.scrollIntoView({ block: "start" });
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      const top = root.querySelector(".board").getBoundingClientRect().bottom;
+      const bottom = document.querySelector("nav").getBoundingClientRect().top;
+      return [...root.querySelectorAll(".panel button,.panel input")]
+        .filter((el) => {
+          const b = el.getBoundingClientRect();
+          return (
+            b.top < top ||
+            b.bottom > bottom ||
+            !el.contains(
+              document.elementFromPoint(
+                b.left + b.width / 2,
+                b.top + b.height / 2,
+              ),
+            )
+          );
+        })
+        .map((el) => el.id || el.getAttribute("aria-label") || el.textContent);
+    });
+    expect(covered).toEqual([]);
+  }
+  await shot(page, info, "exp-log");
+  await press("0.5");
+  await expect(field).toHaveValue("0.5");
+  await expect(slider).toHaveValue("0.5");
+  await expect(page.locator(".trend")).toHaveText(["严格递减", "严格递减"]);
+  await expect(page.locator(".pair")).toHaveText("(1, 0.5) ↔ (0.5, 1)");
+  await expect(exp).not.toHaveAttribute("d", exp2);
+  await expect(log).not.toHaveAttribute("d", log2);
+  const half = await exp.getAttribute("d");
+  await press("指数函数");
+  await expect(exp).toHaveAttribute("d", half);
+  await expect(log).toHaveCount(0);
+  await expect(separation).toHaveCount(0);
+  await expect(page.locator(".log-base")).toBeHidden();
+  await expect(page.locator(".asymptote-key")).toHaveText("渐近线 y = 0");
+  await expect(page.locator(".relation")).toHaveText("在 ℝ 上严格递减");
+  await expect(page.locator(".plot .asymptote")).toHaveCount(1);
+  await press("对数函数");
+  await expect(exp).toHaveCount(0);
+  await expect(log).toHaveCount(1);
+  await expect(page.locator(".power-base")).toBeHidden();
+  await expect(page.locator(".asymptote-key")).toHaveText("渐近线 x = 0");
+  await expect(page.locator(".relation")).toHaveText("在 (0, +∞) 上严格递减");
+  await slider.fill("2");
+  await expect(field).toHaveValue("2");
+  await expect(page.locator(".log-base")).toHaveText("2");
+  await expect(log).toHaveAttribute("d", log2);
+  await press("同屏对照");
+  await expect(exp).toHaveAttribute("d", exp2);
+  await expect(separation).toHaveCount(1);
+  await expect(page.locator(".plot .asymptote")).toHaveCount(0);
+  await fit(page);
+});
+
+test("指数与对数 · 跨过底数 1、六位小数、非法输入恢复与重置", async ({
+  page,
+}, info) => {
+  await page.goto("./#exp-log");
+  const field = page.getByRole("textbox"),
+    slider = page.getByRole("slider");
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  await expect(page.getByRole("button", { name: "a 变号" })).toHaveCount(0);
+  for (const [val, trend] of [
+    ["0.99", "递减"],
+    ["1.01", "递增"],
+  ]) {
+    await press(val);
+    await expect(field).toHaveValue(val);
+    await expect(page.locator(".base-insight")).toContainText("接近 1");
+    await expect(page.locator(".trend")).toHaveText([
+      "严格" + trend,
+      "严格" + trend,
+    ]);
+  }
+  await slider.press("ArrowLeft");
+  await expect(field).toHaveValue("0.99");
+  await slider.press("ArrowRight");
+  await expect(field).toHaveValue("1.01");
+  await field.fill("0,25");
+  await expect(slider).toHaveValue("0.25");
+  for (const v of ["0.000001", "100", "99.999999", "0.999999", "1.000001"]) {
+    await field.fill(v);
+    await expect(slider).toHaveValue(v);
+    await expect(page.locator(".power-base")).toHaveText(v);
+    await expect(page.locator(".log-base")).toHaveText(v);
+    await expect(page.locator(".pair")).toHaveText(`(1, ${v}) ↔ (${v}, 1)`);
+    expect(await page.locator(".plot").innerHTML()).not.toMatch(
+      /NaN|Infinity|undefined/,
+    );
+  }
+  await slider.press("ArrowLeft");
+  await expect(field).toHaveValue("0.999999");
+  await slider.press("ArrowRight");
+  await expect(field).toHaveValue("1.000001");
+  const valid = await page.locator(".plot").innerHTML();
+  for (const v of [
+    "1",
+    "0",
+    "−0.5",
+    "-1",
+    "",
+    "101",
+    "1.0000001",
+    "2e0",
+    "abc",
+  ]) {
+    await field.fill(v);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toContainText(
+      "底数须大于 0 且不等于 1",
+    );
+    await expect(slider).toHaveValue("1.000001");
+    expect(await page.locator(".plot").innerHTML()).toBe(valid);
+  }
+  await field.press("Escape");
+  await expect(field).toHaveValue("1.000001");
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await field.fill("1");
+  await press("0.5");
+  await expect(field).toHaveValue("0.5");
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await press("对数函数");
+  await field.fill("99.123456");
+  await expect(slider).toHaveAttribute("max", "100");
+  await press("重置");
+  await expect(page.locator(".segments [aria-pressed=true]")).toHaveText(
+    "同屏对照",
+  );
+  await expect(field).toHaveValue("2");
+  await expect(slider).toHaveAttribute("min", "0.01");
+  await expect(slider).toHaveAttribute("step", "0.01");
+  await expect(slider).toHaveAttribute("max", "4");
+  await fit(page);
+});
+
+test("指数与对数 · 第二章、知识说明、方法库、自由实验室与转屏", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第二章" }),
+    info,
+  );
+  await action(page.locator('.links a[href="#exp-log"]'), info);
+  await expect(page.locator("h1")).toHaveText("指数函数与对数函数实验室");
+  for (const [title, detail] of [
+    ["为什么关于直线", "垂直平分"],
+    ["底数跨过", "无法由结果唯一确定指数"],
+    ["高考易错点", "反转不等号"],
+  ]) {
+    const section = page
+      .locator(".set-guide details")
+      .filter({ hasText: title });
+    await action(section.locator("summary"), info);
+    await expect(
+      section.locator("p").filter({ hasText: detail }),
+    ).toBeVisible();
+  }
+  await page.goto("./#methods");
+  const method = page
+    .locator(".lesson")
+    .filter({ hasText: "用反函数把对数问题转为指数问题" });
+  await action(method.locator("summary"), info);
+  await action(method.locator("a"), info);
+  await expect(page.locator(".exp-log-board")).toBeVisible();
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "指数函数与对数函数实验室" });
+  await action(tab, info);
+  await action(
+    page.getByRole("button", { name: "对数函数", exact: true }),
+    info,
+  );
+  await page.locator("#num-a").fill("0.999999");
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { width, height } = page.viewportSize();
+  for (const size of [
+    { width: height, height: width },
+    { width, height },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() =>
+        page
+          .locator(".plot")
+          .evaluate(
+            (el) =>
+              el.querySelector("svg").viewBox.baseVal.width ===
+              Math.max(260, el.clientWidth),
+          ),
+      )
+      .toBe(true);
+    await expect(page.locator(".log-base")).toHaveText("0.999999");
+    await expect(page.locator(".plot .exp-curve")).toHaveCount(0);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await fit(page);
+  }
+  await action(page.getByRole("button", { name: "二次函数与零点" }), info);
+  await expect(page.locator(".exp-log-board")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.locator(".power-base")).toHaveText("2");
+  await expect(page.locator(".plot .mirror-line")).toHaveCount(1);
 });
