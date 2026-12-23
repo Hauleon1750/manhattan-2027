@@ -1439,10 +1439,14 @@ dd {
     --lines: 2;
   }
 }
-@container (width < 21rem) {
+/* A landscape viewport can still have a narrow chart in the left column. */
+@container (width < 25rem) {
   .transform-board .transform-result {
     font-size: 1rem;
+    padding-inline: 6px;
   }
+}
+@container (width < 21rem) {
   .transform-board .equation-line {
     gap: 6px;
   }
@@ -1481,5 +1485,10 @@ dd {
   }
   .transform-board output {
     margin-top: 6px;
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .transform-board .plot svg {
+    max-height: calc(25vh - env(safe-area-inset-bottom));
   }
 }
