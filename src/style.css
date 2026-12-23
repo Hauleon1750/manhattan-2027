@@ -1427,7 +1427,8 @@ dd {
     font-size: 0.86rem;
   }
   .transform-panel .coeff label span {
-    width: 2em;
+    /* Leave room for two CJK glyphs even when a fallback font rounds up. */
+    width: 2.25em;
   }
   .transform-panel .segments {
     margin-bottom: 6px;
