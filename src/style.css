@@ -1493,3 +1493,173 @@ dd {
     max-height: calc(25vh - env(safe-area-inset-bottom));
   }
 }
+
+/* Exponential and logarithmic functions share a fixed, equally scaled plot. */
+.exp-log-board .equation-line[hidden] {
+  display: none;
+}
+.base-formulas {
+  min-width: 0;
+}
+.base-formulas .readout {
+  --extra: 8px;
+  white-space: nowrap;
+}
+.base-formulas .readout,
+.inverse-result .pair {
+  font-family: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+}
+.base-formulas sup,
+.base-formulas sub {
+  font-size: 0.78em;
+  line-height: 0;
+}
+.asymptote-key {
+  color: var(--rust);
+}
+.asymptote-key::before {
+  border-top-style: dashed;
+  border-top-width: 2px;
+}
+.inverse-result span {
+  display: block;
+  white-space: nowrap;
+}
+.inverse-result .relation {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+.exp-log-panel .segments {
+  margin: 0 0 10px;
+}
+.exp-log-panel .coeff {
+  grid-template-columns: auto minmax(44px, 1fr) 6.5rem;
+  margin: 8px 0;
+}
+.exp-log-panel .coeff label {
+  font: inherit;
+  white-space: nowrap;
+}
+.exp-log-panel .coeff i {
+  font: italic 1.25rem var(--serif);
+  color: var(--blue);
+  margin-left: 5px;
+}
+.exp-log-panel .coeff-note {
+  font-size: 0.89rem;
+  min-height: 3.2em;
+}
+.exp-log-panel .coeff-note > * {
+  font-size: inherit;
+}
+.base-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 18px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.base-presets button {
+  flex: 1;
+  color: var(--accent);
+  padding: 0 4px;
+}
+.base-presets [aria-pressed="true"] {
+  background: var(--sand);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.base-insight {
+  --lines: 2;
+  margin: 5px 0 10px;
+  font: inherit;
+  font-size: 0.94rem;
+  line-height: 1.35;
+  color: var(--accent);
+  align-content: start;
+  white-space: pre-line;
+}
+.base-properties table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.97rem;
+}
+.base-properties :is(th, td) {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 7px 0;
+}
+.base-properties th:first-child {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+  width: 26%;
+}
+.base-properties th:nth-child(2) {
+  color: var(--blue);
+}
+.base-properties th:nth-child(3) {
+  color: var(--green);
+}
+@container (width < 24rem) {
+  .base-insight {
+    --lines: 3;
+  }
+  .exp-log-panel .coeff-note {
+    min-height: 4.8em;
+  }
+  .exp-log-board .inverse-result {
+    font-size: 1rem;
+    padding-inline: 4px;
+  }
+}
+@container (width < 21rem) {
+  .base-formulas .equation-line {
+    gap: 6px;
+    font-size: 1.08rem;
+  }
+}
+@container (width < 18rem) {
+  .base-formulas .equation-line {
+    font-size: 1rem;
+  }
+  .exp-log-board .reset {
+    padding-inline: 6px;
+  }
+  .base-presets {
+    gap: 4px;
+  }
+  .exp-log-board .inverse-result {
+    font-size: 0.94rem;
+  }
+  .base-properties table {
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 620px) {
+  .tabs:has(> button:nth-child(5):last-child) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .tabs > button:nth-child(5):last-child {
+    grid-column: 1 / -1;
+  }
+  .crumb + h1:has(+ .experiment .exp-log-board) {
+    font-size: min(1.7rem, 7.2vw);
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .exp-log-board {
+    position: sticky;
+    top: 4px;
+  }
+  .exp-log-board .plot svg {
+    max-height: 44vh;
+  }
+  .exp-log-board output {
+    margin-top: 6px;
+  }
+}

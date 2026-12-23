@@ -2,5 +2,12 @@ import { sets } from "./sets.ts";
 import { curve } from "./curve.ts";
 import { inequality } from "./inequality.ts";
 import { transformation } from "./transform.ts";
+import { exponentialLogarithm } from "./exp-log.ts";
 import type { Model } from "../ui/controls.ts";
-export const models: Model[] = [sets, curve, inequality, transformation];
+export const models: Model[] = [
+  sets,
+  curve,
+  inequality,
+  transformation,
+  exponentialLogarithm,
+];

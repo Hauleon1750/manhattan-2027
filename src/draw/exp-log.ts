@@ -43,6 +43,8 @@ export function expLogGraph(
     (width / 2 - 12) / scale,
     4,
     compact,
+    12,
+    9, // Keep the origin label off the diagonal.
   );
   const points = sample(model, width / (2 * scale), scale);
   function path(inverse: boolean) {
@@ -87,7 +89,7 @@ export function expLogGraph(
   s +=
     '<g class="ticks">' +
     labels +
-    (both && !compact ? label(X(-4) + 25, Y(-4) - 1, "y = x", rust) : "") +
+    (both && !compact ? label(X(-4) + 34, Y(-4) - 1, "y = x", rust) : "") +
     "</g>";
   // Keep a fixed scale for comparisons. Both diamonds fit for a ≤ 4.
   if (!compact && a <= 4) {

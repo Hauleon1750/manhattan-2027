@@ -1,18 +1,43 @@
 import { slider } from "./controls.ts";
 
+export interface ParameterRules {
+  signed: boolean;
+  range: (value: number) => [min: number, max: number, step: number];
+  accepts: (value: number) => boolean;
+  error: string;
+}
+
+const coefficients: ParameterRules = {
+  signed: true,
+  range(n) {
+    const extent = Math.max(10, Math.ceil(Math.abs(n)));
+    return [-extent, extent, Number.isInteger(n * 10) ? 0.1 : 0.000001];
+  },
+  accepts: (n) => Math.abs(n) <= 100,
+  error: "限 −100 到 100，最多六位小数。",
+};
+
 // Only static model metadata and numeric defaults are used in this markup.
 export function parameterInputs(
   values: number[],
   symbols: string,
   names?: readonly string[],
+  rules = coefficients,
 ) {
   return `<div class="coeffs">${values
     .map((n, i) => {
       const symbol = symbols[i];
       const name = names?.[i];
       const label = name ? `<span>${name}</span><i>${symbol}</i>` : symbol;
-      const range = slider((name ?? "系数") + " " + symbol, n, -10, 10, 0.1);
-      return `<div class="coeff"><label for="num-${symbol}">${label}</label>${range}<button aria-label="${symbol} 变号">±</button><input type="text" inputmode="decimal" autocomplete="off" id="num-${symbol}" maxlength="18" spellcheck="false" value="${n}"></div>`;
+      const range = slider(
+        (name ?? "系数") + " " + symbol,
+        n,
+        ...rules.range(n),
+      );
+      const sign = rules.signed
+        ? `<button aria-label="${symbol} 变号">±</button>`
+        : "";
+      return `<div class="coeff"><label for="num-${symbol}">${label}</label>${range}${sign}<input type="text" inputmode="decimal" autocomplete="off" id="num-${symbol}" maxlength="18" spellcheck="false" value="${n}"></div>`;
     })
     .join("")}</div>`;
 }
@@ -24,6 +49,7 @@ export function bindParameters(
   root: HTMLElement,
   values: number[],
   onChange: () => void,
+  rules = coefficients,
 ) {
   const defaults = values.slice();
   const fields = root.querySelectorAll<HTMLInputElement>("input[type=text]");
@@ -35,7 +61,9 @@ export function bindParameters(
     );
     root.querySelector(".error")!.textContent = invalid.length
       ? invalid.map((t) => t.id.slice(-1)).join("、") +
-        " 输入无效。限 −100 到 100，最多六位小数。图像保留上次有效值。"
+        " 输入无效。" +
+        rules.error +
+        "图像保留上次有效值。"
       : "";
     onChange();
   }
@@ -43,10 +71,10 @@ export function bindParameters(
   // under the pointer during a drag, even after an input outside ±10.
   function syncRange(i: number) {
     const r = ranges[i];
-    const extent = Math.max(10, Math.ceil(Math.abs(values[i])));
-    r.step = Number.isInteger(values[i] * 10) ? "0.1" : "0.000001";
-    r.min = String(-extent);
-    r.max = String(extent);
+    const [min, max, step] = rules.range(values[i]);
+    r.step = String(step);
+    r.min = String(min);
+    r.max = String(max);
     r.value = String(values[i]);
   }
   function setField(i: number, n: number) {
@@ -59,7 +87,7 @@ export function bindParameters(
       const s = field.value.trim().replace("−", "-").replace(",", ".");
       const valid =
         /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s) &&
-        Math.abs(Number(s)) <= 100;
+        rules.accepts(Number(s));
       field.setAttribute("aria-invalid", String(!valid));
       if (valid) {
         values[i] = Number(s);
@@ -74,15 +102,25 @@ export function bindParameters(
         update();
       }
     };
-    ranges[i].oninput = () => {
-      setField(i, Number(ranges[i].value));
+    const range = ranges[i];
+    range.oninput = () => {
+      // Skip an excluded tick (e.g. base 1) in the direction of travel.
+      if (!rules.accepts(range.valueAsNumber)) {
+        if (range.valueAsNumber > values[i]) range.stepUp();
+        else range.stepDown();
+        if (!rules.accepts(range.valueAsNumber))
+          range.value = String(values[i]);
+      }
+      setField(i, range.valueAsNumber);
       update();
     };
-    (field.previousElementSibling as HTMLButtonElement).onclick = () => {
-      setField(i, -values[i]);
-      ranges[i].value = String(values[i]);
-      update();
-    };
+    const sign = field.parentElement!.querySelector("button");
+    if (sign)
+      sign.onclick = () => {
+        setField(i, -values[i]);
+        ranges[i].value = String(values[i]);
+        update();
+      };
   });
   return function replace(next: readonly number[] = defaults) {
     next.forEach((n, i) => {
