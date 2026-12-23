@@ -11,6 +11,8 @@
 
 复用二次式时参考 `src/models/inequality.ts`。用 `coefficientInputs` 生成控件，给 `bindCoefficients` 传入本次挂载的系数副本和更新函数。解集保持为有序区间数组，先用 `appendCell` 合并，再交给 `graph` 和 `intervalRow` 绘制。一个模型有多张图时，每张图分别监听宽度，卸载时逐一调用 `dispose`。
 
+复用多参数输入时参考 `src/models/transform.ts`。按相同顺序传入数值数组、参数符号与中文标签，使用 `parameterInputs`、`parameterNote` 和 `bindParameters`。绑定函数返回的更新器无参调用会重置，传入等长新数组会同步所有字段并只通知一次。多条曲线对照时共用一个 `coordinatePlane`，先计算能容纳全部特征点的范围，再绘制各条路径。
+
 ## 示例骨架
 
 以下为接入形式，示例中的计算与绘图函数需要在相应模块实现后导入。

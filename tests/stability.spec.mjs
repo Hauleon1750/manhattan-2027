@@ -10,11 +10,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text]",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span",
       );
       const positions = () => [
         scrollX,
@@ -174,6 +174,79 @@ test("函数连续拖动、变号、长小数和零点换行时滑块与面板�
     return results;
   });
 });
+
+for (const [family, indices] of [
+  ["二次函数", [0, 1]],
+  ["绝对值函数", [2, 3]],
+]) {
+  test(
+    "图像变换 · " + family + "连续拖动、翻转和退化时的逐帧布局",
+    async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await layouts(page, "transform", async () => {
+        const fields = ".coeff input[type=text]";
+        const sliders = page.getByRole("slider");
+        const formula = page.locator(".formula");
+        const press = (name) =>
+          page
+            .getByRole("button", { name, exact: true })
+            .evaluate(async (el) => {
+              el.click();
+              await new Promise(requestAnimationFrame);
+            });
+        await expect(sliders).toHaveCount(4);
+        await press(family);
+        const results = [];
+        for (const i of indices) {
+          await input(
+            page,
+            fields,
+            [2, -1, 1, 1].map((value, j) => (i === j ? -99.123456 : value)),
+          );
+          results.push(await drag(page, sliders.nth(i)));
+        }
+        results.push(
+          await measure(page, async () => {
+            await input(page, fields, Array(4).fill(-99.123456));
+            await expect(formula).toHaveText(
+              family === "二次函数"
+                ? "g(x) = −99.123456[−99.123456(x + 99.123456)]² − 99.123456"
+                : "g(x) = −99.123456|−99.123456(x + 99.123456)| − 99.123456",
+            );
+            for (const name of [
+              "关于 x 轴对称",
+              "关于 y 轴对称",
+              "b 变号",
+              "h 变号",
+              "a 变号",
+              "k 变号",
+            ])
+              await press(name);
+            for (const [values, text] of [
+              [[-0.333333, 99.123456, 3, 99.123456], "顶点"],
+              [[-100, -100, -0.000001, 100], "向左平移"],
+              [[0, 0, -1, 1], "两图重合"],
+              [[2, -1, -2, 0], "a = 0"],
+              [[-1, 0, 0, 5], "b = 0"],
+              [[101, "−", 0.0000001, "abc"], "b = 0"],
+            ]) {
+              await input(page, fields, values);
+              await expect(page.locator("output")).toContainText(text);
+            }
+            await expect(page.getByRole("alert")).toContainText(
+              "h、k、b、a 输入无效",
+            );
+            await press("重置");
+            await expect(formula).toHaveText("g(x) = (x − 2)² − 1");
+          }),
+        );
+        return results;
+      });
+      expect(errors).toEqual([]);
+    },
+  );
+}
 
 test("不等式连续拖动、切换关系、长端点和解集换行时保持布局稳定", async ({
   page,

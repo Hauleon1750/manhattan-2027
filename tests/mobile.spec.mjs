@@ -73,11 +73,12 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "sets",
     "curve",
     "inequality",
+    "transform",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
     await fit(page);
-    if (["sets", "curve", "inequality"].includes(id)) {
+    if (["sets", "curve", "inequality", "transform"].includes(id)) {
       await expect(page.locator(".plot svg")).toBeVisible();
       await shot(page, info, "wide-" + id);
     }
@@ -535,6 +536,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "sets",
       "curve",
       "inequality",
+      "transform",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -545,6 +547,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           sets: "集合与动态数轴",
           curve: "二次函数与零点",
           inequality: "一元二次不等式",
+          transform: "函数图像变换实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -611,4 +614,199 @@ test("最短射线的无穷标记、端点和行名互不遮挡", async ({ page 
     return bad;
   });
   expect(issues).toEqual([]);
+});
+
+test("图像变换 · 两类曲线、水平符号、参数变号和整图对称", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#transform"]'), info);
+  const field = (id) => page.locator("#num-" + id);
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  const formula = page.locator(".formula");
+  const point = page.locator(".point");
+  await expect(page.locator(".base-formula")).toHaveText("f(x) = x²");
+  await expect(formula).toHaveText("g(x) = (x − 2)² − 1");
+  await expect(page.locator(".feature")).toHaveText("顶点 (2, −1)");
+  if (info.project.use.hasTouch) {
+    const covered = await page.evaluate(async () => {
+      const board = document.querySelector(".transform-board");
+      const top = document
+        .querySelector(".segments")
+        .getBoundingClientRect().top;
+      scrollBy(0, top - board.offsetHeight - 12);
+      await new Promise(requestAnimationFrame);
+      const bottom = document.querySelector("nav").getBoundingClientRect().top;
+      return [
+        ...document.querySelectorAll(
+          ".transform-panel input,.transform-panel button",
+        ),
+      ]
+        .filter((el) => {
+          const { left, top, width, height } = el.getBoundingClientRect();
+          return (
+            top < board.getBoundingClientRect().bottom ||
+            top + height > bottom ||
+            !el.contains(
+              document.elementFromPoint(left + width / 2, top + height / 2),
+            )
+          );
+        })
+        .map((el) => el.id || el.getAttribute("aria-label") || el.textContent);
+    });
+    expect(covered).toEqual([]);
+  }
+  await shot(page, info, "transform");
+  await expect(page.locator(".shift-rule")).toContainText("向右平移");
+  await expect(point).toHaveText("(3, 0)");
+  await expect(page.locator(".plot .base-curve[stroke-dasharray]")).toHaveCount(
+    1,
+  );
+  const path = page.locator(".plot .image-curve");
+  await expect(path).toHaveAttribute("d", /Q/);
+  await press("h 变号");
+  await expect(page.locator(".shift-rule")).toHaveText("x + 2 = 0，向左平移");
+  await expect(page.getByRole("slider", { name: "水平平移 h" })).toHaveValue(
+    "-2",
+  );
+  await press("绝对值函数");
+  await expect(page.locator(".base-formula")).toHaveText("f(x) = |x|");
+  await expect(formula).toHaveText("g(x) = |x + 2| − 1");
+  await expect(path).toHaveAttribute("d", /L.*L/);
+  await page.getByRole("slider", { name: "水平伸缩 b" }).fill("2");
+  await field("a").fill("-1.5");
+  await expect(field("b")).toHaveValue("2");
+  await expect(page.locator(".horizontal")).toHaveText("压缩到 0.5 倍");
+  await expect(page.locator(".vertical")).toContainText("上下翻转");
+  await expect(point).toHaveText("(−1.5, −2.5)");
+  const sameShape = await path.getAttribute("d");
+  const oldPoint = await page.locator(".image-point").getAttribute("d");
+  await press("b 变号");
+  await expect(path).toHaveAttribute("d", sameShape);
+  await expect(point).toHaveText("(−2.5, −2.5)");
+  await expect(page.locator(".image-point")).not.toHaveAttribute("d", oldPoint);
+  await expect(page.locator(".horizontal")).toContainText("左右翻转");
+  await press("关于 y 轴对称");
+  await expect(formula).toHaveText("g(x) = −1.5|2(x − 2)| − 1");
+  await expect(point).toHaveText("(2.5, −2.5)");
+  await press("关于 x 轴对称");
+  await expect(formula).toHaveText("g(x) = 1.5|2(x − 2)| + 1");
+  await expect(point).toHaveText("(2.5, 2.5)");
+  for (const [i, n] of ["2", "1", "2", "1.5"].entries()) {
+    await expect(page.getByRole("slider").nth(i)).toHaveValue(n);
+    await expect(page.getByRole("textbox").nth(i)).toHaveValue(n);
+  }
+  await fit(page);
+});
+
+test("图像变换 · 零系数、重合、六位小数、错误恢复和重置", async ({
+  page,
+}, info) => {
+  await page.goto("./#transform");
+  const field = (id) => page.locator("#num-" + id);
+  const formula = page.locator(".formula");
+  const shape = page.locator(".image-curve");
+  const status = page.locator(".shift-rule");
+  await field("a").fill("0");
+  await expect(formula).toHaveText("g(x) = −1");
+  await expect(shape).toHaveAttribute("d", / H/);
+  await expect(page.locator(".image-vertex")).toHaveCount(0);
+  await expect(page.locator(".symmetry")).toHaveText("任意竖直直线");
+  await expect(page.locator(".point")).toHaveText("(3, −1)");
+  await field("b").fill("0");
+  await field("a").fill("1");
+  await expect(status).toContainText("b = 0");
+  await expect(page.locator(".point")).toHaveText("无对应点");
+  await expect(page.locator(".image-point")).toHaveCount(0);
+  await field("k").fill("0");
+  await expect(formula).toHaveText("g(x) = 0");
+  await field("h").fill("0");
+  await field("b").fill("−2");
+  await field("a").fill("0,25");
+  await expect(status).toContainText("两图重合");
+  await expect(shape).toHaveAttribute(
+    "d",
+    await page.locator(".base-curve").getAttribute("d"),
+  );
+  await field("h").fill("99.123456");
+  await field("b").fill("-0.000001");
+  await expect(page.getByRole("slider", { name: "水平平移 h" })).toHaveValue(
+    "99.123456",
+  );
+  await expect(page.locator(".point")).toHaveText("(−999900.876544, 0.25)");
+  await expect(page.locator(".horizontal")).toHaveText(
+    "伸长到 1000000 倍，左右翻转",
+  );
+  const stable = await page.locator(".plot svg").innerHTML();
+  for (const invalid of ["101", "0.0000001", "1e3", "−"]) {
+    await field("b").fill(invalid);
+    await expect(page.getByRole("alert")).toContainText("输入无效");
+    expect(await page.locator(".plot svg").innerHTML()).toBe(stable);
+  }
+  await field("b").press("Escape");
+  await expect(field("b")).toHaveValue("-0.000001");
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await action(page.getByRole("button", { name: "绝对值函数" }), info);
+  await action(page.locator(".reset"), info);
+  await expect(formula).toHaveText("g(x) = (x − 2)² − 1");
+  await expect(page.locator(".segments [aria-pressed=true]")).toHaveText(
+    "二次函数",
+  );
+  for (const slider of await page.getByRole("slider").all()) {
+    await expect(slider).toHaveAttribute("max", "10");
+    await expect(slider).toHaveAttribute("step", "0.1");
+  }
+  await fit(page);
+});
+
+test("图像变换 · 第二章、方法库和自由实验室入口，转屏保留状态", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第二章" }),
+    info,
+  );
+  await action(page.locator('.links a[href="#transform"]'), info);
+  await expect(page.locator("h1")).toHaveText("函数图像变换实验室");
+  await action(page.locator(".transform-panel summary").first(), info);
+  await expect(page.getByText(/2x − 6 = 2/)).toBeVisible();
+  await page.goto("./#methods");
+  const method = page
+    .locator(".lesson")
+    .filter({ hasText: "用对应点读懂函数图像变换" });
+  await action(method.locator("summary"), info);
+  await action(method.locator("a"), info);
+  await expect(page.locator(".transform-board")).toBeVisible();
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "函数图像变换实验室" });
+  await action(tab, info);
+  await action(page.getByRole("button", { name: "绝对值函数" }), info);
+  await page.locator("#num-h").fill("-3");
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { width, height } = page.viewportSize();
+  for (const size of [
+    { width: height, height: width },
+    { width, height },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() =>
+        page
+          .locator(".plot")
+          .evaluate(
+            (el) =>
+              el.querySelector("svg").viewBox.baseVal.width ===
+              Math.max(260, el.clientWidth),
+          ),
+      )
+      .toBe(true);
+    await expect(page.locator(".formula")).toHaveText("g(x) = |x + 3| − 1");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await fit(page);
+  }
+  await action(page.getByRole("button", { name: "二次函数与零点" }), info);
+  await expect(page.locator(".transform-board")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.locator(".formula")).toHaveText("g(x) = (x − 2)² − 1");
 });
