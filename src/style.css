@@ -1877,3 +1877,338 @@ dd {
     margin-top: 5px;
   }
 }
+
+/* Unit circle and the two traces share the same colour and line keys. */
+.trig-heading {
+  min-width: 0;
+  flex: 1;
+}
+.trig-board .readout,
+.trig-panel .readout,
+.trig-panel table {
+  font-family: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+}
+.trig-other {
+  color: var(--muted);
+  font-size: 0.96rem;
+}
+.circle-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(6.35rem, 34%, 11rem);
+  align-items: center;
+  margin: 6px 0;
+}
+.unit-circle {
+  height: clamp(162px, 64cqi, 306px);
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+.unit-circle svg {
+  height: 100%;
+  overflow: visible;
+}
+.unit-circle .unit-point {
+  cursor: grab;
+}
+.unit-circle:active,
+.unit-circle:active .unit-point {
+  cursor: grabbing;
+}
+.unit-circle .ticks text {
+  stroke: var(--paper);
+  paint-order: stroke;
+  stroke-width: 3px;
+}
+.trig-values {
+  text-align: center;
+  display: grid;
+  gap: clamp(1px, 1.3cqi, 10px);
+}
+.location {
+  font-weight: 600;
+  color: var(--accent);
+}
+.ratio {
+  border-top: 1px solid var(--border);
+  font-family: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+  font-size: clamp(1rem, 4cqi, 1.24rem);
+  padding-top: 4px;
+  line-height: 1.18;
+}
+.ratio b {
+  font-size: clamp(1rem, 4cqi, 1.32rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ratio.sin {
+  color: var(--green);
+}
+.ratio.cos {
+  color: var(--blue);
+}
+.ratio.sin span::before,
+.ratio.cos span::before {
+  content: "";
+  width: 1.15em;
+  display: inline-block;
+  border-top: 2.5px solid currentColor;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.ratio.cos span::before {
+  border-top-style: dashed;
+}
+.trig-board .waves {
+  margin: 8px 0 0;
+}
+.trig-board .point-coordinates {
+  --lines: 1;
+  font-size: 1.15rem;
+  margin-top: 10px;
+  padding: 0 4px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.trig-panel .segments {
+  margin: 0;
+}
+.trig-panel .coeff {
+  margin: 9px 0;
+  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(11rem, 35%);
+  gap: 7px;
+}
+.trig-panel .coeff input[type="text"] {
+  font:
+    1.05rem Georgia,
+    "Times New Roman",
+    "Liberation Serif",
+    var(--serif);
+}
+.trig-panel .coeff label {
+  font: inherit;
+  white-space: nowrap;
+}
+.trig-panel .coeff i {
+  font: italic 1.18rem var(--serif);
+  color: var(--blue);
+  margin-left: 5px;
+}
+.trig-panel .coeff button {
+  padding: 0;
+  font-size: 1.2rem;
+}
+.trig-panel .common-angles button {
+  font:
+    600 1.07rem Georgia,
+    "Times New Roman",
+    "Liberation Serif",
+    var(--serif);
+}
+.full-turns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 7px;
+}
+.full-turns button {
+  font-size: 0.93rem;
+  color: var(--accent);
+}
+.full-turns button:disabled {
+  opacity: 0.5;
+}
+.trig-panel .coeff-note {
+  margin-top: 9px;
+  min-height: 3.2em;
+  font-size: 0.89rem;
+}
+.terminal {
+  margin-top: 16px;
+}
+.terminal h2 + p {
+  font: 1.13rem/1.6 var(--serif);
+  margin-top: 6px;
+}
+.terminal dl {
+  margin: 8px 0;
+}
+.terminal dl div {
+  align-items: center;
+  padding-block: 8px;
+}
+.terminal dd {
+  flex: 1;
+}
+.terminal .signs {
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.96rem;
+}
+.terminal .quotient {
+  margin-top: 4px;
+  font-size: 1.02rem;
+}
+.trig-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1.02rem;
+  margin-bottom: 18px;
+  text-align: center;
+}
+.trig-panel td,
+.trig-panel th {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+.trig-panel thead {
+  background: var(--sand);
+}
+.trig-panel tr > :nth-child(3) {
+  color: var(--green);
+}
+.trig-panel tr > :nth-child(4) {
+  color: var(--blue);
+}
+@container (width < 24rem) {
+  .trig-panel .coeff-note {
+    min-height: 4.8em;
+  }
+  .ratio {
+    font-size: 0.97rem;
+    padding-top: 3px;
+  }
+  .ratio b {
+    font-size: 1rem;
+  }
+  .trig-board .point-coordinates {
+    font-size: 1.04rem;
+  }
+}
+@container (width < 25.5rem) {
+  .trig-panel .coeff {
+    grid-template-columns: auto 44px minmax(0, 1fr);
+    margin-block: 5px;
+    gap: 0 5px;
+  }
+  .trig-panel .coeff input[type="range"] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .circle-section {
+    margin-block: 2px;
+  }
+  .trig-board .point-coordinates {
+    margin-top: 5px;
+  }
+}
+@container (width < 21rem) {
+  .trig-panel .coeff i {
+    margin-left: 3px;
+  }
+  .trig-board .trig-angle {
+    font-size: 1.11rem;
+  }
+  .trig-board .trig-other,
+  .location {
+    font-size: 0.92rem;
+  }
+  .trig-panel table {
+    font-size: 0.95rem;
+  }
+  .trig-values {
+    gap: 1px;
+  }
+  .ratio b {
+    font-size: 0.95rem;
+  }
+  .terminal .signs,
+  .terminal .quotient {
+    font-size: 0.91rem;
+  }
+}
+@container (width < 19rem) {
+  .trig-board .reset svg {
+    display: none;
+  }
+  .trig-board .reset {
+    min-width: 44px;
+  }
+  .trig-board .trig-angle {
+    font-size: 1rem;
+  }
+  .trig-board .point-coordinates {
+    font-size: 0.95rem;
+  }
+  .trig-panel .coeff {
+    column-gap: 4px;
+    font-size: 0.92rem;
+  }
+  .trig-panel .coeff input[type="text"] {
+    font-size: 1rem;
+    padding-inline: 2px;
+  }
+  .trig-panel table {
+    font-size: 0.88rem;
+  }
+  .terminal .signs,
+  .terminal .quotient {
+    --lines: 2;
+  }
+  .terminal dd {
+    font-size: 0.92rem;
+  }
+  .ratio {
+    padding-top: 1px;
+  }
+}
+@media (max-width: 620px) {
+  .tabs > button:nth-child(7):last-child {
+    grid-column: 1 / -1;
+  }
+  .crumb + h1:has(+ .experiment .trig-board) {
+    font-size: min(1.65rem, 6.8vw);
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .trig-board {
+    position: sticky;
+    top: 4px;
+  }
+  .trig-board .circle-section {
+    grid-template-columns: 1fr minmax(10.5rem, 45%);
+    margin: 0;
+  }
+  .unit-circle {
+    height: 38vh;
+  }
+  .trig-values {
+    gap: 0;
+  }
+  .trig-values .ratio {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 3px 0;
+    font-size: 0.94rem;
+  }
+  .trig-values .ratio span {
+    flex: none;
+    white-space: nowrap;
+  }
+  .trig-values .ratio b {
+    flex: 1;
+    margin-left: 3px;
+    text-align: right;
+    font-size: 0.93rem;
+  }
+  .trig-board .plot svg {
+    max-height: 25vh;
+  }
+  .trig-board .point-coordinates,
+  .trig-board .waves {
+    margin-top: 3px;
+  }
+}

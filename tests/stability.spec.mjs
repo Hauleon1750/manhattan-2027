@@ -10,11 +10,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note",
       );
       const positions = () => [
         scrollX,
@@ -482,6 +482,56 @@ test("函数性质 · 双点拖动、分支变化、并列最值和奇偶性切�
         await expect(page.locator(".property-formula")).toHaveText("f(x) = x²");
       }),
     );
+    return results;
+  });
+  expect(errors).toEqual([]);
+});
+
+test("单位圆 · 连续转动、切换单位和接近正切无定义点时的逐帧布局", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await layouts(page, "trig", async () => {
+    const slider = page.getByRole("slider");
+    const press = (selector) =>
+      page.locator(selector).evaluate(async (el) => {
+        el.click();
+        await new Promise(requestAnimationFrame);
+      });
+    const values = ".trig-panel input[type=text]";
+    const results = [await drag(page, slider)];
+    results.push(
+      await measure(page, async () => {
+        for (const v of [
+          -3599.999999999, -720, -510, -360, -90, -0.000001, 0, 45,
+          89.999999999, 90, 90.000001, 270, 360, 3600, 3601,
+        ]) {
+          await input(page, values, [v]);
+        }
+        await expect(page.getByRole("alert")).toContainText("3600°");
+        await press(".units button:last-child");
+        for (const v of [
+          "-3599.999999999π/180",
+          "−20π",
+          "-3π/4",
+          "0",
+          "π/2",
+          "π/0",
+          "1.570796327",
+          "-62.831853071",
+          "5π/2",
+        ]) {
+          await input(page, values, [v]);
+        }
+        await expect(page.locator(".tan b")).toHaveText("无定义");
+        await press(".full-turns button:first-child");
+        await press(".coeff button");
+        await press(".common-angles button:nth-child(3)");
+        await expect(page.locator(".trig-angle")).toHaveText("θ = π/4");
+      }),
+    );
+    results.push(await drag(page, slider));
     return results;
   });
   expect(errors).toEqual([]);
