@@ -4,6 +4,7 @@ export interface Model {
   title: string;
   topic: string;
   chapter: number;
+  section?: string;
   description: string;
   preview: () => string;
   mount: Mount;

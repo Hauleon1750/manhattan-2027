@@ -1742,7 +1742,10 @@ test("正弦型 · 第四章第五节、典型例题、易错点与方法库验�
     page.locator("summary.chapter").filter({ hasText: "第四章" }),
     info,
   );
-  await action(page.locator('.links a[href="#sine"]'), info);
+  const entry = page.locator('.links a[href="#sine"]');
+  await expect(entry).toHaveText("第五节 · 正弦型函数图像变换实验室");
+  await action(entry, info);
+  await expect(page.locator(".crumb")).toContainText("第四章 · 第五节");
   await expect(page.locator(".sine-data .mapping")).toContainText("h = −φ/ω");
   for (const [title, term] of [
     ["初相 φ 怎样", "左移 π/4"],

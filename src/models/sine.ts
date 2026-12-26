@@ -67,7 +67,8 @@ export const sineTransformation: Model = {
   id: "sine",
   title: "正弦型函数图像变换实验室",
   chapter: 4,
-  topic: "第五节",
+  topic: "三角函数",
+  section: "第五节",
   description: "用五点法画正弦曲线，分清初相和水平平移量。",
   preview: () => sineGraph(242, sine(defaults), initialView, true),
   mount(root) {
