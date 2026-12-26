@@ -22,6 +22,33 @@ async function fit(page) {
     ),
   ).toBe(true);
 }
+async function checkPanelAccess(page, info) {
+  if (info.project.use.hasTouch) {
+    const covered = await page.locator(".experiment").evaluate(async (root) => {
+      root.scrollIntoView({ block: "start" });
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      const top = root.querySelector(".board").getBoundingClientRect().bottom;
+      const bottom = document.querySelector("nav").getBoundingClientRect().top;
+      return [...root.querySelectorAll(".panel button,.panel input")]
+        .filter((el) => {
+          const b = el.getBoundingClientRect();
+          return (
+            b.top < top ||
+            b.bottom > bottom ||
+            !el.contains(
+              document.elementFromPoint(
+                b.left + b.width / 2,
+                b.top + b.height / 2,
+              ),
+            )
+          );
+        })
+        .map((el) => el.id || el.getAttribute("aria-label") || el.textContent);
+    });
+    expect(covered).toEqual([]);
+  }
+}
 async function shot(page, info, key) {
   if (process.env.CAPTURE)
     await page.screenshot({
@@ -75,11 +102,21 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "inequality",
     "transform",
     "exp-log",
+    "properties",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
     await fit(page);
-    if (["sets", "curve", "inequality", "transform", "exp-log"].includes(id)) {
+    if (
+      [
+        "sets",
+        "curve",
+        "inequality",
+        "transform",
+        "exp-log",
+        "properties",
+      ].includes(id)
+    ) {
       await expect(page.locator(".plot svg")).toBeVisible();
       await shot(page, info, "wide-" + id);
     }
@@ -539,6 +576,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "inequality",
       "transform",
       "exp-log",
+      "properties",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -551,6 +589,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           inequality: "一元二次不等式",
           transform: "函数图像变换实验室",
           "exp-log": "指数函数与对数函数实验室",
+          properties: "函数性质实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -825,7 +864,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.1.5");
+  await expect(page.locator("footer span")).toHaveText("V0.1.6");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -849,31 +888,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   await expect(page.locator(".plot .moving-pair")).toHaveCount(1);
   const exp2 = await exp.getAttribute("d"),
     log2 = await log.getAttribute("d");
-  if (info.project.use.hasTouch) {
-    const covered = await page.locator(".experiment").evaluate(async (root) => {
-      root.scrollIntoView({ block: "start" });
-      await document.fonts.ready;
-      await new Promise(requestAnimationFrame);
-      const top = root.querySelector(".board").getBoundingClientRect().bottom;
-      const bottom = document.querySelector("nav").getBoundingClientRect().top;
-      return [...root.querySelectorAll(".panel button,.panel input")]
-        .filter((el) => {
-          const b = el.getBoundingClientRect();
-          return (
-            b.top < top ||
-            b.bottom > bottom ||
-            !el.contains(
-              document.elementFromPoint(
-                b.left + b.width / 2,
-                b.top + b.height / 2,
-              ),
-            )
-          );
-        })
-        .map((el) => el.id || el.getAttribute("aria-label") || el.textContent);
-    });
-    expect(covered).toEqual([]);
-  }
+  await checkPanelAccess(page, info);
   await shot(page, info, "exp-log");
   await press("0.5");
   await expect(field).toHaveValue("0.5");
@@ -1056,4 +1071,241 @@ test("指数与对数 · 第二章、知识说明、方法库、自由实验室�
   await action(tab, info);
   await expect(page.locator(".power-base")).toHaveText("2");
   await expect(page.locator(".plot .mirror-line")).toHaveCount(1);
+});
+
+test("函数性质 · 六种预设与定义域、单调区间、并列最值和对称性联动", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#properties"]'), info);
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  await expect(page.locator(".property-formula")).toHaveText("f(x) = x²");
+  await checkPanelAccess(page, info);
+  await expect(page.locator(".property-values dd")).toHaveText([
+    "ℝ",
+    "[0, +∞)",
+    "(−∞, 0]",
+    "不存在",
+    "0（x = 0）",
+  ]);
+  await expect(page.locator(".comparison")).toHaveText(
+    "x₁ < x₂，f(x₁) > f(x₂)",
+  );
+  await expect(page.locator(".plot .increasing")).toHaveCount(1);
+  await expect(page.locator(".plot .decreasing")).toHaveCount(1);
+  await expect(page.locator(".parity")).toHaveText("偶函数");
+  await shot(page, info, "properties");
+  await press("2 − x²");
+  await expect(page.locator(".property-values dd")).toHaveText([
+    "ℝ",
+    "(−∞, 0]",
+    "[0, +∞)",
+    "2（x = 0）",
+    "不存在",
+  ]);
+  await press("x² − 2x");
+  await expect(page.locator(".minimum")).toHaveText("−1（x = 1）");
+  await expect(page.locator(".parity")).toHaveText("非奇非偶函数");
+  await expect(page.locator(".mirror-values span")).toHaveText([
+    "f(x) = 5.25",
+    "f(−x) = −0.75",
+  ]);
+  await expect(page.locator(".parity-proof")).toContainText("差为 4x");
+  await press("|x|");
+  await action(page.locator(".link-probes"), info);
+  await press("限定两点间");
+  await expect(page.locator(".plot .symmetry-guide")).toHaveCount(1);
+  await expect(page.locator(".maximum")).toHaveText("1.5（x = −1.5、1.5）");
+  await expect(page.locator(".minimum")).toHaveText("0（x = 0）");
+  await expect(page.locator(".plot .extreme")).toHaveCount(3);
+  await expect(page.locator(".comparison")).toContainText("f(x₁) = f(x₂)");
+  await expect(page.locator(".comparison-note")).toContainText("顶点两侧");
+  await press("x³");
+  await expect(page.locator(".parity")).toHaveText("奇函数");
+  await expect(page.locator(".mirror-values span")).toHaveText([
+    "f(x) = −3.375",
+    "f(−x) = 3.375",
+  ]);
+  await expect(page.locator(".plot .increasing")).toHaveAttribute("d", / C/);
+  await expect(page.locator(".deduction")).toContainText("严格大于 0");
+  await press("1/x");
+  await expect(page.locator(".probe-y")).toHaveText([
+    "f(x₁) = −2/3",
+    "f(x₂) = 2/3",
+  ]);
+  await fit(page);
+});
+
+test("函数性质 · 拖动图上两点越过彼此，双向联动、重合和重置", async ({
+  page,
+}, info) => {
+  await page.goto("./#properties");
+  const x1 = page.getByRole("slider", { name: "x₁" }),
+    x2 = page.getByRole("slider", { name: "x₂" });
+  await page
+    .locator(".experiment")
+    .evaluate((el) => el.scrollIntoView({ block: "start" }));
+  async function move(i, units) {
+    const point = await page.locator(".plot [data-probe]").nth(i).boundingBox();
+    const scale = await page
+      .locator(".plot svg")
+      .evaluate(
+        (el) => ((el.viewBox.baseVal.width - 24) / 5) * el.getScreenCTM().a,
+      );
+    const x = point.x + point.width / 2,
+      y = point.y + point.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + units * scale, y, { steps: 12 });
+    await page.mouse.up();
+  }
+  await move(0, 3);
+  await expect(x1).toHaveValue("1.5");
+  await expect(x2).toHaveValue("-0.5");
+  await expect(page.locator(".comparison")).toHaveText(
+    "x₁ > x₂，f(x₁) > f(x₂)",
+  );
+  await move(1, -1);
+  await expect(x2).toHaveValue("-1.5");
+  await expect(page.locator(".comparison")).toContainText("f(x₁) = f(x₂)");
+  await action(page.locator(".scope button").last(), info);
+  await action(page.locator(".link-probes"), info);
+  await x2.fill("1.9");
+  await expect(x1).toHaveValue("-1.9");
+  await expect(page.locator(".maximum")).toHaveText("3.61（x = −1.9、1.9）");
+  await x1.fill("0");
+  await expect(x2).toHaveValue("0");
+  await expect(page.locator(".domain")).toHaveText("{0}");
+  await expect(page.locator(".parity")).toHaveText("既是奇函数又是偶函数");
+  await expect(page.locator(".comparison-note")).toContainText("重合");
+  await expect(page.locator(".plot .extreme")).toHaveCount(1);
+  await action(page.locator(".reset"), info);
+  await expect(x1).toHaveValue("-1.5");
+  await expect(x2).toHaveValue("-0.5");
+  await expect(page.locator(".domain")).toHaveText("ℝ");
+  await expect(page.locator(".link-probes")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+});
+
+test("函数性质 · 定义域不对称的反例、反比例断点、空集和单侧最值", async ({
+  page,
+}, info) => {
+  await page.goto("./#properties");
+  const x1 = page.getByRole("slider", { name: "x₁" }),
+    x2 = page.getByRole("slider", { name: "x₂" });
+  await action(page.getByText("限定两点间", { exact: true }), info);
+  await x2.fill("2");
+  await expect(page.locator(".mirror-values span")).toHaveText([
+    "f(x) = 2.25",
+    "f(−x) = 2.25",
+  ]);
+  await expect(page.locator(".parity")).toHaveText("非奇非偶函数");
+  await expect(page.locator(".parity-proof")).toContainText("−2 ∉ D");
+  await x2.fill("0.5");
+  await expect(page.locator(".negative-x")).toHaveText("f(−x) 无定义");
+  await action(page.getByRole("button", { name: "1/x", exact: true }), info);
+  await expect(page.locator(".decreasing-set")).toHaveText(
+    "[−1.5, 0)、(0, 0.5]",
+  );
+  await expect(page.locator(".plot .decreasing")).toHaveCount(2);
+  await expect(page.locator(".comparison-note")).toContainText("不能合并");
+  await expect(page.locator(".comparison")).toContainText("f(x₁) < f(x₂)");
+  await expect(page.locator(".plot .extreme")).toHaveCount(0);
+  await x1.fill("0");
+  await expect(page.locator(".property-values dd")).toHaveText([
+    "(0, 0.5]",
+    "无",
+    "(0, 0.5]",
+    "不存在",
+    "2（x = 0.5）",
+  ]);
+  await expect(page.locator(".comparison-note")).toContainText("无定义");
+  await expect(page.locator(".plot .trend-curve")).toHaveCount(1);
+  await x2.fill("0");
+  await expect(page.locator(".domain")).toHaveText("∅");
+  await expect(page.locator(".parity")).toHaveText("无法判断");
+  await expect(page.locator(".plot .trend-curve")).toHaveCount(0);
+  await expect(page.locator(".plot")).toContainText("定义域为空");
+  await x1.fill("-1.9");
+  await expect(page.locator(".maximum")).toHaveText("−10/19（x = −1.9）");
+  await action(page.getByText("自然定义域", { exact: true }), info);
+  await expect(page.locator(".domain")).toHaveText("(−∞, 0) ∪ (0, +∞)");
+  await expect(page.locator(".parity")).toHaveText("奇函数");
+  await expect(page.locator(".plot .decreasing")).toHaveCount(2);
+  await fit(page);
+});
+
+test("函数性质 · 第二章、定义推导、易错点、方法库与自由实验室转屏", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第二章" }),
+    info,
+  );
+  await action(page.locator('.links a[href="#properties"]'), info);
+  await expect(page.locator("h1")).toHaveText("函数性质实验室");
+  await expect(page.locator(".deduction")).toContainText("(v − u)(v + u)");
+  for (const [title, line] of [
+    ["怎样用定义", "任意 x₁、x₂"],
+    ["最值一定", "存在 x₀"],
+    ["怎样用相反数", "−x ∈ D"],
+    ["高考易错点", "间断点 0"],
+  ]) {
+    const detail = page
+      .locator(".set-guide details")
+      .filter({ hasText: title });
+    await action(detail.locator("summary"), info);
+    await expect(detail.locator("p").filter({ hasText: line })).toBeVisible();
+  }
+  await page.goto("./#methods");
+  const method = page
+    .locator(".lesson")
+    .filter({ hasText: "用作差法证明函数的单调性" });
+  await action(method.locator("summary"), info);
+  await expect(method.locator("li").last()).toContainText("反例");
+  await action(method.locator("a"), info);
+  await expect(page.locator(".property-board")).toBeVisible();
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "函数性质实验室" });
+  await action(tab, info);
+  await action(page.getByRole("button", { name: "x³", exact: true }), info);
+  await action(page.locator(".link-probes"), info);
+  await page.getByRole("slider", { name: "x₁" }).fill("1.9");
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { width, height } = page.viewportSize();
+  for (const size of [
+    { width: height, height: width },
+    { width, height },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() =>
+        page
+          .locator(".plot")
+          .evaluate(
+            (el) =>
+              el.querySelector("svg").viewBox.baseVal.width ===
+              Math.max(260, el.clientWidth),
+          ),
+      )
+      .toBe(true);
+    await expect(page.locator(".plot .symmetry-guide")).toHaveCount(1);
+    await expect(page.locator(".probe-y")).toHaveText([
+      "f(x₁) = 6.859",
+      "f(x₂) = −6.859",
+    ]);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await fit(page);
+  }
+  await action(page.getByRole("button", { name: "二次函数与零点" }), info);
+  await expect(page.locator(".property-board")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.locator(".property-formula")).toHaveText("f(x) = x²");
+  await expect(page.locator(".link-probes")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
 });

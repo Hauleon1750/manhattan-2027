@@ -10,11 +10,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span",
       );
       const positions = () => [
         scrollX,
@@ -436,6 +436,50 @@ test("指数与对数 · 连续拖动底数、切换视图和接近 1 时保持�
         for (const preset of ["0.5", "0.99", "1.01", "2"]) await press(preset);
         await press("重置");
         await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
+      }),
+    );
+    return results;
+  });
+  expect(errors).toEqual([]);
+});
+
+test("函数性质 · 双点拖动、分支变化、并列最值和奇偶性切换时布局稳定", async ({
+  page,
+}) => {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await layouts(page, "properties", async () => {
+    const sliders = page.getByRole("slider");
+    const press = (selector) =>
+      page.locator(selector).evaluate(async (el) => {
+        el.click();
+        await new Promise(requestAnimationFrame);
+      });
+    const results = [await drag(page, sliders.first())];
+    await press(".scope button:last-child");
+    await press(".presets button:last-child");
+    results.push(await drag(page, sliders.last()));
+    results.push(
+      await measure(page, async () => {
+        for (let i = 1; i <= 6; i++) {
+          await press(".presets button:nth-child(" + i + ")");
+          for (const pair of [
+            [-1.9, 1.9],
+            [0, 0],
+            [-1.9, -1.9],
+            [1.7, -1.9],
+            [0, 1.9],
+          ]) {
+            await input(page, ".probe-row input", pair);
+          }
+        }
+        await expect(page.locator(".domain")).toHaveText("(0, 1.9]");
+        await press(".link-probes");
+        await input(page, ".probe-row input", [-0.1, 0.1]);
+        await expect(page.locator(".plot .symmetry-guide")).toHaveCount(1);
+        await press(".scope button:first-child");
+        await press(".reset");
+        await expect(page.locator(".property-formula")).toHaveText("f(x) = x²");
       }),
     );
     return results;
