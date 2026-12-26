@@ -1768,6 +1768,55 @@ test("正弦型 · 第四章第五节、典型例题、易错点与方法库验�
   await expect(page.locator(".sine-now")).toHaveText("初相 π/2 · 左移 π/4");
 });
 
+test("正弦型 · 长小数和 π 分数在窄屏与紧凑横屏完整可读", async ({ page }) => {
+  await page.goto("./#sine");
+  const fields = page.getByRole("textbox");
+  for (const [i, value] of [
+    "-99.123456",
+    "-99.123456",
+    "-11459π/360",
+    "-99.123456",
+  ].entries())
+    await fields.nth(i).fill(value);
+  await expect(page.locator(".formula")).toHaveText(
+    "y = −99.123456sin(−99.123456x − 11459π/360) − 99.123456",
+  );
+  for (const [width, height] of [
+    [320, 640],
+    [667, 375],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const stats = await page.locator(".experiment").evaluate(async (root) => {
+      await document.fonts.ready;
+      root.scrollIntoView({ block: "start" });
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const board = root.querySelector(".sine-board").getBoundingClientRect();
+      return {
+        top: board.top,
+        bottom: board.bottom,
+        right: root.querySelector(".sine-panel").getBoundingClientRect().right,
+        overflow: [...root.querySelectorAll(".readout, input[type=text]")]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 ||
+              el.scrollHeight > el.clientHeight + 1,
+          )
+          .map((el) => el.value || el.textContent),
+        narrow: [...root.querySelectorAll("input, button")]
+          .filter((el) => el.getBoundingClientRect().width < 44)
+          .map((el) => el.id || el.ariaLabel || el.textContent),
+      };
+    });
+    expect(stats.overflow).toEqual([]);
+    expect(stats.narrow).toEqual([]);
+    expect(stats.top).toBeGreaterThanOrEqual(-0.5);
+    expect(stats.bottom).toBeLessThanOrEqual(height);
+    expect(stats.right).toBeLessThanOrEqual(width);
+    await fit(page);
+  }
+});
+
 test("正弦型 · 自由实验室、深浅主题和转屏保留参数、曲线开关与选点", async ({
   page,
 }, info) => {
