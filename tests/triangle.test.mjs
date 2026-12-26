@@ -265,3 +265,39 @@ test("解三角形 · 各种已知条件拒绝零、负数、无效角、越界�
     }
   }
 });
+
+test("解三角形 · 定理代入随所选边和角变化，区分锐角、直角和钝角", async () => {
+  const { identities, condition, solutionSteps, numberLabel, degree } =
+    await import("../src/models/triangle-lesson.ts");
+  for (const [angle, sign] of [
+    [60, "<"],
+    [90, "="],
+    [120, ">"],
+  ]) {
+    const m = one("SAS", [6, 8, angle]);
+    const info = identities(m, 0);
+    assert.equal(info.comparison, "a² " + sign + " b² + c²");
+    assert.match(info.area, /bc sin A/);
+    assert.match(info.sine, /a \/ sin A/);
+    if (angle === 90) {
+      assert.match(info.reason, /勾股定理/);
+      assert.match(info.height, /h ≈ 4.8，S ≈ 24/);
+    }
+    for (let i = 0; i < 3; i++)
+      assert.ok(identities(m, i).area.includes("sin " + "ABC"[i]));
+  }
+  for (const [a, relation] of [
+    [4, "a < h"],
+    [5, "a = h"],
+    [7, "h < a < b"],
+    [10, "a ≥ b"],
+  ]) {
+    const v = [a, 10, 30],
+      r = solveTriangle("SSA", v);
+    assert.ok(condition("SSA", v, r).includes(relation));
+    for (const m of r.solutions)
+      assert.ok(solutionSteps("SSA", m)[2].includes(numberLabel(m.sides[2])));
+  }
+  assert.notEqual(numberLabel(1e-13, true), "0");
+  assert.notEqual(degree(179.999999, true), "180°");
+});
