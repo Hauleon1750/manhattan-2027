@@ -1,3 +1,4 @@
+import { wavePath } from "./wave.ts";
 import { angleText, period, type Trig, type AngleUnit } from "../math/trig.ts";
 import { blue, dot, green, label, line, rust, svg } from "./svg.ts";
 
@@ -119,24 +120,10 @@ export function waveGraph(width: number, m: Trig, unit: AngleUnit) {
       width < 295 ? 12 : 13,
     );
   }
-  // Cubic Hermite interpolation with exact end slopes. Over π/8 the
-  // maximum vertical error is bounded by amplitude * (π/8)^4 / 384.
-  function path(f: (r: number) => number, df: (r: number) => number) {
-    const h = Math.PI / 8,
-      dx = (X(360) - X(0)) / 48,
-      dy = (amplitude * h) / 3;
-    let d = `M${X(0)} ${Y(f(0))}`;
-    for (let i = 0; i < 16; i++) {
-      const a = i * h,
-        b = (i + 1) * h,
-        x = X(22.5 * i),
-        u = X(22.5 * (i + 1));
-      d += ` C${x + dx} ${Y(f(a)) - dy * df(a)} ${u - dx} ${Y(f(b)) + dy * df(b)} ${u} ${Y(f(b))}`;
-    }
-    return d;
-  }
-  s += `<path class="cos-wave" d="${path(Math.cos, (r) => -Math.sin(r))}" stroke="${blue}" stroke-width="2.6" stroke-dasharray="6 4"/>`;
-  s += `<path class="sin-wave" d="${path(Math.sin, Math.cos)}" stroke="${green}" stroke-width="2.6"/>`;
+  const path = (phase: number) =>
+    wavePath(X(0), X(360), Y(0), amplitude, phase);
+  s += `<path class="cos-wave" d="${path(Math.PI / 2)}" stroke="${blue}" stroke-width="2.6" stroke-dasharray="6 4"/>`;
+  s += `<path class="sin-wave" d="${path(0)}" stroke="${green}" stroke-width="2.6"/>`;
   s += line(cursor, Y(1) - 5, cursor, Y(-1) + 5, rust, 1.7, "3 3");
   // The filled point fits inside the hollow one at an intersection.
   s += `<g class="cos-point">${dot(cursor, Y(m.cos), blue, false, 6.3)}</g>`;

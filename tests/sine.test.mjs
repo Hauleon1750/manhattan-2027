@@ -1,3 +1,4 @@
+import { initialView, sineGraph, sinePlane } from "../src/draw/sine.ts";
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
@@ -141,6 +142,114 @@ test("正弦型 · 拒绝越界、非有限值和超精度输入", () => {
       const params = [...defaults];
       params[i] = n;
       assert.throws(() => sine(params), RangeError);
+    }
+  }
+});
+test("正弦型绘图 · 两条曲线逐段对照解析值，覆盖负频率、小数和视野平移", () => {
+  for (const params of [
+    defaults,
+    [-3, -1.25, pi / 6, -1],
+    [0.000001, 100, -100, 99.999999],
+    [0.2, 0.2, -1, 1.5],
+  ]) {
+    const m = sine(params);
+    for (const width of [260, 313, 614]) {
+      for (const base of [true, false]) {
+        const view = { ...initialView, base };
+        const plane = sinePlane(width, m, view);
+        const { left, right, start, span, Y } = plane;
+        const svg = sineGraph(width, m, view);
+        for (const name of base ? ["image", "base"] : ["image"]) {
+          const d = svg
+            .split('class="' + name + '-curve" d="')[1]
+            .split('"')[0];
+          const nums = d.replace(/[MC]/g, " ").trim().split(/\s+/).map(Number);
+          near(nums[0], left);
+          near(nums.at(-2), right);
+          for (let i = 0; i < nums.length - 2; i += 6) {
+            const [x0, y0, x1, y1, x2, y2, x3, y3] = nums.slice(i, i + 8);
+            assert.ok(x0 < x1 && x1 < x2 && x2 < x3);
+            for (let j = 0; j <= 8; j++) {
+              const t = j / 8,
+                u = 1 - t;
+              const x =
+                start + (span * (x0 + (x3 - x0) * t - left)) / (right - left);
+              const y =
+                u ** 3 * y0 +
+                3 * u * u * t * y1 +
+                3 * u * t * t * y2 +
+                t ** 3 * y3;
+              const f =
+                name === "base"
+                  ? Math.sin(x)
+                  : m.a * Math.sin(m.omega * x + m.phi) + m.k;
+              assert.ok(Math.abs(y - Y(f)) < 0.012, "曲线偏差大于 0.012 像素");
+            }
+          }
+        }
+      }
+    }
+  }
+});
+
+test("正弦型绘图 · 五点投影与高亮准确，微小频率限制绘图量且不伪造原函数", () => {
+  for (const params of [
+    defaults,
+    [-2, -0.000001, 100, -100],
+    [100, -100, -100, 100],
+    [1, 0.000001, -pi / 2, 0],
+  ]) {
+    const m = sine(params);
+    const view = { ...initialView, selected: 3 };
+    const { left, right, top, bottom, X, Y, dense } = sinePlane(260, m, view);
+    const svg = sineGraph(260, m, view);
+    const matches = [
+      ...svg.matchAll(
+        /class="sine-point( selected)?"><circle cx="([^"]+)" cy="([^"]+)"/g,
+      ),
+    ];
+    assert.equal(matches.length, 5);
+    for (const [i, p] of m.points.entries()) {
+      assert.equal(!!matches[i][1], i === 3);
+      near(+matches[i][2], X(p.x));
+      near(+matches[i][3], Y(p.y));
+      assert.ok(
+        X(p.x) >= left + 12 &&
+          X(p.x) <= right - 12 &&
+          Y(p.y) >= top - 1e-7 &&
+          Y(p.y) <= bottom + 1e-7,
+      );
+    }
+    assert.equal(dense, Math.abs(m.omega) === 0.000001);
+    assert.equal(svg.includes('class="base-band"'), dense);
+    assert.equal(svg.includes('class="base-curve"'), !dense);
+    assert.ok(svg.length < 18000);
+    assert.doesNotMatch(svg, /NaN|Infinity|undefined/);
+  }
+});
+
+test("正弦型绘图 · 常函数画水平线，重合曲线保留虚实线，隐藏曲线移除相应标记", () => {
+  const m = sine([1, 1, 0, 0]);
+  const both = sineGraph(313, m);
+  const paths = [...both.matchAll(/class="(?:image|base)-curve" d="([^"]+)"/g)];
+  assert.equal(paths[0][1], paths[1][1]);
+  assert.match(both, /base-curve[^>]+stroke-dasharray/);
+  for (const base of [true, false]) {
+    const hidden = sineGraph(313, m, { base, image: false, selected: 0 });
+    assert.doesNotMatch(hidden, /image-curve|sine-point/);
+    assert.equal(hidden.includes("base-curve"), base);
+    for (const params of [
+      [0, 2, -1, 1],
+      [2, 0, pi / 2, 1],
+      [1, 0, 0, 0],
+    ]) {
+      const constant = sineGraph(313, sine(params), {
+        base,
+        image: true,
+        selected: 0,
+      });
+      assert.match(constant, /image-curve" d="M[\d.]+ [\d.]+ H[\d.]+"/);
+      assert.doesNotMatch(constant, /sine-point|NaN|Infinity/);
     }
   }
 });
