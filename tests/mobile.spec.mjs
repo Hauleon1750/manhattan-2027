@@ -839,7 +839,10 @@ test("图像变换 · 第二章、方法库和自由实验室入口，转屏保�
   await action(method.locator("a"), info);
   await expect(page.locator(".transform-board")).toBeVisible();
   await page.goto("./#lab");
-  const tab = page.getByRole("button", { name: "函数图像变换实验室" });
+  const tab = page.getByRole("button", {
+    name: "函数图像变换实验室",
+    exact: true,
+  });
   await action(tab, info);
   await action(page.getByRole("button", { name: "绝对值函数" }), info);
   await page.locator("#num-h").fill("-3");
@@ -1821,7 +1824,10 @@ test("正弦型 · 自由实验室、深浅主题和转屏保留参数、曲线�
   page,
 }, info) => {
   await page.goto("./#lab");
-  const tab = page.getByRole("button", { name: "正弦型函数图像变换实验室" });
+  const tab = page.getByRole("button", {
+    name: "正弦型函数图像变换实验室",
+    exact: true,
+  });
   await action(tab, info);
   await page.locator("#num-φ").fill("π/3");
   await action(page.locator(".five-points button").last(), info);
