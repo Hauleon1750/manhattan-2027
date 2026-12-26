@@ -89,6 +89,8 @@ export function sineGraph(
     ? points.map((p) => p.x)
     : [-Math.PI, -Math.PI / 2, 0, Math.PI / 2, Math.PI];
   const spacing = Math.abs(X(xs[1]) - X(xs[0]));
+  if (X(0) >= left && X(0) <= right)
+    s += line(X(0), top - 8, X(0), bottom + 10, "var(--axis)", 1.25);
   for (const [i, x] of xs.entries()) {
     const axis = points.length && i % 2 === 1;
     s += line(
@@ -104,13 +106,11 @@ export function sineGraph(
     ticks += label(
       X(x),
       height - 5,
-      text.length * 8 < spacing ? text : "x" + "₁₂₃₄₅"[i],
+      text.length * 7 + 2 < spacing ? text : "x" + "₁₂₃₄₅"[i],
       muted,
       12,
     );
   }
-  if (X(0) >= left && X(0) <= right)
-    s += line(X(0), top - 8, X(0), bottom + 10, "var(--axis)", 1.25);
   if (Y(0) >= top - 8 && Y(0) <= bottom + 10)
     s += line(left, Y(0), right, Y(0), "var(--axis)", 1.3);
   const ys = new Set([high, low]);
@@ -163,7 +163,7 @@ export function sineGraph(
     s += dot(x, y, active ? rust : green, true, compact ? 2.4 : 3.3) + "</g>";
     ticks += label(
       x,
-      y + (p.y < m.k ? 20 : -11),
+      y + (p.y < m.k ? 22 : -13),
       i + 1,
       active ? rust : green,
       13,

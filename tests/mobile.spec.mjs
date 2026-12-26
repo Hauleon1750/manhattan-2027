@@ -22,30 +22,40 @@ async function fit(page) {
     ),
   ).toBe(true);
 }
-async function checkPanelAccess(page, info) {
+async function checkPanelAccess(
+  page,
+  info,
+  selector = ".panel button,.panel input",
+) {
   if (info.project.use.hasTouch) {
-    const covered = await page.locator(".experiment").evaluate(async (root) => {
-      root.scrollIntoView({ block: "start" });
-      await document.fonts.ready;
-      await new Promise(requestAnimationFrame);
-      const top = root.querySelector(".board").getBoundingClientRect().bottom;
-      const bottom = document.querySelector("nav").getBoundingClientRect().top;
-      return [...root.querySelectorAll(".panel button,.panel input")]
-        .filter((el) => {
-          const b = el.getBoundingClientRect();
-          return (
-            b.top < top ||
-            b.bottom > bottom ||
-            !el.contains(
-              document.elementFromPoint(
-                b.left + b.width / 2,
-                b.top + b.height / 2,
-              ),
-            )
+    const covered = await page
+      .locator(".experiment")
+      .evaluate(async (root, selector) => {
+        root.scrollIntoView({ block: "start" });
+        await document.fonts.ready;
+        await new Promise(requestAnimationFrame);
+        const top = root.querySelector(".board").getBoundingClientRect().bottom;
+        const bottom = document
+          .querySelector("nav")
+          .getBoundingClientRect().top;
+        return [...root.querySelectorAll(selector)]
+          .filter((el) => {
+            const b = el.getBoundingClientRect();
+            return (
+              b.top < top ||
+              b.bottom > bottom ||
+              !el.contains(
+                document.elementFromPoint(
+                  b.left + b.width / 2,
+                  b.top + b.height / 2,
+                ),
+              )
+            );
+          })
+          .map(
+            (el) => el.id || el.getAttribute("aria-label") || el.textContent,
           );
-        })
-        .map((el) => el.id || el.getAttribute("aria-label") || el.textContent);
-    });
+      }, selector);
     expect(covered).toEqual([]);
   }
 }
@@ -104,6 +114,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "exp-log",
     "properties",
     "trig",
+    "sine",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -117,6 +128,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "exp-log",
         "properties",
         "trig",
+        "sine",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -580,6 +592,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "exp-log",
       "properties",
       "trig",
+      "sine",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -594,6 +607,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           "exp-log": "指数函数与对数函数实验室",
           properties: "函数性质实验室",
           trig: "三角函数与动态单位圆实验室",
+          sine: "正弦型函数图像变换实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -868,7 +882,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.2.0");
+  await expect(page.locator("footer span")).toHaveText("V0.2.1");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -1318,7 +1332,7 @@ test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标�
   page,
 }, info) => {
   await action(page.locator('.card[href="#trig"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.2.0");
+  await expect(page.locator("footer span")).toHaveText("V0.2.1");
   await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
   await checkPanelAccess(page, info);
   const angle = page.getByRole("textbox"),

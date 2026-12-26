@@ -39,7 +39,7 @@ export function slider(
   value: number,
   min: number,
   max: number,
-  step: number,
+  step: number | "any",
 ) {
   return `<input type="range" aria-label="${label}" min="${min}" max="${max}" step="${step}" value="${value}">`;
 }

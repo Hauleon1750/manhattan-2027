@@ -5,6 +5,7 @@ import { inequality } from "./inequality.ts";
 import { transformation } from "./transform.ts";
 import { exponentialLogarithm } from "./exp-log.ts";
 import { trigonometry } from "./trig.ts";
+import { sineTransformation } from "./sine.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -14,4 +15,5 @@ export const models: Model[] = [
   exponentialLogarithm,
   properties,
   trigonometry,
+  sineTransformation,
 ];
