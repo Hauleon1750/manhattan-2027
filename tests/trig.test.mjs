@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { circleGraph, waveGraph, wavePlane } from "../src/draw/trig.ts";
 import {
   angleText,
   parseAngle,
@@ -180,5 +181,79 @@ test("单位圆 · 横轴覆盖当前角所在的一整周，整圈边界显示�
     const p = period(d);
     assert.equal(p, start);
     assert.ok(d >= p && d <= p + 360);
+  }
+});
+
+function dotPosition(svg, className) {
+  const part = svg.split('class="' + className + '"')[1];
+  const [, x, y] = part.match(/<circle cx="([\d.]+)" cy="([\d.]+)"/);
+  return [+x, +y];
+}
+
+test("单位圆绘图 · 正负角同终边，点始终在圆上，坐标轴与两条曲线的数据点对齐", () => {
+  for (const degrees of [
+    -3600, -405, -270, -89.999999, -30, 0, 30, 45, 90, 180, 270, 359.9, 360,
+    765, 1350, 3599, 3600,
+  ]) {
+    const m = trig(degrees);
+    const circle = circleGraph(m);
+    assert.doesNotMatch(circle, /Infinity|NaN|undefined/);
+    const [x, y] = dotPosition(circle, "unit-point");
+    near(Math.hypot(x - 128, y - 128), 96);
+    near(x, 128 + 96 * m.cos);
+    near(y, 128 - 96 * m.sin);
+    for (const width of [260, 298, 313, 414, 606]) {
+      const { X, Y } = wavePlane(width);
+      for (const unit of ["deg", "rad"]) {
+        const svg = waveGraph(width, m, unit);
+        assert.doesNotMatch(svg, /Infinity|NaN|undefined/);
+        for (const k of ["sin", "cos"]) {
+          const [px, py] = dotPosition(svg, k + "-point");
+          near(px, X(degrees - period(degrees)));
+          near(py, Y(m[k]));
+          assert.ok(px >= 20 && px <= width - 20);
+        }
+        assert.ok(
+          svg.includes(">" + angleText(period(degrees), unit).text + "<"),
+        );
+        assert.ok(
+          svg.includes(">" + angleText(period(degrees) + 360, unit).text + "<"),
+        );
+      }
+    }
+  }
+});
+
+test("单位圆绘图 · 插值曲线逐段采样核对，正弦、余弦峰值与零点准确", () => {
+  for (const width of [260, 313, 606]) {
+    const svg = waveGraph(width, trig(-450), "deg");
+    const { X, Y } = wavePlane(width);
+    for (const [key, formula] of [
+      ["sin", Math.sin],
+      ["cos", Math.cos],
+    ]) {
+      const d = svg.split('class="' + key + '-wave" d="')[1].split('"')[0];
+      const values = d.replace(/[MC]/g, " ").trim().split(/\s+/).map(Number);
+      assert.equal((values.length - 2) % 6, 0);
+      near(values[0], X(0));
+      near(values.at(-2), X(360));
+      for (let i = 0; i < values.length - 2; i += 6) {
+        const [x0, y0, x1, y1, x2, y2, x3, y3] = values.slice(i, i + 8);
+        assert.ok(x0 < x1 && x1 < x2 && x2 < x3);
+        for (let k = 0; k <= 20; k++) {
+          const t = k / 20,
+            u = 1 - t;
+          const f = (a, b, c, d) =>
+            a * u ** 3 + 3 * b * u * u * t + 3 * c * u * t * t + d * t ** 3;
+          const x = f(x0, x1, x2, x3),
+            y = f(y0, y1, y2, y3);
+          near(
+            y,
+            Y(formula(((x - X(0)) / (X(360) - X(0))) * 2 * Math.PI)),
+            0.01,
+          );
+        }
+      }
+    }
   }
 });
