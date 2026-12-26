@@ -52,7 +52,7 @@ function featureCards() {
     models
       .map(
         (m) =>
-          `<a class="card" href="#${m.id}"><div class="copy"><small>${chapter(m.chapter)} · ${m.topic}</small><h3>${m.title}</h3><p>${m.description}</p><span>${icon("play")}开始实验</span></div><div class="sketch">${m.preview()}</div></a>`,
+          `<a class="card" href="#${m.id}"><div class="copy"><small>${chapter(m.chapter)} · ${m.section ?? m.topic}</small><h3>${m.title}</h3><p>${m.description}</p><span>${icon("play")}开始实验</span></div><div class="sketch">${m.preview()}</div></a>`,
       )
       .join("") +
     "</div>"
@@ -69,7 +69,7 @@ function catalog() {
           return (
             '<div class="chapter">' + heading + "<small>待开发</small></div>"
           );
-        return `<details><summary class="chapter">${heading}<small>${entries.length} 个实验</small></summary><div class="links">${entries.map((m) => `<a href="#${m.id}">${icon("play")}${m.title}</a>`).join("")}</div></details>`;
+        return `<details><summary class="chapter">${heading}<small>${entries.length} 个实验</small></summary><div class="links">${entries.map((m) => `<a href="#${m.id}">${icon("play")}${m.section ? m.section + " · " : ""}${m.title}</a>`).join("")}</div></details>`;
       })
       .join("") +
     "</div>"
@@ -106,7 +106,7 @@ function route() {
   document.title = (model?.title ?? routes[active]) + " · 数学超级工厂";
   if (model) {
     main.innerHTML =
-      `<div class="crumb"><a href="#models">模型工厂</a> / ${chapter(model.chapter)}</div><h1>${model.title}</h1><div class="experiment"></div><div class="bar"><h2>相关方法</h2></div>` +
+      `<div class="crumb"><a href="#models">模型工厂</a> / ${chapter(model.chapter)}${model.section ? " · " + model.section : ""}</div><h1>${model.title}</h1><div class="experiment"></div><div class="bar"><h2>相关方法</h2></div>` +
       methods
         .filter((m) => m.model === model.id)
         .map(

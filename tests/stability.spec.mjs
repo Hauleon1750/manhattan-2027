@@ -10,11 +10,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label",
       );
       const positions = () => [
         scrollX,
@@ -536,3 +536,75 @@ test("单位圆 · 连续转动、切换单位和接近正切无定义点时的�
   });
   expect(errors).toEqual([]);
 });
+
+for (const [pair, offset] of [
+  ["振幅系数和角频率", 0],
+  ["初相和竖直平移", 2],
+]) {
+  test(
+    "正弦型 · 连续拖动" + pair + "及切换边界值时的逐帧布局",
+    async ({ page }) => {
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await layouts(page, "sine", async () => {
+        const sliders = page.getByRole("slider");
+        const fields = ".sine-panel input[type=text]";
+        const press = (selector) =>
+          page.locator(selector).evaluate(async (el) => {
+            el.click();
+            await new Promise(requestAnimationFrame);
+          });
+        const results = [
+          await drag(page, sliders.nth(offset)),
+          await drag(page, sliders.nth(offset + 1)),
+        ];
+        results.push(
+          await measure(page, async () => {
+            if (offset === 0) {
+              for (const params of [
+                [-99.123456, -99.123456, -99.123456, -99.123456],
+                [-0.000001, 0.000001, -100, 99.999999],
+                [100, -100, 100, -100],
+                [1, 1, 0, 0],
+                [0, 3, "π/2", -100],
+                [2, 0, "π/6", 1],
+              ])
+                await input(page, fields, params);
+              await expect(page.locator(".bounds")).toHaveText("{2}");
+              await expect(page.locator(".period")).toContainText("不存在");
+              await expect(page.locator(".sine-point")).toHaveCount(0);
+            } else {
+              for (const params of [
+                [-99.123456, -3.333333, "-11459π/360", -99.123456],
+                [-99.123456, -99.123456, "-11459π/360", -99.123456],
+                [-99.123456, 0.000001, "-11459π/360", -99.123456],
+                [-99.123456, 0, -99.123456, -99.123456],
+                [2, 100, 1.570796, 0.000001],
+                [2, -0.000001, "-3π/7", 2],
+                [2, -3, "π/0", -1],
+              ])
+                await input(page, fields, params);
+              await expect(page.getByRole("alert")).toContainText("输入无效");
+              await press(".phase-options button:nth-child(3)");
+              await press(".sine-panel .coeff:nth-child(3) button");
+              await expect(page.locator("#num-φ")).toHaveValue("-π/4");
+              await press(".curve-options .original");
+              await press(".curve-options .transformed");
+              await expect(page.locator(".plot path")).toHaveCount(0);
+              await press(".five-points button:last-child");
+              await expect(page.locator(".sine-point").last()).toHaveClass(
+                /selected/,
+              );
+            }
+            await press(".reset");
+            await expect(page.locator(".formula")).toHaveText(
+              "y = 2sin(2x + π/2) + 1",
+            );
+          }),
+        );
+        return results;
+      });
+      expect(errors).toEqual([]);
+    },
+  );
+}

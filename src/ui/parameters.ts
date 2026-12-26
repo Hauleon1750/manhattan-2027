@@ -2,12 +2,14 @@ import { slider } from "./controls.ts";
 
 export interface ParameterRules {
   signed: boolean;
-  range: (value: number) => [min: number, max: number, step: number];
+  range: (value: number) => [min: number, max: number, step: number | "any"];
+  parseSymbol?: (input: string, index: number) => number | null;
+  fieldText?: (value: number, index: number) => string;
   accepts: (value: number) => boolean;
   error: string;
 }
 
-const coefficients: ParameterRules = {
+export const coefficients: ParameterRules = {
   signed: true,
   range(n) {
     const extent = Math.max(10, Math.ceil(Math.abs(n)));
@@ -78,19 +80,20 @@ export function bindParameters(
     r.value = String(values[i]);
   }
   function setField(i: number, n: number) {
-    fields[i].value = String(n);
+    fields[i].value = rules.fieldText?.(n, i) ?? String(n);
     fields[i].removeAttribute("aria-invalid");
     values[i] = n;
   }
   fields.forEach((field, i) => {
     field.oninput = () => {
       const s = field.value.trim().replace("−", "-").replace(",", ".");
-      const valid =
-        /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s) &&
-        rules.accepts(Number(s));
+      const n = /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s)
+        ? Number(s)
+        : (rules.parseSymbol?.(s, i) ?? null);
+      const valid = n !== null && rules.accepts(n);
       field.setAttribute("aria-invalid", String(!valid));
       if (valid) {
-        values[i] = Number(s);
+        values[i] = n;
         syncRange(i);
       }
       update();
@@ -111,6 +114,10 @@ export function bindParameters(
         if (!rules.accepts(range.valueAsNumber))
           range.value = String(values[i]);
       }
+      // A typed symbolic value can fall between decimal ticks. Keep it exact
+      // until the user moves the slider, then resume decimal steps.
+      if (range.step === "any")
+        range.value = String(Math.round(range.valueAsNumber * 10) / 10);
       setField(i, range.valueAsNumber);
       update();
     };
