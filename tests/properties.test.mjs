@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { propertyGraph, propertyPlane } from "../src/draw/properties.ts";
 import {
   analyze,
   presets,
@@ -152,4 +153,115 @@ test("函数性质 · 穷举 6 × 41² 个闭区间，独立核对取值、最�
         }
       }
   }
+});
+
+const paths = (svg) =>
+  [...svg.matchAll(/class="trend-curve (\w+)" d="([^"]+)"/g)].map(
+    ([, dir, d]) => ({
+      dir,
+      coords: d
+        .replace(/[MLQC]/g, " ")
+        .trim()
+        .split(/\s+/)
+        .map(Number),
+    }),
+  );
+test("函数性质绘图 · 反比例曲线在零两侧各自成段，没有跨越断点的连线", () => {
+  for (const width of [260, 313, 606]) {
+    for (const [l, r, count] of [
+      [-2, 2, 2],
+      [-1, 0, 1],
+      [0, 1.5, 1],
+      [0, 0, 0],
+    ]) {
+      const graph = propertyGraph(width, analyze("reciprocal", l, r, true));
+      const lines = paths(graph);
+      assert.equal(lines.length, count);
+      const { sx, sy, height } = propertyPlane(width, "reciprocal");
+      for (const { dir, coords } of lines) {
+        assert.equal(dir, "decreasing");
+        const side = Math.sign(coords[0] - width / 2);
+        for (let i = 0; i < coords.length; i += 2) {
+          const x = (coords[i] - width / 2) / sx,
+            y = (height / 2 - coords[i + 1]) / sy;
+          assert.equal(Math.sign(x), side);
+          assert.ok(Math.abs(x * y - 1) < 1e-10);
+          assert.ok(x >= l - 1e-12 && x <= r + 1e-12);
+        }
+      }
+    }
+  }
+});
+
+test("函数性质绘图 · 三次曲线精确经过两端点与内部采样点", () => {
+  for (const [l, r] of [
+    [-2, 1.5],
+    [0.1, 1.9],
+    [-1.9, -0.1],
+  ]) {
+    const g = propertyGraph(310, analyze("cube", l, r, true));
+    const [curve] = paths(g),
+      { sx, sy, height } = propertyPlane(310, "cube");
+    assert.equal(curve.dir, "increasing");
+    assert.equal(curve.coords.length, 8);
+    for (let i = 0; i <= 100; i++) {
+      const t = i / 100,
+        u = 1 - t,
+        [a, b, c, d] = [u ** 3, 3 * t * u * u, 3 * t * t * u, t ** 3];
+      const [x0, y0, x1, y1, x2, y2, x3, y3] = curve.coords;
+      const x = (a * x0 + b * x1 + c * x2 + d * x3 - 155) / sx,
+        y = (height / 2 - a * y0 - b * y1 - c * y2 - d * y3) / sy;
+      assert.ok(Math.abs(x ** 3 - y) < 1e-10);
+    }
+  }
+});
+
+test("函数性质绘图 · 最值并列不漏标，单点不重复标，独立和联动取点可辨认", () => {
+  for (const width of [242, 260, 298, 313, 385, 609]) {
+    for (const id of Object.keys(presets)) {
+      for (const [l, r] of [
+        [-2, 2],
+        [0, 0],
+        [0.1, -0.1],
+        [0, 1.9],
+        [1, 1],
+        [-2, -1.9],
+      ]) {
+        const m = analyze(id, l, r, true),
+          compact = width === 242;
+        const g = propertyGraph(width, m, compact);
+        assert.doesNotMatch(g, /NaN|Infinity|undefined/);
+        assert.equal(paths(g).length, m.pieces.length);
+        assert.equal(
+          (g.match(/class="extreme"/g) || []).length,
+          new Set([...(m.min?.xs || []), ...(m.max?.xs || [])]).size,
+        );
+        assert.equal((g.match(/data-probe=/g) || []).length, compact ? 0 : 2);
+      }
+    }
+  }
+  assert.match(
+    propertyGraph(313, analyze("absolute", -1, 1)),
+    /symmetry-guide/,
+  );
+  assert.doesNotMatch(
+    propertyGraph(313, analyze("shift", -1, 1)),
+    /symmetry-guide/,
+  );
+});
+
+test("函数性质绘图 · 六个预设的全部可选点和最值菱形都落在固定视野内", () => {
+  for (const id of Object.keys(presets))
+    for (const width of [260, 298, 313, 385, 609]) {
+      const { height, X, Y } = propertyPlane(width, id);
+      for (let t = -20; t <= 20; t++) {
+        const x = t / 10,
+          y = valueAt(id, x);
+        if (y === null) continue;
+        assert.ok(
+          Math.min(X(x), width - X(x), Y(y), height - Y(y)) >= 12,
+          id + " " + x + " " + width,
+        );
+      }
+    }
 });
