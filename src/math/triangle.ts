@@ -154,6 +154,29 @@ export function ssaHeight(b: number, A: number) {
   return b * trig(A).sin;
 }
 
+// The sign of a − b sin A decides the number of intersections. A wide
+// epsilon here would erase valid pairs of very close roots. Only when
+// subtraction loses significant digits, evaluate the sine on [0, π/2]
+// in fixed point, using the original integer millionths of all inputs.
+function ssaGap(a: number, b: number, A: number, h: number) {
+  if (Math.abs(a - h) > 1e-7 * Math.max(a, h)) return a - h;
+  const alpha = Math.min(scaled(A), 180 * unit - scaled(A));
+  if (alpha === 30 * unit) return (2 * scaled(a) - scaled(b)) / (2 * unit);
+  if (alpha === 90 * unit) return (scaled(a) - scaled(b)) / unit;
+  const scale = 10n ** 36n;
+  const pi = 3141592653589793238462643383279502884n;
+  const x = (BigInt(alpha) * pi) / BigInt(180 * unit);
+  const square = (x * x) / scale;
+  let term = x,
+    sine = x;
+  for (let k = 2n; term !== 0n; k += 2n) {
+    term = (-term * square) / (scale * k * (k + 1n));
+    sine += term;
+  }
+  const gap = BigInt(scaled(a)) * scale - BigInt(scaled(b)) * sine;
+  return Number(gap) / (Number(scale) * unit);
+}
+
 function ssa(a: number, b: number, A: number): Result {
   if (A >= 90 && a <= b) return fail("opposite");
   const { sin, cos } = trig(A);
@@ -163,20 +186,19 @@ function ssa(a: number, b: number, A: number): Result {
     canonical([a, b, c], [A, B, C], x, h);
   // a = b at an acute angle leaves the other intersection at A itself.
   if (a === b) return ok(make(2 * x, A, (180 * unit - 2 * scaled(A)) / unit));
-  if (a < b) {
-    const tolerance = 4 * Number.EPSILON * Math.max(a, h);
-    if (a < h - tolerance) return fail("short");
-    if (Math.abs(a - h) <= tolerance)
-      return ok(make(x, 90, (90 * unit - scaled(A)) / unit));
-  }
+  const gap = ssaGap(a, b, A, h);
+  if (gap < 0) return fail("short");
+  if (gap === 0) return ok(make(x, 90, (90 * unit - scaled(A)) / unit));
   // (c − b cos A)² = a² − h². The two roots have product b² − a².
   // Obtain the smaller-magnitude root by division to avoid cancellation.
   const product =
     ((scaled(b) - scaled(a)) * (scaled(b) + scaled(a))) / (unit * unit);
-  const reach = Math.sqrt((a - h) * (a + h));
+  const reach = Math.sqrt(gap * (a + h));
   const far = x >= 0 ? x + reach : product / (x - reach);
+  // b − c cos A = h sin A − (c − x) cos A. Use the offset directly
+  // when c and b are nearly equal and A is tiny.
   const at = (c: number, offset: number) =>
-    make(c, angleOf(h, offset), angleOf(c * sin, b - c * cos));
+    make(c, angleOf(h, offset), angleOf(c * sin, h * sin - offset * cos));
   const first = at(far, reach);
   return a < b ? ok(first, at(product / far, -reach)) : ok(first);
 }

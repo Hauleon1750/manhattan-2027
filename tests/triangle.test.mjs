@@ -180,6 +180,28 @@ test("解三角形 · SSA 极小等边差、近直角与微小尺度不丢掉正
   assert.ok(solutions[1].angles[2] > 0);
 });
 
+test("解三角形 · SSA 两侧差值接近浮点精度时也不把两解或无解当成相切", () => {
+  // At 45° and 60° compare squared lengths in exact millionths.
+  assert.equal(2n * 38613965n ** 2n - 54608393n ** 2n, 1n);
+  assert.equal(4n * 44031786n ** 2n - 3n * 50843527n ** 2n, -3n);
+  const two = solveTriangle("SSA", [38.613965, 54.608393, 45]);
+  assert.equal(two.solutions.length, 2);
+  const [first, second] = two.solutions;
+  close(first.sides[2] - second.sides[2], Math.SQRT2 / 1e6, 2e-14);
+  assert.ok(first.angles[1] < 90 && second.angles[1] > 90);
+  assert.equal(solveTriangle("SSA", [44.031786, 50.843527, 60]).issue, "short");
+  assert.equal(one("SSA", [38.613965, 77.22793, 30]).angles[1], 90);
+});
+
+test("解三角形 · SSA 角度极小时，长边与短边相差五千万倍仍满足内角和", () => {
+  const { solutions } = solveTriangle("SSA", [0.000002, 100, 0.000001]);
+  assert.equal(solutions.length, 2);
+  for (const {
+    angles: [a, b, c],
+  } of solutions)
+    close(a + b + c, 180, 1e-14);
+});
+
 test("解三角形 · 逐组用射线与圆的正交点数独立核对 SSA", () => {
   let cases = 0;
   for (const A of [1, 15, 30, 45, 60, 75, 89, 90, 91, 105, 120, 150, 179])
