@@ -1977,7 +1977,7 @@ dd {
 }
 .trig-panel .coeff {
   margin: 9px 0;
-  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(10rem, 35%);
+  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(11rem, 35%);
   gap: 7px;
 }
 .trig-panel .coeff input[type="text"] {
@@ -2089,7 +2089,7 @@ dd {
 }
 @container (width < 25.5rem) {
   .trig-panel .coeff {
-    grid-template-columns: 1fr 44px max(10rem, 55%);
+    grid-template-columns: auto 44px minmax(0, 1fr);
     margin-block: 5px;
     gap: 0 5px;
   }
@@ -2130,6 +2130,12 @@ dd {
   }
 }
 @container (width < 19rem) {
+  .trig-board .reset svg {
+    display: none;
+  }
+  .trig-board .reset {
+    min-width: 44px;
+  }
   .trig-board .trig-angle {
     font-size: 1rem;
   }
@@ -2139,6 +2145,10 @@ dd {
   .trig-panel .coeff {
     column-gap: 4px;
     font-size: 0.92rem;
+  }
+  .trig-panel .coeff input[type="text"] {
+    font-size: 1rem;
+    padding-inline: 2px;
   }
   .trig-panel table {
     font-size: 0.88rem;
@@ -2168,7 +2178,7 @@ dd {
     top: 4px;
   }
   .trig-board .circle-section {
-    grid-template-columns: 1fr minmax(9rem, 44%);
+    grid-template-columns: 1fr minmax(10.5rem, 45%);
     margin: 0;
   }
   .unit-circle {
@@ -2184,7 +2194,14 @@ dd {
     padding: 3px 0;
     font-size: 0.94rem;
   }
+  .trig-values .ratio span {
+    flex: none;
+    white-space: nowrap;
+  }
   .trig-values .ratio b {
+    flex: 1;
+    margin-left: 3px;
+    text-align: right;
     font-size: 0.93rem;
   }
   .trig-board .plot svg {

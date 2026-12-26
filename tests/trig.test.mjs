@@ -73,6 +73,24 @@ test("单位圆 · 弧度约分、正负角和整圈数均保留，单位切换�
   assert.equal(angleText(-0, "deg").text, "0°");
   assert.equal(angleText(parseAngle("1.5", "rad"), "rad").exact, true);
 });
+test("单位圆 · 换算显示的弧度可再次输入，不会越界或跳到极点另一侧", () => {
+  for (const d of [
+    -3599.999999999, 3599.999999999, 89.999999999, -89.999999999, 0.000000001,
+    -0.000000001,
+  ]) {
+    const label = angleText(d, "rad");
+    assert.equal(label.exact, true);
+    assert.equal(parseAngle(label.text, "rad"), d);
+  }
+  for (let pole = -3510; pole <= 3510; pole += 180)
+    for (const step of [-1e-9, 1e-9, -1e-8, 1e-8]) {
+      const d = pole + step;
+      const actual = parseAngle(angleText(d, "rad").text, "rad");
+      assert.notEqual(actual, null);
+      assert.equal(Math.sign(trig(actual).tan), Math.sign(trig(d).tan));
+    }
+});
+
 test("单位圆 · 所有坐标轴上准确取零，只有奇数倍 π/2 的正切无定义", () => {
   const axes = [
     [1, 0, 0, "x 轴正半轴"],

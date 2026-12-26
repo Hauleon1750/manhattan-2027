@@ -103,6 +103,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "transform",
     "exp-log",
     "properties",
+    "trig",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -115,6 +116,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "transform",
         "exp-log",
         "properties",
+        "trig",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -577,6 +579,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "transform",
       "exp-log",
       "properties",
+      "trig",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -590,6 +593,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           transform: "函数图像变换实验室",
           "exp-log": "指数函数与对数函数实验室",
           properties: "函数性质实验室",
+          trig: "三角函数与动态单位圆实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -1307,5 +1311,246 @@ test("函数性质 · 第二章、定义推导、易错点、方法库与自由�
   await expect(page.locator(".link-probes")).toHaveAttribute(
     "aria-pressed",
     "false",
+  );
+});
+
+test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标与曲线", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#trig"]'), info);
+  await expect(page.locator("footer span")).toHaveText("V0.2.0");
+  await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
+  await checkPanelAccess(page, info);
+  const angle = page.getByRole("textbox"),
+    slider = page.getByRole("slider");
+  const values = page.locator(".ratio b");
+  const ticks = page.locator(".waves text");
+  await expect(angle).toHaveValue("30");
+  await expect(slider).toHaveValue("30");
+  await expect(page.locator(".trig-other")).toHaveText("π/6 弧度");
+  await expect(values).toHaveText(["1/2", "√3/2", "√3/3"]);
+  await expect(page.locator("output")).toHaveText("P = (√3/2, 1/2)");
+  await expect(page.locator(".sin-wave,.cos-wave")).toHaveCount(2);
+  await shot(page, info, "trig");
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  await press("45°");
+  await expect(values).toHaveText(["√2/2", "√2/2", "1"]);
+  const point = page.locator(".unit-point circle").last();
+  const pos = await point.getAttribute("cy");
+  const sin = page.locator(".sin-point circle"),
+    cos = page.locator(".cos-point circle");
+  await expect(sin).toHaveAttribute("cy", await cos.getAttribute("cy"));
+  await expect(sin).toHaveAttribute("cx", await cos.getAttribute("cx"));
+  await press("加一周");
+  await expect(angle).toHaveValue("405");
+  await expect(slider).toHaveValue("405");
+  await expect(ticks.first()).toHaveText("−1");
+  await expect(ticks.last()).toHaveText("720°");
+  await expect(point).toHaveAttribute("cy", pos);
+  await expect(page.locator(".coterminal")).toHaveText("45°");
+  await press("θ 变号");
+  await expect(angle).toHaveValue("-405");
+  await expect(page.locator(".location")).toHaveText("第四象限");
+  await expect(page.locator(".rotation")).toContainText("顺时针");
+  await expect(values).toHaveText(["−√2/2", "√2/2", "−1"]);
+  await expect(point).not.toHaveAttribute("cy", pos);
+  await press("减一周");
+  await expect(slider).toHaveAttribute("min", "-1080");
+  await expect(slider).toHaveValue("-765");
+  await press("90°");
+  await expect(values).toHaveText(["1", "0", "无定义"]);
+  await expect(page.locator(".quotient")).toContainText("不能用它作分母");
+  await slider.fill("180");
+  await expect(page.locator(".location")).toHaveText("x 轴负半轴");
+  await expect(values).toHaveText(["0", "−1", "0"]);
+  await expect(angle).toHaveValue("180");
+  await fit(page);
+});
+
+test("单位圆 · 弧度精确输入、正切无定义点两侧、非法输入和恢复", async ({
+  page,
+}, info) => {
+  await page.goto("./#trig");
+  const field = page.getByRole("textbox"),
+    slider = page.getByRole("slider");
+  const tap = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  await tap("弧度制");
+  await expect(field).toHaveValue("π/6");
+  await expect(page.locator(".waves text").last()).toHaveText("2π");
+  await field.fill("-3pi/4");
+  await expect(page.locator(".trig-angle")).toHaveText("θ = −3π/4");
+  await expect(page.locator(".trig-other")).toHaveText("−135°");
+  await expect(page.locator(".location")).toHaveText("第三象限");
+  await expect(page.locator(".ratio b")).toHaveText(["−√2/2", "−√2/2", "1"]);
+  expect(Number(await slider.inputValue())).toBeCloseTo((-3 * Math.PI) / 4, 10);
+  await field.fill("π/2");
+  await expect(page.locator(".tan b")).toHaveText("无定义");
+  await expect(page.locator(".location")).toHaveText("y 轴正半轴");
+  await slider.press("ArrowRight");
+  await expect(page.locator(".trig-other")).toHaveText("91°");
+  await slider.press("ArrowLeft");
+  await expect(field).toHaveValue("π/2");
+  await field.fill("1.570796");
+  await expect(page.locator(".signs")).toContainText("正切为正");
+  await field.fill("1.570797");
+  await expect(page.locator(".signs")).toContainText("正切为负");
+  await expect(page.locator(".tan b")).not.toContainText("无定义");
+  const previous = await page.locator(".unit-circle").innerHTML();
+  for (const bad of ["π/0", "3π/", "21π"]) {
+    await field.fill(bad);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toContainText("保留上次有效角");
+    expect(await page.locator(".unit-circle").innerHTML()).toEqual(previous);
+  }
+  await field.press("Escape");
+  await expect(field).toHaveValue("1.570797");
+  await field.fill("-20π");
+  await expect(page.getByRole("button", { name: "减一周" })).toBeDisabled();
+  await expect(page.locator(".ratio b")).toHaveText(["0", "1", "0"]);
+  await tap("角度制");
+  await expect(field).toHaveValue("-3600");
+  await field.fill("89.999999999");
+  const before = await page.locator(".tan b").innerText();
+  await tap("弧度制");
+  await expect(field).toHaveValue("89.999999999π/180");
+  await expect(page.locator(".signs")).toContainText("正切为正");
+  await tap("角度制");
+  await expect(field).toHaveValue("89.999999999");
+  await expect(page.locator(".tan b")).toHaveText(before);
+  await field.fill("3601");
+  await expect(page.getByRole("alert")).toContainText("3600°");
+  await tap("重置");
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await expect(field).toHaveValue("30");
+  await expect(slider).toHaveAttribute("max", "720");
+  await fit(page);
+});
+
+test("单位圆 · 在圆周上跨过正负半周和整周拖动，标记及滑块保持同步", async ({
+  page,
+}, info) => {
+  await page.goto("./#trig");
+  await page
+    .locator(".experiment")
+    .evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const slider = page.getByRole("slider");
+  const rim = await page.locator(".unit-rim").boundingBox();
+  const at = (deg) => [
+    rim.x + (rim.width * (1 + Math.cos((deg * Math.PI) / 180))) / 2,
+    rim.y + (rim.height * (1 - Math.sin((deg * Math.PI) / 180))) / 2,
+  ];
+  const go = async (d) => {
+    await page.mouse.move(...at(d));
+    expect(Math.abs(Number(await slider.inputValue()) - d)).toBeLessThanOrEqual(
+      2,
+    );
+  };
+  await page.mouse.move(...at(30));
+  await page.mouse.down();
+  try {
+    for (let d = 60; d <= 390; d += 30) await go(d);
+    await expect(page.locator(".location")).toHaveText("第一象限");
+    await expect(page.locator(".waves text").last()).toHaveText("720°");
+    for (let d = 330; d >= -390; d -= 60) await go(d);
+  } finally {
+    await page.mouse.up();
+  }
+  await expect(page.locator(".location")).toHaveText("第四象限");
+  await expect(page.locator(".rotation")).toContainText("顺时针");
+  await expect(page.locator(".waves text").last()).toHaveText("−360°");
+  if (info.project.use.hasTouch) await page.touchscreen.tap(...at(-135));
+  else await page.mouse.click(...at(-135));
+  await expect(page.locator(".location")).toHaveText("第三象限");
+  expect(Math.abs(Number(await slider.inputValue()) + 495)).toBeLessThanOrEqual(
+    2,
+  );
+  await expect(page.getByRole("textbox")).toHaveValue(
+    await slider.inputValue(),
+  );
+  const y = Number(
+    await page.locator(".unit-point circle").first().getAttribute("cy"),
+  );
+  expect(y).toBeGreaterThan(128);
+  await fit(page);
+});
+
+test("单位圆 · 第四章、特殊角速记、同角关系、易错点与方法验证", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第四章" }),
+    info,
+  );
+  await action(page.locator('.links a[href="#trig"]'), info);
+  await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
+  await expect(page.locator(".trig-panel tbody tr")).toHaveCount(5);
+  await expect(
+    page.locator(".trig-panel tbody tr").last().locator("td"),
+  ).toHaveText(["π/2", "1", "0", "无定义"]);
+  for (const [title, line] of [
+    ["弧度制与旋转方向", "180° = π"],
+    ["怎样从单位圆", "最小正周期都是"],
+    ["同角三角函数", "sin²θ + cos²θ = 1"],
+    ["高考易错点", "不属于任何象限"],
+  ]) {
+    const group = page.locator(".set-guide details").filter({ hasText: title });
+    await action(group.locator("summary"), info);
+    await expect(group.locator("p").filter({ hasText: line })).toBeVisible();
+  }
+  await page.goto("./#methods");
+  const lesson = page
+    .locator(".lesson")
+    .filter({ hasText: "用单位圆求任意角的三角函数值" });
+  await action(lesson.locator("summary"), info);
+  await action(lesson.locator("a"), info);
+  await page.getByRole("textbox").fill("-510");
+  await expect(page.locator(".coterminal")).toHaveText("210°");
+  await expect(page.locator(".ratio b")).toHaveText(["−1/2", "−√3/2", "√3/3"]);
+});
+
+test("单位圆 · 自由实验室切换、暗色转屏、刻度更新和重置", async ({
+  page,
+}, info) => {
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "三角函数与动态单位圆实验室" });
+  await action(tab, info);
+  await action(page.getByRole("button", { name: "弧度制" }), info);
+  await page.getByRole("textbox").fill("5π/2");
+  await page.emulateMedia({ colorScheme: "dark" });
+  const { width, height } = page.viewportSize();
+  for (const size of [
+    { width: height, height: width },
+    { width, height },
+  ]) {
+    await page.setViewportSize(size);
+    await expect
+      .poll(() =>
+        page
+          .locator(".waves")
+          .evaluate(
+            (el) =>
+              el.querySelector("svg").viewBox.baseVal.width ===
+              Math.max(260, el.clientWidth),
+          ),
+      )
+      .toBe(true);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator(".trig-angle")).toHaveText("θ = 5π/2");
+    await expect(page.locator(".waves text").last()).toHaveText("4π");
+    const rim = await page.locator(".unit-rim").boundingBox();
+    expect(Math.abs(rim.width - rim.height)).toBeLessThan(0.5);
+    await expect(page.locator(".tan b")).toHaveText("无定义");
+    await fit(page);
+  }
+  await action(page.getByRole("button", { name: "二次函数与零点" }), info);
+  await expect(page.locator(".unit-circle")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.getByRole("textbox")).toHaveValue("30");
+  await expect(page.locator(".units button").first()).toHaveAttribute(
+    "aria-pressed",
+    "true",
   );
 });

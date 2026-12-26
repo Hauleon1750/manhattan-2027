@@ -103,9 +103,14 @@ export const trigonometry: Model = {
     const inUnit = (d: number) => (unit === "deg" ? d : (d * Math.PI) / 180);
     const display = (d: number, u: AngleUnit) => {
       const a = angleText(d, u);
-      return (a.exact ? "" : "≈ ") + a.text + (u === "rad" ? " 弧度" : "");
+      return (
+        (a.exact ? "" : "≈ ") +
+        a.text +
+        (u === "rad" && !a.text.endsWith("π/180") ? " 弧度" : "")
+      );
     };
     field.setAttribute("aria-describedby", "angle-note");
+    field.maxLength = 20;
     slider.setAttribute("aria-describedby", "angle-note");
     // The selected angle can be a fractional multiple of π. The slider snaps
     // on user movement only, not when synchronizing a typed value.

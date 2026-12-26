@@ -14,14 +14,14 @@ export function parseAngle(input: string, unit: AngleUnit): number | null {
   const pi =
     unit === "rad" &&
     s.match(
-      /^([+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})?)\s*(?:π|pi)(?:\s*\/\s*(\d{1,3}))?$/i,
+      /^([+-]?(?:\d+(?:\.\d{0,9})?|\.\d{1,9})?)\s*(?:π|pi)(?:\s*\/\s*(\d{1,3}))?$/i,
     );
   let d: number;
   if (pi) {
     const [, n, q = "1"] = pi;
     if (+q === 0 || +q > 360) return null;
     const p = n === "-" ? -1 : n === "+" || !n ? 1 : Number(n);
-    d = (Math.round(p * 1e6) * 180) / (1e6 * Number(q));
+    d = (Math.round(p * 1e9) * 180) / (1e9 * Number(q));
   } else {
     if (!decimal.test(s)) return null;
     d = unit === "deg" ? Number(s) : (Number(s) * 180) / Math.PI;
@@ -29,7 +29,10 @@ export function parseAngle(input: string, unit: AngleUnit): number | null {
   return Math.abs(d) <= limit ? d || 0 : null;
 }
 
-export function angleText(degrees: number, unit: AngleUnit) {
+export function angleText(
+  degrees: number,
+  unit: AngleUnit,
+): { text: string; exact: boolean } {
   if (unit === "rad") {
     if (!degrees) return { text: "0", exact: true };
     // A small reduced fraction is often clearer than a decimal in radians.
@@ -47,6 +50,17 @@ export function angleText(degrees: number, unit: AngleUnit) {
   }
   const n = unit === "deg" ? degrees : degrees * rad;
   const rounded = +n.toFixed(9);
+  // Rounding radians can move a point across an axis (even across a pole),
+  // round a tiny angle to zero, or exceed the input limit. Use θπ/180 then.
+  if (
+    unit === "rad" &&
+    (rounded === 0 ||
+      Math.floor(rounded / (Math.PI / 2)) !== Math.floor(degrees / 90) ||
+      Math.abs(rounded) > limit * rad)
+  ) {
+    const d = angleText(degrees, "deg");
+    return { text: d.text.replace("°", "π/180"), exact: d.exact };
+  }
   const value = rounded || n;
   const text =
     Math.abs(value) < 1e-6 && value !== 0
