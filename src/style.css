@@ -2452,3 +2452,392 @@ dd {
     margin-top: 4px;
   }
 }
+
+/* Triangle lab. Keep the projection and the three pairs above the controls. */
+.triangle-board,
+.triangle-panel {
+  --math-face: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+}
+.triangle-board .toolbar {
+  gap: 8px;
+}
+.tri-guides,
+.tri-samples,
+.tri-pairs,
+.tri-quick {
+  display: grid;
+  gap: 6px;
+}
+.tri-guides {
+  grid-template-columns: 0.8fr 1fr 1.25fr;
+  flex: 1;
+}
+.tri-guides button,
+.tri-samples button {
+  padding-inline: 1px;
+}
+.triangle-board .tri-guides [aria-pressed="true"] {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 7%, var(--paper));
+  color: var(--green);
+  font-weight: bold;
+}
+.triangle-board button:disabled,
+.triangle-panel button:disabled {
+  color: var(--muted);
+  cursor: default;
+  opacity: 0.55;
+}
+.triangle-plot {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 6px 0;
+}
+.triangle-plot .vertex {
+  cursor: grab;
+}
+.triangle-plot:active {
+  cursor: grabbing;
+}
+.triangle-plot text {
+  font: italic bold 1em var(--math-face);
+}
+.triangle-board .readout,
+.tri-table .readout,
+.tri-laws p[data-law] {
+  font-family: var(--math-face);
+}
+.tri-pairs,
+.tri-quick {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: 1rem;
+}
+.tri-pairs button {
+  padding: 3px 4px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.tri-pairs button > span {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 3px;
+}
+.tri-pairs button i {
+  color: var(--green);
+  font-family: var(--math-face);
+  font-weight: bold;
+}
+.tri-pairs .readout,
+.tri-quick b {
+  --extra: 2px;
+  white-space: nowrap;
+}
+.tri-pairs [aria-pressed="true"] {
+  border-color: var(--rust);
+  background: var(--sand);
+}
+.tri-pairs [aria-pressed="true"] i,
+.tri-pairs [aria-pressed="true"] b,
+.tri-equations .matching,
+.tri-cosine span {
+  color: var(--rust);
+}
+.tri-quick > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.tri-quick {
+  margin-block: 5px;
+}
+.tri-quick b {
+  color: var(--ink);
+  font-size: 1.03rem;
+}
+.tri-equations {
+  background: var(--sand);
+  padding: 4px 1px;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  text-align: center;
+  font-weight: bold;
+}
+.tri-equations p {
+  --extra: 2px;
+}
+.triangle-panel .segments {
+  margin: 0;
+}
+.tri-modes button {
+  font-family: var(--math-face);
+  font-weight: bold;
+}
+.triangle-panel .tri-known {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 6px 0;
+  font-family: inherit;
+}
+.triangle-panel .coeff {
+  margin: 4px 0;
+  grid-template-columns: 3rem minmax(44px, 1fr) 7rem;
+  gap: 9px;
+}
+.triangle-panel .coeff label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: inherit;
+  font-style: normal;
+  font-size: 0.94rem;
+}
+.triangle-panel .coeff i {
+  font: italic bold 1.24rem var(--math-face);
+  color: var(--blue);
+}
+.tri-field {
+  position: relative;
+  font-family: Arial, "Liberation Sans", sans-serif;
+}
+.tri-field span {
+  position: absolute;
+  right: 4px;
+  top: 5px;
+  pointer-events: none;
+}
+.tri-field:has(span:not(:empty)) input {
+  padding-right: 9px;
+}
+.solutions {
+  display: grid;
+  grid-template-columns: 1fr 1.7fr;
+  gap: 10px;
+  align-items: center;
+  margin-top: 9px;
+}
+.triangle-panel .count {
+  --lines: 1;
+  margin: 0;
+  padding-inline: 1px;
+  font-size: 1rem;
+  --extra: calc(44px - 1.35em);
+}
+.triangle-panel .condition {
+  --lines: 2;
+  font: 0.94rem/1.35 var(--math-face);
+  color: var(--green);
+  margin: 6px 0;
+}
+.triangle-panel .warning {
+  color: var(--rust);
+}
+.tri-samples {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+.triangle-panel .hint {
+  margin-top: 6px;
+}
+.tri-section {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.tri-section h2 {
+  margin-bottom: 8px;
+}
+.tri-proof ol {
+  padding: 0;
+  margin: 0;
+  counter-reset: proof;
+}
+.tri-proof li {
+  --lines: 3;
+  counter-increment: proof;
+  position: relative;
+  padding-left: 30px;
+  margin-bottom: 5px;
+  font-family: inherit;
+  font-size: 0.94rem;
+}
+.tri-proof li::before {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 12px);
+  content: counter(proof);
+  width: 23px;
+  line-height: 23px;
+  border-radius: 50%;
+  background: var(--sand);
+  text-align: center;
+  color: var(--accent);
+  font-family: var(--math-face);
+  font-weight: 700;
+}
+.tri-laws h3 {
+  color: var(--accent);
+  font-size: 1rem;
+  margin: 16px 0 5px;
+}
+.tri-laws p[data-law] {
+  color: var(--green);
+  font-weight: 600;
+  font-size: 1.03rem;
+}
+.tri-laws p[data-law="reason"],
+.tri-laws .circle-note {
+  --lines: 2;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.tri-laws [data-law="cosine"],
+.tri-laws [data-law="height"] {
+  --lines: 2;
+}
+.tri-table {
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-block: 10px;
+}
+.tri-table th,
+.tri-table td {
+  padding: 5px 2px;
+  border-bottom: 1px solid var(--border);
+}
+.tri-table th {
+  font-size: 0.93rem;
+  color: var(--muted);
+}
+.tri-table th:first-child {
+  width: 27%;
+}
+.tri-table .current {
+  background: color-mix(in srgb, var(--green) 6%, var(--paper));
+  color: var(--green);
+}
+.tri-table .readout {
+  white-space: nowrap;
+}
+@container (width < 25rem) {
+  .tri-laws [data-law="sine"],
+  .tri-laws [data-law="correction"] {
+    --lines: 2;
+  }
+  .tri-pairs button {
+    font-size: 0.94rem;
+  }
+  .tri-quick > span {
+    font-size: 0.82rem;
+    gap: 3px;
+  }
+  .tri-quick b {
+    font-size: 0.9rem;
+  }
+  .tri-equations {
+    font-size: 1rem;
+  }
+  .tri-table .readout {
+    font-size: 0.93rem;
+  }
+  .tri-table th {
+    font-size: 0.87rem;
+  }
+}
+@container (width < 22rem) {
+  .triangle-board .reset svg {
+    display: none;
+  }
+  .triangle-board .reset {
+    min-width: 48px;
+    padding-inline: 7px;
+  }
+  .tri-pairs,
+  .tri-quick,
+  .tri-guides {
+    gap: 4px;
+  }
+  .tri-quick > span {
+    display: grid;
+    text-align: center;
+    gap: 0;
+    line-height: 1.1;
+  }
+  .tri-proof li {
+    --lines: 4;
+  }
+  .tri-table th:first-child {
+    width: 24%;
+  }
+  .tri-table .readout {
+    font-size: 0.88rem;
+  }
+}
+@container (width < 19rem) {
+  .tri-equations,
+  .tri-pairs button {
+    font-size: 0.88rem;
+  }
+  .tri-pairs button {
+    padding-inline: 2px;
+  }
+  .tri-table th {
+    font-size: 0.8rem;
+  }
+  .tri-table .readout {
+    font-size: 0.8rem;
+  }
+  .triangle-panel .condition,
+  .tri-laws .circle-note {
+    --lines: 3;
+  }
+  .triangle-panel .coeff {
+    grid-template-columns: 2.5rem minmax(44px, 1fr) 6.9rem;
+  }
+  .tri-guides button {
+    font-size: 0.85rem;
+  }
+}
+@media (max-width: 620px) {
+  .tabs > button:nth-child(9):last-child {
+    grid-column: 1 / -1;
+  }
+  .crumb + h1:has(+ .experiment .triangle-board) {
+    font-size: min(1.65rem, 6.7vw);
+  }
+}
+@media (min-width: 841px) and (min-height: 680px) {
+  .triangle-board {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .triangle-board .plot svg {
+    max-height: min(26vh, calc(54vh - 245px));
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .triangle-board {
+    position: sticky;
+    top: 4px;
+  }
+  .triangle-board .plot {
+    margin-block: 2px;
+  }
+  .triangle-board .plot svg {
+    max-height: min(48vh, calc(100vh - 237px));
+  }
+  .triangle-board .tri-quick {
+    margin-block: 3px;
+  }
+}
