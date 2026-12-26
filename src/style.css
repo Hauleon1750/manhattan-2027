@@ -2292,6 +2292,8 @@ dd {
   min-height: 4.5rem;
 }
 .sine-data dd {
+  /* Give the value the full remaining column, even for a one-digit result. */
+  flex: 1;
   --lines: 1;
 }
 .sine-data :is(.shift, .axes) {
@@ -2417,7 +2419,8 @@ dd {
 }
 @container (width < 18rem) {
   .sine-board .sine-result {
-    --lines: 5;
+    /* Three formula lines, two for phase and shift, one for amplitude and T. */
+    --lines: 6;
   }
 }
 @media (max-width: 620px) {
