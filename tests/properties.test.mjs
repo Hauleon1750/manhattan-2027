@@ -265,3 +265,24 @@ test("函数性质绘图 · 六个预设的全部可选点和最值菱形都落�
       }
     }
 });
+
+test("函数性质绘图 · 默认两点的标注避开抛物线，取点重合时仍各有位置", () => {
+  for (const width of [260, 298, 313, 606]) {
+    const { height, sx, Y } = propertyPlane(width, "square");
+    for (const x2 of [-0.5, -1.5]) {
+      const graph = propertyGraph(width, analyze("square", -1.5, x2));
+      const labels = [
+        ...graph.matchAll(
+          /<text x="([\d.]+)" y="([\d.]+)"[^>]*>x[₁₂]<\/text>/g,
+        ),
+      ];
+      assert.equal(labels.length, 2);
+      assert.ok(Number(labels[1][1]) - Number(labels[0][1]) > 20);
+      for (const [, x, y] of labels) {
+        const u = (Number(x) - width / 2) / sx;
+        assert.ok(Number(y) >= 12 && Number(y) < height);
+        assert.ok(Math.abs(Number(y) - 4 - Y(u * u)) > 10);
+      }
+    }
+  }
+});

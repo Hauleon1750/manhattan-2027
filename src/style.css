@@ -1641,7 +1641,7 @@ dd {
   }
 }
 @media (max-width: 620px) {
-  .tabs:has(> button:nth-child(5):last-child) {
+  .tabs:has(> button:nth-child(5)) {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
@@ -1662,5 +1662,218 @@ dd {
   }
   .exp-log-board output {
     margin-top: 6px;
+  }
+}
+
+/* Function properties. The controls stay mounted as points cross or meet. */
+.property-formula {
+  flex: 1;
+  white-space: nowrap;
+}
+.property-board .legend {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 5cqi, 30px);
+  font-weight: 600;
+}
+.property-board .legend span:first-child {
+  color: var(--green);
+}
+.property-board .legend span:nth-child(2) {
+  color: var(--blue);
+}
+.property-board .legend span:last-child {
+  color: var(--rust);
+}
+.property-board [data-probe] {
+  cursor: grab;
+}
+.property-result span {
+  display: block;
+  white-space: nowrap;
+}
+.property-result .comparison-note {
+  color: var(--ink);
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+.property-panel .segments {
+  margin: 0;
+}
+.presets .segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.presets button {
+  font: 600 1.07rem var(--serif);
+}
+.probes {
+  margin-block: 10px;
+}
+.probe-row {
+  display: grid;
+  grid-template-columns: 5.7rem minmax(44px, 1fr) 7.4rem;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.04rem;
+  accent-color: var(--blue);
+}
+.probe-row:first-child {
+  accent-color: var(--rust);
+}
+.probe-row:first-child .probe-x {
+  color: var(--rust);
+}
+.probe-row .readout,
+.mirror-values .readout,
+.property-values dd {
+  font-family: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+}
+.probe-y {
+  text-align: right;
+}
+.link-probes {
+  width: 100%;
+  gap: 12px;
+  margin: 7px 0;
+  color: var(--accent);
+  font-size: 0.96rem;
+}
+.link-probes::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  display: grid;
+  place-content: center;
+}
+.link-probes[aria-pressed="true"] {
+  background: var(--sand);
+  border-color: var(--accent);
+}
+.link-probes[aria-pressed="true"]::before {
+  content: "✓";
+  background: var(--accent);
+  color: var(--paper);
+}
+.property-values,
+.parity-test {
+  margin-top: 16px;
+}
+.property-values dl {
+  margin-top: 10px;
+}
+.property-values dl div {
+  align-items: center;
+  padding-block: 8px;
+}
+.property-values dd {
+  flex: 1;
+  font-size: 1.04rem;
+}
+.parity-test {
+  border-top: 1px solid var(--border);
+  padding-top: 15px;
+}
+.parity-test h2,
+.mirror-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.parity-test .parity {
+  font-size: 1rem;
+  color: var(--green);
+}
+.sample-x {
+  margin: 7px 0;
+  color: var(--muted);
+}
+.mirror-values {
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--sand);
+}
+.mirror-values span {
+  width: 50%;
+  text-align: center;
+}
+.mirror-values span + span {
+  border-left: 1px solid var(--accent);
+}
+.parity-proof,
+.property-panel .deduction {
+  --lines: 3;
+  margin-top: 10px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  align-content: start;
+  color: var(--muted);
+}
+@container (width < 25rem) {
+  .property-board .property-result {
+    font-size: 1rem;
+    padding-inline: 5px;
+  }
+  .property-panel .deduction {
+    --lines: 4;
+  }
+  .parity-proof {
+    --lines: 4;
+  }
+}
+@container (width < 22rem) {
+  .probe-row {
+    grid-template-columns: 4.6rem minmax(44px, 1fr) 6.5rem;
+    gap: 5px;
+    font-size: 0.96rem;
+  }
+  .probes {
+    margin-block: 5px;
+  }
+  .property-board .property-formula {
+    font-size: 1.1rem;
+  }
+  .property-panel .deduction {
+    --lines: 5;
+  }
+  .property-values dd {
+    font-size: 0.97rem;
+  }
+}
+@container (width < 19rem) {
+  .property-result .comparison-note {
+    font-size: 0.86rem;
+  }
+  .probe-row {
+    grid-template-columns: 4.25rem minmax(44px, 1fr) 6rem;
+    font-size: 0.9rem;
+  }
+  .property-values .domain,
+  .property-values .decreasing-set {
+    --lines: 2;
+  }
+  .parity-test .parity,
+  .mirror-values {
+    font-size: 0.92rem;
+  }
+  .property-panel .deduction {
+    --lines: 6;
+  }
+  .parity-proof {
+    --lines: 5;
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .property-board {
+    position: sticky;
+    top: 4px;
+  }
+  .property-board .plot svg {
+    max-height: 45vh;
+  }
+  .property-board output {
+    margin-top: 5px;
   }
 }

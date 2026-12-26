@@ -130,16 +130,24 @@ export function propertyGraph(width: number, m: Properties, compact = false) {
             ? `<rect x="${px - 4}" y="${py - 4}" width="8" height="8" fill="${color}" stroke="var(--paper)" stroke-width="1.4"/>`
             : dot(px, py, color, true, 5.3);
       const left = i ? a.x > b.x : a.x <= b.x;
+      // Keep the labels on opposite sides, even when the probes coincide.
+      // Prefer the side of the curve clear of the x-axis and its tick labels.
+      const dx = left ? -16 : 16;
+      const near = [-7, 0, 7].map((d) => valueAt(id, x + (dx + d) / sx));
+      const dy =
+        [-16, 16, -26, 26].find((d) => {
+          const cy = py + d;
+          return (
+            cy >= 9 &&
+            cy <= height - 9 &&
+            (cy < Y(0) - 8 || cy > Y(0) + 25) &&
+            near.every((v) => v === null || Math.abs(Y(v) - cy) >= 11)
+          );
+        }) ?? (py < 25 ? 16 : -16);
       s += `<g data-probe="${i}">${marker}</g>`;
       s +=
         '<g class="ticks">' +
-        label(
-          px + (left ? -15 : 15),
-          py + (py < 24 ? 19 : -11),
-          i ? "x₂" : "x₁",
-          color,
-          14,
-        ) +
+        label(px + dx, py + dy + 4, i ? "x₂" : "x₁", color, 14) +
         "</g>";
     });
   }

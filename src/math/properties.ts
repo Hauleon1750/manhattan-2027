@@ -148,5 +148,5 @@ export function analyze(id: Preset, x1: number, x2: number, limited = false) {
     parity,
     min: extreme(false),
     max: extreme(true),
-  };
+  } as const;
 }

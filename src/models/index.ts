@@ -1,3 +1,4 @@
+import { properties } from "./properties.ts";
 import { sets } from "./sets.ts";
 import { curve } from "./curve.ts";
 import { inequality } from "./inequality.ts";
@@ -10,4 +11,5 @@ export const models: Model[] = [
   inequality,
   transformation,
   exponentialLogarithm,
+  properties,
 ];
