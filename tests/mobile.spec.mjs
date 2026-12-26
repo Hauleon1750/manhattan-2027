@@ -1568,3 +1568,246 @@ test("单位圆 · 自由实验室切换、暗色转屏、刻度更新和重置"
     "true",
   );
 });
+
+test("正弦型 · 首页入口、双曲线开关、五点定位与重置", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#sine"]'), info);
+  await expect(page.locator("h1")).toHaveText("正弦型函数图像变换实验室");
+  await checkPanelAccess(
+    page,
+    info,
+    ".coeffs input,.coeffs button,.phase-options button",
+  );
+  await expect(page.getByRole("slider")).toHaveCount(4);
+  await expect(page.locator(".sine-panel dd")).toHaveText([
+    "2",
+    "π",
+    "−π/4（左移 π/4）",
+    "x = n·π/2",
+    "3",
+    "−1",
+    "[−1, 3]",
+  ]);
+  await expect(page.locator(".coordinate")).toHaveText([
+    "(−π/4, 1)",
+    "(0, 3)",
+    "(π/4, 1)",
+    "(π/2, −1)",
+    "(3π/4, 1)",
+  ]);
+  const rows = page.locator(".five-points button");
+  const base = page.locator(".curve-options .original"),
+    image = page.locator(".curve-options .transformed");
+  const marks = page.locator(".plot .sine-point");
+  await expect(marks).toHaveCount(5);
+  await action(rows.nth(3), info);
+  await expect(marks.nth(3)).toHaveClass(/selected/);
+  await expect(rows.nth(3)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".plot svg")).toHaveAccessibleName(/第4点/);
+  await action(base, info);
+  await expect(page.locator(".base-curve")).toHaveCount(0);
+  await expect(page.locator(".image-curve")).toBeVisible();
+  await action(image, info);
+  await expect(page.locator(".plot path")).toHaveCount(0);
+  await expect(marks).toHaveCount(0);
+  await expect(page.locator("output")).toContainText("两条曲线均已隐藏");
+  await action(base, info);
+  await expect(page.locator(".base-curve")).toBeVisible();
+  await expect(page.locator(".image-curve")).toHaveCount(0);
+  await action(rows.nth(1), info);
+  await expect(image).toHaveAttribute("aria-pressed", "true");
+  await expect(marks.nth(1)).toHaveClass(/selected/);
+  await action(page.locator(".reset"), info);
+  await expect(page.locator(".plot path")).toHaveCount(2);
+  await expect(marks.first()).toHaveClass(/selected/);
+  await shot(page, info, "sine");
+  await fit(page);
+});
+
+test("正弦型 · 四项滑块、精确输入、π 分数和变号同步，错误时保留有效图像", async ({
+  page,
+}, info) => {
+  await page.goto("./#sine");
+  const sliders = page.getByRole("slider"),
+    fields = page.getByRole("textbox");
+  const path = page.locator(".image-curve"),
+    phase = fields.nth(2);
+  for (const [i, n] of ["-3", "-2", "0.5", "-4"].entries()) {
+    const old = await path.getAttribute("d");
+    await sliders.nth(i).fill(n);
+    await expect(fields.nth(i)).toHaveValue(n);
+    await expect(path).not.toHaveAttribute("d", old);
+  }
+  await phase.fill("pi/2");
+  expect(await sliders.nth(2).evaluate((el) => el.valueAsNumber)).toBeCloseTo(
+    Math.PI / 2,
+    6,
+  );
+  await expect(page.locator(".formula")).toHaveText("y = −3sin(−2x + π/2) − 4");
+  await expect(page.locator(".sine-now")).toHaveText("初相 π/2 · 右移 π/4");
+  await expect(page.locator(".direction")).toContainText("从右向左");
+  await expect(page.locator(".coordinate")).toHaveText([
+    "(π/4, −4)",
+    "(0, −7)",
+    "(−π/4, −4)",
+    "(−π/2, −1)",
+    "(−3π/4, −4)",
+  ]);
+  const xs = await page
+    .locator(".sine-point")
+    .evaluateAll((nodes) =>
+      nodes.map((el) => +el.querySelector("circle").getAttribute("cx")),
+    );
+  expect(xs.every((x, i) => !i || x < xs[i - 1])).toBe(true);
+  await action(page.getByRole("button", { name: "φ 变号" }), info);
+  await expect(phase).toHaveValue("-π/2");
+  await expect(page.locator(".shift")).toHaveText("−π/4（左移 π/4）");
+  await action(page.locator(".phase-options button").nth(2), info);
+  await expect(phase).toHaveValue("π/4");
+  const previous = await path.getAttribute("d");
+  await phase.fill("π/0");
+  await expect(phase).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("alert")).toContainText("上次有效值");
+  await expect(path).toHaveAttribute("d", previous);
+  await phase.press("Escape");
+  await expect(phase).toHaveValue("π/4");
+  await fields.nth(0).fill("100.000001");
+  await expect(path).toHaveAttribute("d", previous);
+  await fields.nth(0).fill("-99.123456");
+  await expect(page.locator(".amplitude")).toHaveText("99.123456");
+  await expect(sliders.first()).toHaveValue("-99.123456");
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await action(page.locator(".reset"), info);
+  expect(await fields.evaluateAll((els) => els.map((e) => e.value))).toEqual([
+    "2",
+    "2",
+    "π/2",
+    "1",
+  ]);
+});
+
+test("正弦型 · 常函数没有最小正周期，恢复极小非零频率后可单看原函数", async ({
+  page,
+}, info) => {
+  await page.goto("./#sine");
+  const a = page.locator("#num-A"),
+    omega = page.locator("#num-ω");
+  await omega.fill("0");
+  await expect(page.locator(".bounds")).toHaveText("{3}");
+  await expect(page.locator(".sine-panel dd")).toHaveText([
+    "0",
+    "不存在（任意正数都是周期）",
+    "常函数，无需平移",
+    "任意竖直直线",
+    "3",
+    "3",
+    "{3}",
+  ]);
+  await expect(page.locator(".image-curve")).toHaveAttribute(
+    "d",
+    /^M[\d.]+ [\d.]+ H[\d.]+$/,
+  );
+  await expect(page.locator(".plot .sine-point")).toHaveCount(0);
+  await expect(page.locator(".five-points button:disabled")).toHaveCount(5);
+  await expect(page.locator(".horizontal")).toContainText("不能除以 ω");
+  await page.locator("#num-φ").fill("-π/6");
+  await expect(page.locator(".bounds")).toHaveText("{0}");
+  await a.fill("0");
+  await omega.fill("-5");
+  await expect(page.locator(".bounds")).toHaveText("{1}");
+  await expect(page.locator(".period")).toContainText("不存在");
+  await expect(page.locator(".formula")).toHaveText("y = 1");
+  await a.fill("0.000001");
+  await omega.fill("-0.000001");
+  await expect(page.locator(".period")).toHaveText("2000000π");
+  await expect(page.locator(".bounds")).toHaveText("[0.999999, 1.000001]");
+  await expect(page.locator(".plot .base-band")).toBeVisible();
+  await expect(page.locator(".sine-now")).toContainText("原函数过密");
+  await expect(page.locator(".plot .sine-point")).toHaveCount(5);
+  await action(page.locator(".curve-options .transformed"), info);
+  await expect(page.locator(".base-curve")).toBeVisible();
+  await expect(page.locator(".base-band,.image-curve")).toHaveCount(0);
+  await action(page.locator(".reset"), info);
+  await expect(page.locator(".period")).toHaveText("π");
+  await expect(page.locator(".five-points button:enabled")).toHaveCount(5);
+  await fit(page);
+});
+
+test("正弦型 · 第四章第五节、典型例题、易错点与方法库验证", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第四章" }),
+    info,
+  );
+  await action(page.locator('.links a[href="#sine"]'), info);
+  await expect(page.locator(".sine-data .mapping")).toContainText("h = −φ/ω");
+  for (const [title, term] of [
+    ["初相 φ 怎样", "左移 π/4"],
+    ["高考典型例题", "相邻峰谷"],
+    ["高考易错点", "没有最小正周期"],
+  ]) {
+    const section = page
+      .locator(".set-guide details")
+      .filter({ hasText: title });
+    await action(section.locator("summary"), info);
+    await expect(section.locator("p").filter({ hasText: term })).toBeVisible();
+  }
+  await page.goto("./#methods");
+  const lesson = page
+    .locator(".lesson")
+    .filter({ hasText: "用五点法画正弦型函数图像" });
+  await action(lesson.locator("summary"), info);
+  await action(lesson.locator("a"), info);
+  await expect(page.locator(".formula")).toHaveText("y = 2sin(2x + π/2) + 1");
+  await expect(page.locator(".sine-now")).toHaveText("初相 π/2 · 左移 π/4");
+});
+
+test("正弦型 · 自由实验室、深浅主题和转屏保留参数、曲线开关与选点", async ({
+  page,
+}, info) => {
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "正弦型函数图像变换实验室" });
+  await action(tab, info);
+  await page.locator("#num-φ").fill("π/3");
+  await action(page.locator(".five-points button").last(), info);
+  await action(page.locator(".curve-options .original"), info);
+  const { width, height } = page.viewportSize();
+  for (const [w, h, colorScheme] of [
+    [height, width, "dark"],
+    [width, height, "light"],
+  ]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-theme",
+      colorScheme,
+    );
+    await expect
+      .poll(() =>
+        page
+          .locator(".plot")
+          .evaluate(
+            (el) =>
+              el.querySelector("svg").viewBox.baseVal.width ===
+              Math.max(260, el.clientWidth),
+          ),
+      )
+      .toBe(true);
+    await expect(page.locator(".base-curve")).toHaveCount(0);
+    await expect(page.locator(".shift")).toHaveText("−π/6（左移 π/6）");
+    await expect(page.locator(".sine-point").last()).toHaveClass(/selected/);
+    await expect(page.locator(".coordinate").last()).toHaveText("(5π/6, 1)");
+    await fit(page);
+  }
+  await action(
+    page.getByRole("button", { name: "三角函数与动态单位圆实验室" }),
+    info,
+  );
+  await expect(page.locator(".sine-board")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.locator("#num-φ")).toHaveValue("π/2");
+  await expect(page.locator(".plot path")).toHaveCount(2);
+});
