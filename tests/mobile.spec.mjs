@@ -75,7 +75,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     await fit(page);
     if (route === "catalog") {
       await expect(page.locator(".chapter")).toHaveCount(10);
-      await expect(page.getByText("待开发")).toHaveCount(8);
+      await expect(page.getByText("待开发")).toHaveCount(7);
       await action(page.locator("summary").first(), info);
       await expect(page.locator(".links a").first()).toBeVisible();
     }
@@ -864,7 +864,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.1.6");
+  await expect(page.locator("footer span")).toHaveText("V0.2.0");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");

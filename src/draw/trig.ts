@@ -1,6 +1,15 @@
 import { angleText, period, type Trig, type AngleUnit } from "../math/trig.ts";
 import { blue, dot, green, label, line, rust, svg } from "./svg.ts";
 
+const axisText = [
+  [244, 116, "x"],
+  [142, 16, "y"],
+  [238, 148, "1"],
+  [16, 148, "−1"],
+  [111, 21, "1"],
+  [111, 246, "−1"],
+] as const;
+
 // Keeping the circle square makes atan2 independent of the responsive layout.
 export function circleGraph(m: Trig, compact = false) {
   const O = 128,
@@ -19,19 +28,11 @@ export function circleGraph(m: Trig, compact = false) {
   s += line(9, O, 247, O) + line(O, 247, O, 9);
   s +=
     '<path d="M240 123l7 5-7 5M123 16l5-7 5 7" stroke="var(--axis)" stroke-width="1.5"/>';
-  if (!compact) {
+  if (!compact)
     s +=
       '<g class="ticks">' +
-      label(244, 116, "x", "currentColor", 16) +
-      label(141, 15, "y", "currentColor", 16);
-    s +=
-      label(224, 146, 1, "currentColor", 15) +
-      label(29, 146, "−1", "currentColor", 15);
-    s +=
-      label(116, 35, 1, "currentColor", 15) +
-      label(111, 230, "−1", "currentColor", 15) +
+      axisText.map(([u, v, t]) => label(u, v, t, "currentColor", 16)).join("") +
       "</g>";
-  }
   s += `<path d="M128 128H${x}V${y}Z" fill="${green}" opacity=".085" stroke="none"/>`;
   s += line(O, y, x, y, "var(--axis)", 1.4, "3 4");
   // The horizontal and vertical legs match the two curves' line styles.
@@ -46,9 +47,11 @@ export function circleGraph(m: Trig, compact = false) {
       sweep = +(m.degrees < 0);
     const endX = O + 32 * m.cos,
       endY = O - 32 * m.sin;
-    const d = arc
-      ? `M160 128 A32 32 0 ${+(Math.abs(arc) > 180)} ${sweep} ${endX} ${endY}`
-      : `M160 128a32 32 0 1 ${sweep} -64 0a32 32 0 1 ${sweep} 64 0`;
+    // Split long arcs so a near-full turn cannot collapse when the browser
+    // rounds both SVG endpoints to the same screen coordinate.
+    const half =
+      !arc || Math.abs(arc) > 180 ? `A32 32 0 0 ${sweep} 96 128` : "";
+    const d = `M160 128${half} A32 32 0 0 ${sweep} ${endX} ${endY}`;
     s += `<path class="angle-arc" d="${d}" stroke="${rust}" stroke-width="2.2"/>`;
     if (!arc || Math.abs(arc) > 24) {
       const rotation = (sweep ? 90 : -90) - m.normalized;
@@ -59,12 +62,21 @@ export function circleGraph(m: Trig, compact = false) {
   s += `<g class="unit-point">${dot(x, y, "var(--paper)", true, 9)}${dot(x, y, rust, true, 6)}</g>`;
   if (!compact) {
     // Keep P away from the four axis labels when the terminal side is axial.
-    const dx = Math.abs(m.cos) < 0.34 ? 22 : 0,
-      dy = Math.abs(m.sin) < 0.34 ? -22 : 0;
-    s +=
-      '<g class="ticks">' +
-      label(O + 112 * m.cos + dx, O - 112 * m.sin + dy + 5, "P", rust, 18) +
-      "</g>";
+    for (const delta of [0, 8, -8, 14, -14, 19, -19]) {
+      const t = ((m.normalized + delta) * Math.PI) / 180;
+      const u = O + 114 * Math.cos(t),
+        v = O - 114 * Math.sin(t);
+      if (
+        Math.abs(u - O) < 9 ||
+        Math.abs(v - O) < 10 ||
+        axisText.some(
+          ([a, b]) => Math.abs(a - u) < 19 && Math.abs(b - v - 5) < 20,
+        )
+      )
+        continue;
+      s += '<g class="ticks">' + label(u, v + 5, "P", rust, 18) + "</g>";
+      break;
+    }
   }
   return svg(
     256,

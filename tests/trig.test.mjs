@@ -224,6 +224,23 @@ test("单位圆绘图 · 正负角同终边，点始终在圆上，坐标轴与�
   }
 });
 
+test("单位圆绘图 · 逐度检查 P 标记避开正负半轴的坐标与刻度文字", () => {
+  for (let d = 0; d < 360; d++) {
+    const texts = [
+      ...circleGraph(trig(d)).matchAll(
+        /<text x="([\d.]+)" y="([\d.]+)"[^>]*>([^<]+)</g,
+      ),
+    ];
+    const p = texts.pop();
+    assert.equal(p[3], "P", String(d));
+    for (const [, x, y] of texts)
+      assert.ok(
+        Math.abs(x - p[1]) >= 19 || Math.abs(y - p[2]) >= 20,
+        String(d),
+      );
+  }
+});
+
 test("单位圆绘图 · 插值曲线逐段采样核对，正弦、余弦峰值与零点准确", () => {
   for (const width of [260, 313, 606]) {
     const svg = waveGraph(width, trig(-450), "deg");
