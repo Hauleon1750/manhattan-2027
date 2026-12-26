@@ -51,7 +51,7 @@ export function numberLabel(n: number, compact = false) {
   const size = Math.abs(n);
   const sign = n < 0 ? "−" : "";
   if (!size) return "0";
-  if (size < 0.0001 || size >= (compact ? 1e5 : 1e7)) {
+  if (size < 0.01 || size >= (compact ? 1e5 : 1e7)) {
     const [base, power] = size.toExponential(compact ? 2 : 5).split("e");
     const exp = String(+power).replace(/[-\d]/g, (c) =>
       c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c],
@@ -95,7 +95,7 @@ export function solutionSteps(mode: Mode, m: Triangle): Triple<string> {
   const [a, b, c] = m.sides,
     [A, B, C] = m.angles;
   const n = numberLabel,
-    d = degree;
+    d = (v: number) => n(v) + "°";
   if (mode === "SSA")
     return [
       "由正弦定理，sin B = b sin A / a ≈ " + n(ssaHeight(b, A) / a) + "。",
@@ -154,7 +154,8 @@ export function identities(m: Triangle, i: number) {
   const relation = A === 90 ? " = " : A < 90 ? " < " : " > ";
   return {
     sine: u + " / sin " + angle + " = 2R ≈ " + n(2 * m.radius),
-    radius: "R ≈ " + n(m.radius),
+    substitution: u + " ≈ " + n(a) + "，sin " + angle + " ≈ " + n(trig(A).sin),
+    radius: "外接圆半径 R ≈ " + n(m.radius),
     cosine:
       u + "² ≈ " + n(a * a) + "，" + v + "² + " + w + "² ≈ " + n(b * b + c * c),
     correction: "2" + v + w + " cos " + angle + " ≈ " + n(delta),
@@ -166,6 +167,17 @@ export function identities(m: Triangle, i: number) {
           ? "锐角的余弦为正，需减去正数。"
           : "钝角的余弦为负，减去负数使结果增大。",
     area: "S = ½" + v + w + " sin " + angle + " = ½" + u + "h",
-    height: "以 " + u + " 为底，h ≈ " + n(m.heights[i]) + "，S ≈ " + n(m.area),
+    base:
+      "以 " +
+      u +
+      " 为底，h = " +
+      v +
+      " sin " +
+      "ABC"[k] +
+      " = " +
+      w +
+      " sin " +
+      "ABC"[j],
+    height: "h ≈ " + n(m.heights[i]) + "，S ≈ " + n(m.area),
   };
 }

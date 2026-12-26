@@ -78,6 +78,11 @@ export const triangleLab: Model = {
       if (el.textContent !== text) el.textContent = text;
     }
     const modeTabs = all<HTMLButtonElement>(".tri-modes button");
+    modeTabs.forEach((button, i) => {
+      const label = document.createElement("small");
+      label.textContent = lessons[modes[i]].name;
+      button.append(label);
+    });
     const pairTabs = all<HTMLButtonElement>(".tri-pairs button");
     const solutions = all<HTMLButtonElement>(".solutions button");
     const tools = all<HTMLButtonElement>(".tri-guides button");
@@ -107,8 +112,13 @@ export const triangleLab: Model = {
     let plane: Plane;
     const plot = watchPlot(target, (width) => {
       const state = scene();
-      if (frozen?.width !== width) frozen = undefined;
-      plane = frozen ?? trianglePlane(width, state);
+      // Match the SVG viewport to the available height in landscape.
+      // Shrinking the whole SVG would also shrink tick labels and handles.
+      const available =
+        Number.parseFloat(getComputedStyle(target).maxHeight) || Infinity;
+      if (frozen?.width !== width || frozen.height > available)
+        frozen = undefined;
+      plane = frozen ?? trianglePlane(width, state, false, available);
       return triangleGraph(state, plane);
     });
 
@@ -152,16 +162,26 @@ export const triangleLab: Model = {
       write(
         info,
         sketch && t
-          ? "点选图下的边和对角可切换底边，三点共线时可继续拖动。"
+          ? "拖至对边所在直线附近会自动贴合，移开顶点即可恢复三角形。"
           : condition(mode, values, result),
       );
       const side = "abc"[focus],
         angle = "ABC"[focus];
+      write(find(".base-label"), "底 " + side + " 的高");
       for (const i of indices) {
         setPressed(pairTabs[i], focus === i);
         sine[i].classList.toggle("matching", focus === i);
         write(pairs[i * 2], t ? numberLabel(t.sides[i], true) : "—");
         write(pairs[i * 2 + 1], t ? degree(t.angles[i], true) : "—");
+        pairTabs[i].setAttribute(
+          "aria-description",
+          t
+            ? "边长 " +
+                numberLabel(t.sides[i]) +
+                "，角度 " +
+                degree(t.angles[i])
+            : "暂无读数",
+        );
       }
       write(cosine[0], side + "²");
       const u = "abc"[(focus + 1) % 3],
@@ -184,7 +204,12 @@ export const triangleLab: Model = {
         find(".circle-note"),
         t && guide === "circle" && largeCircle(t)
           ? "外接圆半径过大，图中只显示局部圆弧。"
-          : "三边与对应角正弦的比都等于直径 2R。点“外接圆”查看。",
+          : count === 2 &&
+              compare &&
+              guide === "circle" &&
+              !largeCircle(result.solutions[1 - selected])
+            ? "两解的 a 和 A 相同，所以半径相等。虚线圆是另一解的外接圆。"
+            : "三边与对应角正弦的比都等于直径 2R。点“外接圆”查看。",
       );
       const cols = result.solutions.map(measurements);
       for (const index of [0, 1]) {

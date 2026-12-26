@@ -2501,7 +2501,9 @@ dd {
   cursor: grabbing;
 }
 .triangle-plot text {
-  font: italic bold 1em var(--math-face);
+  font-family: var(--math-face);
+  font-style: italic;
+  font-weight: bold;
 }
 .triangle-board .readout,
 .tri-table .readout,
@@ -2546,10 +2548,11 @@ dd {
   color: var(--rust);
 }
 .tri-quick > span {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 5px;
+  text-align: center;
+  line-height: 1.1;
   color: var(--muted);
   font-size: 0.9rem;
 }
@@ -2577,6 +2580,12 @@ dd {
 .tri-modes button {
   font-family: var(--math-face);
   font-weight: bold;
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+}
+.tri-modes small {
+  font: 0.78rem/1.35 sans-serif;
 }
 .triangle-panel .tri-known {
   color: var(--muted);
@@ -2698,6 +2707,7 @@ dd {
   font-size: 0.9rem;
   font-weight: 400;
 }
+.tri-laws [data-law="substitution"],
 .tri-laws [data-law="cosine"],
 .tri-laws [data-law="height"] {
   --lines: 2;
@@ -2730,6 +2740,8 @@ dd {
 }
 @container (width < 25rem) {
   .tri-laws [data-law="sine"],
+  .tri-laws [data-law="base"],
+  .tri-laws [data-law="radius"],
   .tri-laws [data-law="correction"] {
     --lines: 2;
   }
@@ -2738,7 +2750,6 @@ dd {
   }
   .tri-quick > span {
     font-size: 0.82rem;
-    gap: 3px;
   }
   .tri-quick b {
     font-size: 0.9rem;
@@ -2765,12 +2776,6 @@ dd {
   .tri-quick,
   .tri-guides {
     gap: 4px;
-  }
-  .tri-quick > span {
-    display: grid;
-    text-align: center;
-    gap: 0;
-    line-height: 1.1;
   }
   .tri-proof li {
     --lines: 4;
@@ -2822,7 +2827,7 @@ dd {
   }
 }
 @media (max-width: 620px) and (min-height: 700px) {
-  .triangle-board .plot svg {
+  .triangle-board .plot {
     max-height: min(26vh, calc(54vh - 245px));
   }
 }
@@ -2833,11 +2838,12 @@ dd {
   }
   .triangle-board .plot {
     margin-block: 2px;
-  }
-  .triangle-board .plot svg {
-    max-height: min(48vh, calc(100vh - 237px));
+    max-height: max(96px, min(48vh, calc(100vh - 237px)));
   }
   .triangle-board .tri-quick {
     margin-block: 3px;
   }
+}
+.triangle-board .plot svg {
+  max-height: inherit;
 }

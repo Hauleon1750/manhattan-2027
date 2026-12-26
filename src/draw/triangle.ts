@@ -47,18 +47,29 @@ function construction([a, b, A]: Triple) {
   return { c, end: { x: Math.max(b, c.x + a) * 1.12, y: 0 }, radius: a };
 }
 
-export function trianglePlane(width: number, scene: Scene, compact = false) {
-  const height = compact ? 154 : Math.max(188, Math.min(350, width * 0.67));
+export function trianglePlane(
+  width: number,
+  scene: Scene,
+  compact = false,
+  available = Infinity,
+) {
+  const height = compact
+    ? 154
+    : Math.min(available, Math.max(188, Math.min(350, width * 0.67)));
   const { active: t, other, guide, focus, miss, sketch } = scene;
   const fit: Point[] = [...(t?.points ?? sketch ?? [])];
   function circle(o: Point, r: number) {
     fit.push({ x: o.x - r, y: o.y - r }, { x: o.x + r, y: o.y + r });
   }
   if (t) {
-    if (other) fit.push(other.points[1]);
-    if (guide === "height") fit.push(foot(t, focus));
-    if (guide === "circle" && !largeCircle(t))
-      circle(circumcenter(t), t.radius);
+    // Switching the active solution must not move A and C, even when
+    // the selected altitude is exterior or the two circumcentres differ.
+    for (const candidate of other ? [t, other] : [t]) {
+      fit.push(candidate.points[1]);
+      if (guide === "height") fit.push(foot(candidate, focus));
+      if (guide === "circle" && !largeCircle(candidate))
+        circle(circumcenter(candidate), candidate.radius);
+    }
     if (other && guide !== "circle")
       fit.push({ x: t.points[2].x, y: t.points[2].y - t.sides[0] });
   } else if (miss) {
@@ -73,7 +84,7 @@ export function trianglePlane(width: number, scene: Scene, compact = false) {
     r = Math.max(...xs),
     bottom = Math.min(...ys),
     top = Math.max(...ys);
-  const margin = compact ? 15 : 28;
+  const margin = compact ? 15 : height < 160 ? 22 : 28;
   const ratio = Math.min(
     (width - 2 * margin) / (r - l),
     (height - 2 * margin) / (top - bottom),
@@ -202,6 +213,10 @@ export function triangleGraph(scene: Scene, plane: Plane, compact = false) {
   reserved.push(...ps);
   if (second) reserved.push(second);
   if (t && guide === "circle") {
+    if (other && !largeCircle(other)) {
+      const c = project(circumcenter(other));
+      s += `<circle class="other-circumcircle" cx="${c.x}" cy="${c.y}" r="${other.radius * scale}" stroke="${blue}" stroke-width="1.4" stroke-dasharray="5 4" opacity=".65"/>`;
+    }
     const o = project(circumcenter(t)),
       r = t.radius * scale;
     if (largeCircle(t)) {

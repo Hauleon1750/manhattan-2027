@@ -304,6 +304,9 @@ test("解三角形 · 定理代入随所选边和角变化，区分锐角、直�
     if (angle === 90) {
       assert.match(info.reason, /勾股定理/);
       assert.match(info.height, /h ≈ 4.8，S ≈ 24/);
+      assert.equal(info.substitution, "a ≈ 10，sin A ≈ 1");
+      assert.equal(info.base, "以 a 为底，h = b sin C = c sin B");
+      assert.equal(info.radius, "外接圆半径 R ≈ 5");
     }
     for (let i = 0; i < 3; i++)
       assert.ok(identities(m, i).area.includes("sin " + "ABC"[i]));
@@ -321,5 +324,7 @@ test("解三角形 · 定理代入随所选边和角变化，区分锐角、直�
       assert.ok(solutionSteps("SSA", m)[2].includes(numberLabel(m.sides[2])));
   }
   assert.notEqual(numberLabel(1e-13, true), "0");
+  assert.equal(degree(0.00034123, true), "3.41×10⁻⁴°");
+  assert.equal(degree(0.0008176026585), "8.17603×10⁻⁴°");
   assert.notEqual(degree(179.999999, true), "180°");
 });

@@ -254,12 +254,20 @@ export function fromVertices(points: Vertices): Triangle | null {
   return triangle(sides, angles, points, twice / 2);
 }
 
+export function projectOnLine(point: Point, p: Point, q: Point): Point {
+  const v = vector(p, q);
+  if (!v.x && !v.y) return p;
+  const t = dot(vector(p, point), v) / dot(v, v);
+  return { x: p.x + t * v.x, y: p.y + t * v.y };
+}
+
 // The foot can lie outside the segment for an obtuse triangle.
 export function foot(m: Triangle, i: number): Point {
-  const p = m.points[(i + 1) % 3];
-  const v = vector(p, m.points[(i + 2) % 3]);
-  const t = dot(vector(p, m.points[i]), v) / dot(v, v);
-  return { x: p.x + t * v.x, y: p.y + t * v.y };
+  return projectOnLine(
+    m.points[i],
+    m.points[(i + 1) % 3],
+    m.points[(i + 2) % 3],
+  );
 }
 
 export function circumcenter(m: Triangle): Point {

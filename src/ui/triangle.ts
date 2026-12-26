@@ -2,6 +2,7 @@ import { triangleNotes } from "../content.ts";
 import {
   indices,
   known,
+  projectOnLine,
   triple,
   type Mode,
   type Vertices,
@@ -18,7 +19,7 @@ export const rows = [
   "底 a 的高",
   "底 b 的高",
   "底 c 的高",
-  "外接半径 R",
+  "半径 R",
   "边 a",
   "边 b",
   "边 c",
@@ -66,7 +67,7 @@ export const triangleMarkup = `<section class="board triangle-board">
   </div>
   <div class="plot triangle-plot"></div>
   <div role="group" aria-label="边与对角联动" class="tri-pairs">${pairs}</div>
-  <div class="tri-quick"><span>面积 <b class="readout"></b></span><span>周长 <b class="readout"></b></span><span>高 <b class="readout"></b></span></div>
+  <div class="tri-quick"><span>面积 <b class="readout"></b></span><span>周长 <b class="readout"></b></span><span><span class="base-label"></span> <b class="readout"></b></span></div>
   <div class="tri-equations">
     <p class="tri-sine readout">${sine} = 2R</p>
     <p class="tri-cosine readout"><span></span> = <b></b> cos <span></span></p>
@@ -84,7 +85,7 @@ export const triangleMarkup = `<section class="board triangle-board">
   <div class="tri-samples" role="group" aria-label="载入例题">
     <button>无解</button><button>相切</button><button>双解</button><button>直角</button>
   </div>
-  <p class="hint">拖动任一顶点进入三边测量。点选图下的边和对角，查看对应高线与公式。虚线三角形表示另一解。</p>
+  <p class="hint">拖动任一顶点进入三边测量。点选图下的边和对角，切换底边、高线与公式。蓝色虚线三角形表示另一解。</p>
   <p class="hint">输入边长大于 0 且不超过 100，内角在 0° 和 180° 之间，最多六位小数。选择条件可载入例题。</p>
   <section class="tri-section tri-proof">
     <h2>怎样解这道题</h2>
@@ -94,6 +95,7 @@ export const triangleMarkup = `<section class="board triangle-board">
     <h2>代入定理验证</h2>
     <div class="tri-laws">
       <h3>正弦定理</h3>
+      <p class="readout" data-law="substitution"></p>
       <p class="readout" data-law="sine"></p>
       <p class="readout" data-law="radius"></p>
       <p class="hint readout circle-note"></p>
@@ -104,8 +106,9 @@ export const triangleMarkup = `<section class="board triangle-board">
       <p class="readout" data-law="reason"></p>
       <h3>三角形面积</h3>
       <p class="readout" data-law="area"></p>
+      <p class="readout" data-law="base"></p>
       <p class="readout" data-law="height"></p>
-      <p class="hint">用所选边作底，另两边的夹角就是它的对角。高等于一条邻边乘夹角的正弦。</p>
+      <p class="hint">面积公式中的夹角是底边的对角。求高时，用一条邻边乘它与底边夹角的正弦，垂足也可以在底边的延长线上。</p>
     </div>
   </section>
   <section class="tri-section">
@@ -173,8 +176,11 @@ export function bindVertices(
       x: clamp(p.x + matrix.a * dx + matrix.c * dy, plane.width),
       y: clamp(p.y + matrix.b * dx + matrix.d * dy, plane.height),
     });
+    // A one-pixel snap makes exact collinearity reachable with a finger.
+    // Sliders and numerical entry never pass through this gesture rule.
+    const f = projectOnLine(q, points[(i + 1) % 3], points[(i + 2) % 3]);
     const next: Vertices = [...points];
-    next[i] = q;
+    next[i] = Math.hypot(q.x - f.x, q.y - f.y) * plane.scale <= 1 ? f : q;
     move(next, plane);
   };
   target.onpointerup = (e) => {

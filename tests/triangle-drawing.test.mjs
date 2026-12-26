@@ -111,6 +111,45 @@ test("解三角形绘图 · SSA 两解共用 A、C 与同一尺度，B₁、B₂
   }
 });
 
+test("解三角形绘图 · 横屏两解切换时高线与外接圆共用固定尺度和公共顶点", () => {
+  const pair = preset();
+  for (const guide of ["height", "circle", "none"])
+    for (const focus of [0, 1, 2]) {
+      const frames = pair.map((active, selected) => {
+        const scene = {
+          active,
+          other: pair[1 - selected],
+          selected,
+          focus,
+          guide,
+        };
+        const p = trianglePlane(335, scene, false, 123);
+        assert.equal(p.height, 123);
+        const svg = triangleGraph(scene, p);
+        if (guide === "circle") {
+          const { x, y, r } = circle(svg, 'class="circumcircle"');
+          const otherCircle = circle(svg, 'class="other-circumcircle"');
+          close(otherCircle.r, r);
+          for (const point of pair[1 - selected].points) {
+            const pos = p.project(point);
+            close(Math.hypot(pos.x - otherCircle.x, pos.y - otherCircle.y), r);
+          }
+          assert.ok(x >= r && y >= r && x + r <= p.width && y + r <= p.height);
+        }
+        if (guide === "height") {
+          const { x, y } = circle(svg, 'class="altitude"');
+          assert.ok(x >= 0 && y >= 0 && x <= p.width && y <= p.height);
+        }
+        return [
+          p.scale,
+          p.project(active.points[0]),
+          p.project(active.points[2]),
+        ];
+      });
+      assert.deepEqual(frames[0], frames[1]);
+    }
+});
+
 test("解三角形绘图 · SSA 无解保留辅助圆，直角显示方角标志，退化图不伪造面积", () => {
   for (const miss of [
     [4, 10, 30],
