@@ -136,6 +136,7 @@ export function bindVertices(
         plane: Plane;
         matrix: DOMMatrix;
         start: Point;
+        last?: Point;
         moved: boolean;
       }
     | undefined;
@@ -162,13 +163,20 @@ export function bindVertices(
     };
     target.setPointerCapture(e.pointerId);
   };
-  target.onpointermove = (e) => {
+  // A captured drag belongs to the drawing. Otherwise Chromium can
+  // interpret a fast release as a fling and suppress the very next tap.
+  target.ontouchstart = (e) => {
+    if (drag && e.touches.length === 1 && e.cancelable) e.preventDefault();
+  };
+  const update = (e: PointerEvent) => {
     if (!drag || drag.pointer !== e.pointerId) return;
+    if (drag.last?.x === e.clientX && drag.last.y === e.clientY) return;
     const { index: i, points, plane, matrix, start } = drag;
     const dx = e.clientX - start.x,
       dy = e.clientY - start.y;
     if (!drag.moved && Math.hypot(dx, dy) < 2) return;
     drag.moved = true;
+    drag.last = { x: e.clientX, y: e.clientY };
     const p = plane.project(points[i]);
     const clamp = (x: number, size: number) =>
       Math.max(23, Math.min(size - 23, x));
@@ -183,14 +191,17 @@ export function bindVertices(
     next[i] = Math.hypot(q.x - f.x, q.y - f.y) * plane.scale <= 1 ? f : q;
     move(next, plane);
   };
+  target.onpointermove = update;
   target.onpointerup = (e) => {
     if (drag?.pointer !== e.pointerId) return;
+    // The release may carry a newer position than the last delivered move.
+    update(e);
     const { moved, index } = drag;
     drag = undefined;
     if (!moved) select(index);
   };
-  target.onlostpointercapture = target.onpointercancel = () => {
-    drag = undefined;
+  target.onlostpointercapture = target.onpointercancel = (e) => {
+    if (drag?.pointer === e.pointerId) drag = undefined;
   };
   return () => {
     if (drag && target.hasPointerCapture(drag.pointer))

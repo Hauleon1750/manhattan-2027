@@ -2178,8 +2178,13 @@ test("解三角形 · 拖动三个顶点独立测量，三点共线后可以继�
     await expect(page.locator(".other-triangle")).toHaveCount(0);
   }
   await action(page.locator(".reset"), info);
+  await expect(page.locator(".count")).toHaveText("两个解");
+  await expect(page.locator(".tri-modes [aria-pressed=true]")).toContainText(
+    "SSA",
+  );
   await positionBoard(page);
-  const [left, , top] = await vertices(page);
+  const [left, right, top] = await vertices(page);
+  expect(right.y).toBeCloseTo(left.y, 5);
   await moveVertex(page, top, 0, left.y - top.y);
   await expect(page.locator(".count")).toHaveText("已退化");
   await expect(page.locator(".condition")).toContainText("共线");
@@ -2190,6 +2195,30 @@ test("解三角形 · 拖动三个顶点独立测量，三点共线后可以继�
   await expect(page.locator(".triangle-face")).toHaveCount(1);
   expect((await vertices(page))[2].y).toBeGreaterThan(left.y);
   await expect(page.locator(".tri-table .current")).not.toHaveCount(0);
+  if (touch) {
+    // Send an actual release with a final coordinate that differs from
+    // the last pointermove, as can happen with coalesced events.
+    const c = (await vertices(page))[2];
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      await page.mouse.move(c.x, c.y);
+      await page.mouse.down();
+      await page.mouse.move(c.x, left.y + 12);
+      await expect(page.locator(".count")).toHaveText("唯一解");
+      await cdp.send("Input.dispatchMouseEvent", {
+        type: "mouseReleased",
+        x: c.x,
+        y: left.y,
+        button: "left",
+        buttons: 0,
+        clickCount: 1,
+      });
+      await expect(page.locator(".count")).toHaveText("已退化");
+    } finally {
+      await page.mouse.up();
+      await cdp.detach();
+    }
+  }
   await fit(page);
 });
 
