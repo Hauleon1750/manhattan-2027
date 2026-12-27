@@ -2,10 +2,10 @@ import { slider } from "./controls.ts";
 
 export interface ParameterRules {
   signed: boolean;
-  range: (value: number) => [min: number, max: number, step: number | "any"];
+  range: (value: number, index?: number) => [min: number, max: number, step: number | "any"];
   parseSymbol?: (input: string, index: number) => number | null;
   fieldText?: (value: number, index: number) => string;
-  accepts: (value: number) => boolean;
+  accepts: (value: number, index?: number) => boolean;
   error: string;
 }
 
@@ -34,7 +34,7 @@ export function parameterInputs(
       const range = slider(
         (name ?? "系数") + " " + symbol,
         n,
-        ...rules.range(n),
+        ...rules.range(n, i),
       );
       const sign = rules.signed
         ? `<button aria-label="${symbol} 变号">±</button>`
@@ -73,7 +73,7 @@ export function bindParameters(
   // under the pointer during a drag, even after an input outside ±10.
   function syncRange(i: number) {
     const r = ranges[i];
-    const [min, max, step] = rules.range(values[i]);
+    const [min, max, step] = rules.range(values[i], i);
     r.step = String(step);
     r.min = String(min);
     r.max = String(max);
@@ -90,7 +90,7 @@ export function bindParameters(
       const n = /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s)
         ? Number(s)
         : (rules.parseSymbol?.(s, i) ?? null);
-      const valid = n !== null && rules.accepts(n);
+      const valid = n !== null && rules.accepts(n, i);
       field.setAttribute("aria-invalid", String(!valid));
       if (valid) {
         values[i] = n;
@@ -108,10 +108,10 @@ export function bindParameters(
     const range = ranges[i];
     range.oninput = () => {
       // Skip an excluded tick (e.g. base 1) in the direction of travel.
-      if (!rules.accepts(range.valueAsNumber)) {
+      if (!rules.accepts(range.valueAsNumber, i)) {
         if (range.valueAsNumber > values[i]) range.stepUp();
         else range.stepDown();
-        if (!rules.accepts(range.valueAsNumber))
+        if (!rules.accepts(range.valueAsNumber, i))
           range.value = String(values[i]);
       }
       // A typed symbolic value can fall between decimal ticks. Keep it exact

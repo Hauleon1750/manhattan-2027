@@ -3208,3 +3208,114 @@ dd {
     max-height: max(106px, min(52vh, calc(100vh - 202px)));
   }
 }
+
+/* Quantity and projection readouts share the vector board. Both editors
+   contribute to the same grid track, including their validation space. */
+.dot-mode .segments {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dot-editors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dot-editors > section {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.dot-editors [aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.dot-polar .coeff {
+  grid-template-columns: 3rem minmax(44px, 1fr) 6.7rem;
+}
+.dot-polar .coeff:nth-child(2) {
+  accent-color: var(--green);
+}
+.dot-polar .coeff:nth-child(2) label {
+  color: var(--green);
+}
+.dot-polar .coeff:last-child {
+  accent-color: var(--rust);
+}
+.dot-polar .coeff:last-child label,
+.dot-board .v-brief.v-c {
+  color: var(--rust);
+}
+.dot-angles {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+}
+.dot-angles button {
+  padding: 0 1px;
+  font: bold 1rem var(--vector-face);
+}
+.dot-angles [aria-pressed="true"] {
+  border-color: var(--rust);
+  background: var(--sand);
+  color: var(--rust);
+}
+.dot-examples {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dot-panel .v-section h3 {
+  margin: 13px 0 4px;
+  color: var(--accent);
+  font-size: 1.02rem;
+}
+.dot-panel .v-section h2 {
+  margin-bottom: 6px;
+}
+.dot-panel .v-section .readout {
+  --lines: 2;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+.dot-panel .v-section .dot-one {
+  --lines: 1;
+}
+.dot-panel .dot-answer {
+  color: var(--rust);
+  font-weight: bold;
+}
+.dot-panel .v-relation .readout {
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+@container (width >= 27rem) {
+  .dot-panel .v-section .readout:not(.dot-long) {
+    --lines: 1;
+  }
+}
+@container (width < 23rem) {
+  .dot-panel .v-section h2 {
+    font-size: 1.12rem;
+  }
+  .dot-panel .v-section .readout {
+    font-size: 0.94rem;
+  }
+  .dot-panel .v-section .dot-long {
+    --lines: 3;
+  }
+  .dot-panel .coeff-note .readout {
+    --lines: 3;
+    font-size: 0.84rem;
+  }
+  .dot-board .v-pick b.v-long {
+    font-size: 0.82em;
+  }
+}
+@media (max-width: 620px) {
+  .crumb + h1:has(+ .experiment .dot-board) {
+    font-size: min(1.65rem, 5.25vw);
+  }
+  .tabs > button:nth-child(11):last-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .dot-board .plot {
+    max-height: max(86px, min(50vh, calc(100vh - 225px)));
+  }
+}
