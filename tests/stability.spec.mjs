@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { vertices, positionBoard, moveVertex } from "./triangle-actions.mjs";
 
 // Follow every animation frame, including frames between Playwright actions.
 // Page extent and scroll offsets expose shifts hidden by scroll anchoring.
@@ -10,11 +11,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td",
       );
       const positions = () => [
         scrollX,
@@ -608,3 +609,152 @@ for (const [pair, offset] of [
     },
   );
 }
+
+async function triangleLayouts(page, run) {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const press = (selector) =>
+    page.locator(selector).evaluate(async (el) => {
+      el.click();
+      await new Promise(requestAnimationFrame);
+    });
+  const set = (values) =>
+    input(page, ".triangle-panel input[type=text]", values);
+  await layouts(page, "triangle", async () => {
+    // Let the responsive drawing settle before the first measured frame.
+    await positionBoard(page);
+    return run({ press, set, sliders: page.getByRole("slider") });
+  });
+  expect(errors).toEqual([]);
+}
+
+test("解三角形 · 连续拖动两条已知边，跨越相切、无解、单解和双解时逐帧稳定", async ({
+  page,
+}) => {
+  await triangleLayouts(page, async ({ press, set, sliders }) => {
+    const results = [];
+    for (const i of [0, 1]) {
+      await press(".reset");
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(
+      await measure(page, async () => {
+        for (const [a, status] of [
+          [4.999999, "无解"],
+          [5, "唯一解"],
+          [5.000001, "两个解"],
+          [9.999999, "两个解"],
+          [10, "唯一解"],
+          [100, "唯一解"],
+        ]) {
+          await set([a, 10, 30]);
+          await expect(page.locator(".count")).toHaveText(status);
+        }
+        await set([7, 10, 30]);
+        await press(".solutions button:last-child");
+        await press(".show-circle");
+        await press(".overlay");
+        await press(".overlay");
+        await press(".solutions button:first-child");
+        await press(".show-height");
+        for (const i of [1, 2, 3])
+          await press(".tri-pairs button:nth-child(" + i + ")");
+        await set([38.613965, 54.608393, 45]);
+        await expect(page.locator(".count")).toHaveText("两个解");
+        await set([44.031786, 50.843527, 60]);
+        await expect(page.locator(".count")).toHaveText("无解");
+        await press(".reset");
+      }),
+    );
+    return results;
+  });
+});
+
+test("解三角形 · 连续调整角度、切换五种条件、极小角和长小数读数的逐帧稳定性", async ({
+  page,
+}) => {
+  await triangleLayouts(page, async ({ press, set, sliders }) => {
+    const results = [await drag(page, sliders.last())];
+    results.push(
+      await measure(page, async () => {
+        const cases = [
+          [
+            [12.123456, 12.123456, 0.000173],
+            [0.1, 0.2, 0.3],
+            [99.999999, 100, 0.000002],
+          ],
+          [
+            [0.000107, 0.000168, 179.999123],
+            [0.000109, 0.000109, 0.000138],
+            [0.000001, 0.000001, 0.000001],
+            [99.999999, 100, 179.999999],
+          ],
+          [
+            [89.999999, 99.123456, 90],
+            [89.999999, 100, 90.000001],
+            [0.000117, 0.000133, 0.000178],
+          ],
+          [
+            [0.000001, 89.999999, 99.999999],
+            [5, 175, 7],
+            [0.000117, 0.000123, 0.000138],
+          ],
+          [
+            [99.999999, 100, 0.000001],
+            [0.000002, 100, 0.000001],
+            [10, 10, 89.999999],
+            [10, 10, 90],
+            [10.000001, 10, 120],
+            [0, 10, 30],
+            ["", 12, 179.999999],
+            [-1, 7, 90],
+            [7, 10, 180],
+          ],
+        ];
+        for (const [i, group] of cases.entries()) {
+          await press(".tri-modes button:nth-child(" + (i + 1) + ")");
+          for (const params of group) await set(params);
+        }
+        await expect(page.locator(".count")).toHaveText("输入无效");
+        for (const i of [1, 2, 3, 4])
+          await press(".tri-samples button:nth-child(" + i + ")");
+        await expect(page.locator('[data-law="reason"]')).toContainText(
+          "勾股定理",
+        );
+        await press(".reset");
+      }),
+    );
+    return results;
+  });
+});
+
+test("解三角形 · 三个顶点连续拖动及共线恢复时图板、数据表和控件逐帧稳定", async ({
+  page,
+}, info) => {
+  await triangleLayouts(page, async ({ press, set }) => [
+    await measure(page, async () => {
+      const area = page.locator(".tri-quick b").first();
+      for (const [i, [dx, dy]] of [
+        [20, -8],
+        [-21, -6],
+        [9, 20],
+      ].entries()) {
+        const value = await area.textContent();
+        const p = (await vertices(page))[i];
+        await moveVertex(page, p, dx, dy, info.project.name === "android");
+        await expect(area).not.toHaveText(value);
+      }
+      await press(".reset");
+      const [a, , c] = await vertices(page);
+      await moveVertex(page, c, 0, a.y - c.y);
+      await expect(page.locator(".count")).toHaveText("已退化");
+      await moveVertex(page, (await vertices(page))[2], -12, -25);
+      await expect(page.locator(".count")).toHaveText("唯一解");
+      await press(".tri-modes button:nth-child(3)");
+      await set([89.999999, 99.123456, 90]);
+      await moveVertex(page, (await vertices(page))[2], -21, 9);
+      await expect(page.locator(".count")).toHaveText("唯一解");
+      await press(".reset");
+    }),
+  ]);
+});
