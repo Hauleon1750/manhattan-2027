@@ -79,8 +79,8 @@ export const vectorMarkup = `<section class="board vector-board">
     ${note("输入目标 c = (s, t)，反求 λ、μ。这里的解独立于上方手动设置的系数。")}
     <div class="v-solution">
       <p class="readout v-count"></p>
-      <p class="readout v-lambda v-a"></p>
-      <p class="readout v-mu v-b"></p>
+      <p class="readout v-lambda v-a"><span></span><wbr><span></span></p>
+      <p class="readout v-mu v-b"><span></span><wbr><span></span></p>
       <p class="readout v-explain"></p>
     </div>
   </section>

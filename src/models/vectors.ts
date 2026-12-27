@@ -57,6 +57,12 @@ const set = (el: Element, text: string) => {
 function pressed(el: Element, active: boolean) {
   el.setAttribute("aria-pressed", String(active));
 }
+// Allow a break directly after the fraction bar without splitting digits.
+function coefficient(el: Element, text: string) {
+  const split = text.includes("/") ? text.indexOf("/") + 1 : text.length;
+  set(el.firstElementChild!, text.slice(0, split));
+  set(el.lastElementChild!, text.slice(split));
+}
 
 export const vectors: Model = {
   id: "vectors",
@@ -193,14 +199,14 @@ export const vectors: Model = {
         );
       });
       set(find(".v-count"), describeBasis(state));
-      set(
+      coefficient(
         find(".v-lambda"),
         basis.kind !== "none"
           ? (basis.kind === "many" ? "例如 λ = " : "λ = ") +
               fractionText(basis.lambda)
           : "D = 0，不能除以 D。",
       );
-      set(
+      coefficient(
         find(".v-mu"),
         basis.kind !== "none"
           ? "μ = " + fractionText(basis.mu)

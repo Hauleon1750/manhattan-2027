@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { vertices, positionBoard, moveVertex } from "./triangle-actions.mjs";
+import {
+  vertices,
+  positionBoard,
+  moveVertex,
+  vectorPoint,
+} from "./geometry-actions.mjs";
 
 // Follow every animation frame, including frames between Playwright actions.
 // Page extent and scroll offsets expose shifts hidden by scroll anchoring.
@@ -11,11 +16,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td, .vector-board button, .vector-panel button, .vector-panel .coeff label, .v-solution, .v-detail",
       );
       const positions = () => [
         scrollX,
@@ -754,6 +759,188 @@ test("解三角形 · 三个顶点连续拖动及共线恢复时图板、数据�
       await set([89.999999, 99.123456, 90]);
       await moveVertex(page, (await vertices(page))[2], -21, 9);
       await expect(page.locator(".count")).toHaveText("唯一解");
+      await press(".reset");
+    }),
+  ]);
+});
+async function vectorLayouts(page, run) {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const press = (selector) =>
+    page.locator(selector).evaluate(async (el) => {
+      el.click();
+      await new Promise(requestAnimationFrame);
+    });
+  const mode = (i) => press(".v-ops button:nth-child(" + i + ")");
+  const set = (values, group = ".vector-panel") =>
+    input(page, group + " input[type=text]", values);
+  await layouts(page, "vectors", async () => {
+    await positionBoard(page);
+    const sliders = page.getByRole("slider");
+    await expect(sliders).toHaveCount(8);
+    return run({ press, mode, set, sliders });
+  });
+  expect(errors).toEqual([]);
+}
+
+test("平面向量 · 四个坐标滑块连续往返、变号和特殊向量的逐帧布局", async ({
+  page,
+}) => {
+  await vectorLayouts(page, async ({ press, mode, set, sliders }) => {
+    const results = [];
+    for (const i of [0, 1, 2, 3]) {
+      await press(".reset");
+      if (i === 2) {
+        await set([-99.123456, 0.000001, -99.999999, 100], ".v-coords");
+        await expect(page.locator(".v-lambda")).toHaveText(
+          "λ = −899999996000000/9912345500000001",
+        );
+      }
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(
+      await measure(page, async () => {
+        await press(".reset");
+        for (const i of [1, 2, 3, 4])
+          await press(".v-samples button:nth-child(" + i + ")");
+        for (const i of [1, 2, 3, 4])
+          await press(".v-coords .coeff:nth-child(" + i + ") button");
+        for (const coords of [
+          [-0.012345, -0.012345, -0.012345, -0.012345],
+          [-0.000012, -0.000012, -0.000012, -0.000012],
+          [-99.123456, -99.123456, -99.123456, -99.123456],
+          [-100, -100, 100, 100],
+          [0, 0, 0, 0],
+        ]) {
+          await set(coords, ".v-coords");
+          for (const i of [1, 2, 3, 4, 5, 6]) await mode(i);
+        }
+        await mode(5);
+        await expect(page.locator(".v-result")).toContainText("无法单位化");
+        await set(["-", 101, "x", "0.0000001", "-", 101, "+", 200]);
+        await expect(page.locator(".v-coords .error")).toContainText(
+          "x₁、y₁、x₂、y₂ 输入无效",
+        );
+        await press(".reset");
+        await expect(page.locator(".v-result")).toContainText(
+          "c = a + b = (2, 3)",
+        );
+      }),
+    );
+    return results;
+  });
+});
+
+test("平面向量 · 数乘与分解四滑块、十二位小数差、长分数和解数变化逐帧稳定", async ({
+  page,
+}) => {
+  await vectorLayouts(page, async ({ press, mode, set, sliders }) => {
+    const results = [];
+    for (const i of [4, 5, 6, 7]) {
+      await press(".reset");
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(
+      await measure(page, async () => {
+        await press(".reset");
+        for (const [params, word] of [
+          [
+            [
+              100, 99.999999, 99.999999, 99.999998, 99.999998, -99.999999, 100,
+              -100,
+            ],
+            "唯一解",
+          ],
+          [
+            [
+              -99.999999, -99.123456, -99.123456, -99.123456, -99.123456,
+              -99.123456, -99.123456, -99.999999,
+            ],
+            "唯一解",
+          ],
+          [
+            [
+              98.765431, -99.999989, -99.999983, -99.123457, -99.999973,
+              -99.999979, 99.999971, 99.999937,
+            ],
+            "唯一解",
+          ],
+          [
+            [
+              -0.000012, -0.000012, -0.000012, -0.000012, 0.000012, 0.000012,
+              -0.000012, -0.000012,
+            ],
+            "无穷多解",
+          ],
+          [
+            [
+              0.000001, -0.000001, 0.000001, -0.000001, -0.000001, -0.000001,
+              -100, 100,
+            ],
+            "无穷多解",
+          ],
+          [[2, -1, -6, 3, -100, -100, 0.000001, 0], "无解"],
+          [[0, 0, 0, 0, 0, 0, 0, 0], "无穷多解"],
+          [
+            [0, 0, 0, 0, -99.999999, -99.999999, -99.999999, -99.999999],
+            "无解",
+          ],
+          [[-100, 100, 100, -100, -100, 100, 100, -100], "无穷多解"],
+        ]) {
+          await set(params);
+          await expect(page.locator(".v-count")).toContainText(word);
+          await mode(3);
+          await mode(6);
+          await press(".v-law button:last-child");
+          await press(".v-law button:first-child");
+        }
+        await expect(page.locator(".v-detail.v-c b")).toHaveText(
+          "(20000, −20000)",
+        );
+        await press(".reset");
+      }),
+    );
+    return results;
+  });
+});
+
+test("平面向量 · 手机端点触摸拖动、重叠分离、原点吸附与恢复的逐帧布局", async ({
+  page,
+}, info) => {
+  await vectorLayouts(page, async ({ press, mode }) => [
+    await measure(page, async () => {
+      const point = (key) => vectorPoint(page, key);
+      const move = async (key, dx, dy) =>
+        moveVertex(
+          page,
+          await point(key),
+          dx,
+          dy,
+          info.project.name === "android",
+        );
+      for (const [key, dx, dy] of [
+        ["a", -26, 16],
+        ["b", 18, 20],
+        ["a", 33, -7],
+      ]) {
+        const readout = page.locator(".v-pick .v-" + key + " b");
+        const value = await readout.textContent();
+        await move(key, dx, dy);
+        await expect(readout).not.toHaveText(value);
+      }
+      await press(".reset");
+      await press(".v-samples button:first-child");
+      await press(".v-pick .v-a");
+      await move("a", -15, 14);
+      await expect(page.locator(".v-pick .v-b b")).toHaveText("(3, 1)");
+      await expect(page.locator(".v-pick .v-a b")).not.toHaveText("(3, 1)");
+      const a = await point("a"),
+        o = await point("origin");
+      await move("a", o.x - a.x, o.y - a.y);
+      await mode(5);
+      await expect(page.locator(".v-result")).toContainText("无法单位化");
+      await move("a", 18, -20);
+      await expect(page.locator(".v-brief")).toContainText("模 1 ·");
       await press(".reset");
     }),
   ]);

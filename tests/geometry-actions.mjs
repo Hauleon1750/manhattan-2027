@@ -45,3 +45,15 @@ export async function moveVertex(page, p, dx, dy, touch = false) {
     await cdp.detach();
   }
 }
+export function vectorPoint(page, key) {
+  return page
+    .locator(
+      key === "origin"
+        ? ".vector-plot svg"
+        : '[data-handle="' + key + '"] circle',
+    )
+    .evaluate((node) => {
+      const r = node.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+}
