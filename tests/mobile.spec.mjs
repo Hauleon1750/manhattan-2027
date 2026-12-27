@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { vertices, positionBoard, moveVertex } from "./triangle-actions.mjs";
+import {
+  vertices,
+  positionBoard,
+  moveVertex,
+  vectorPoint,
+} from "./geometry-actions.mjs";
 const errors = new WeakMap();
 test.beforeEach(async ({ page }) => {
   const list = [];
@@ -86,7 +91,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     await fit(page);
     if (route === "catalog") {
       await expect(page.locator(".chapter")).toHaveCount(10);
-      await expect(page.getByText("待开发")).toHaveCount(7);
+      await expect(page.getByText("待开发")).toHaveCount(6);
       await action(page.locator("summary").first(), info);
       await expect(page.locator(".links a").first()).toBeVisible();
     }
@@ -117,6 +122,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "trig",
     "sine",
     "triangle",
+    "vectors",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -132,6 +138,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "trig",
         "sine",
         "triangle",
+        "vectors",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -597,6 +604,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "trig",
       "sine",
       "triangle",
+      "vectors",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -613,6 +621,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           trig: "三角函数与动态单位圆实验室",
           sine: "正弦型函数图像变换实验室",
           triangle: "正弦定理与余弦定理实验室",
+          vectors: "平面向量基础与线性运算实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -890,7 +899,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.2.2");
+  await expect(page.locator("footer span")).toHaveText("V0.3.0");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -1340,7 +1349,7 @@ test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标�
   page,
 }, info) => {
   await action(page.locator('.card[href="#trig"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.2.2");
+  await expect(page.locator("footer span")).toHaveText("V0.3.0");
   await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
   await checkPanelAccess(page, info);
   const angle = page.getByRole("textbox"),
@@ -2396,5 +2405,510 @@ test("解三角形 · 第四章第六节、例题、易错点、方法库和自�
   await expect(page.locator(".triangle-board")).toHaveCount(0);
   await action(tab, info);
   await expect(page.locator(".count")).toHaveText("两个解");
+  await fit(page);
+});
+function vectorActions(page, info) {
+  const fields = page.getByRole("textbox");
+  const sliders = page.getByRole("slider");
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  const fill = async (...numbers) => {
+    for (const [i, n] of numbers.entries()) await fields.nth(i).fill(String(n));
+  };
+  const values = () => fields.evaluateAll((els) => els.map((e) => e.value));
+  return {
+    fields,
+    sliders,
+    press,
+    fill,
+    values,
+    result: page.locator(".v-result p").first(),
+  };
+}
+
+test("平面向量 · 等比例坐标、分量高亮和两种加减作图法", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#vectors"]'), info);
+  const { press, result } = vectorActions(page, info);
+  await expect(page.locator(".crumb")).toContainText("第五章");
+  await expect(result).toHaveText("c = a + b = (2, 3)");
+  await checkPanelAccess(
+    page,
+    info,
+    ".v-ops button,.v-coords button,.v-coords input",
+  );
+  await expect(page.locator(".v-pick small")).toHaveText([
+    "模 3.162 · 18.4°",
+    "模 2.236 · 116.6°",
+  ]);
+  await expect(page.locator(".v-brief")).toHaveText("模 3.606 · 56.3°");
+  await expect(page.locator(".v-detail small")).toHaveText([
+    "横正向右 · 纵正向上",
+    "横负向左 · 纵正向上",
+    "横正向右 · 纵正向上",
+  ]);
+  const arrow = async (id, from, to) => {
+    const segment = await page
+      .locator('[data-vector="' + id + '"]')
+      .evaluate((el) => {
+        const svg = el.ownerSVGElement;
+        const { width, height } = svg.viewBox.baseVal;
+        const anchor = svg.querySelector("[data-handle=a] circle");
+        const scale = (anchor.cx.baseVal.value - width / 2) / 3;
+        const line = el.querySelector("line");
+        const tip = el.querySelector(".arrow-head").points[0];
+        return [
+          [line.x1.baseVal.value, line.y1.baseVal.value],
+          [tip.x, tip.y],
+        ].map(([x, y]) => [(x - width / 2) / scale, (height / 2 - y) / scale]);
+      });
+    for (const [i, p] of [from, to].entries()) {
+      expect(segment[i][0]).toBeCloseTo(p[0], 6);
+      expect(segment[i][1]).toBeCloseTo(p[1], 6);
+    }
+  };
+  await arrow("a", [0, 0], [3, 1]);
+  await arrow("b", [0, 0], [-1, 2]);
+  await arrow("c", [0, 0], [2, 3]);
+  await arrow("shift-b", [3, 1], [2, 3]);
+  await expect(page.locator('[data-vector="shift-a"]')).toHaveCount(0);
+  await press("选择向量 b 的端点和分量");
+  await expect(page.locator(".v-pick .v-b")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(page.locator(".component-lines")).toHaveAttribute(
+    "stroke",
+    "var(--green)",
+  );
+  await press("平行四边形");
+  await arrow("shift-a", [-1, 2], [2, 3]);
+  await expect(page.locator(".vector-parallelogram")).toHaveCount(1);
+  await expect(result).toHaveText("c = a + b = (2, 3)");
+  await press("减法");
+  await expect(result).toHaveText("c = a − b = (4, −1)");
+  await arrow("second", [0, 0], [1, -2]);
+  await arrow("c", [0, 0], [4, -1]);
+  await arrow("shift-b", [3, 1], [4, -1]);
+  await press("三角形法则");
+  await arrow("c", [-1, 2], [3, 1]);
+  await expect(page.locator(".v-proof li").first()).toContainText(
+    "从 b 的终点指向 a 的终点",
+  );
+  await expect(page.locator(".vector-parallelogram")).toHaveCount(0);
+  await press("平移");
+  await arrow("c", [-1, 2], [2, 3]);
+  await arrow("connector", [3, 1], [2, 3]);
+  await expect(result).toHaveText("c = a = (3, 1)");
+  await expect(page.locator(".v-proof")).toContainText(
+    "P = (−1, 2)，Q = (2, 3)",
+  );
+  await press("重置");
+  await expect(page.locator(".v-pick .v-a")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await shot(page, info, "vectors");
+  await fit(page);
+});
+
+test("平面向量 · 八个参数精确输入、变号、量程、无效输入保护与重置", async ({
+  page,
+}, info) => {
+  await page.goto("./#vectors");
+  const { press, fields, sliders, fill, values, result } = vectorActions(
+    page,
+    info,
+  );
+  await expect(fields).toHaveCount(8);
+  await expect(sliders).toHaveCount(8);
+  const precise = [
+    -99.123456, 0.000001, 0, -100, -0.000001, 100, -99.999999, 0,
+  ];
+  await fill(...precise);
+  for (const [i, n] of precise.entries()) {
+    expect(await sliders.nth(i).evaluate((e) => e.valueAsNumber)).toBeCloseTo(
+      n,
+      8,
+    );
+    await action(page.locator(".coeff button").nth(i), info);
+    await expect(fields.nth(i)).toHaveValue(String(-n));
+    expect(await sliders.nth(i).evaluate((e) => e.valueAsNumber)).toBeCloseTo(
+      -n,
+      8,
+    );
+  }
+  await expect(sliders.first()).toHaveAttribute("max", "100");
+  await expect(sliders.first()).toHaveAttribute("step", "0.000001");
+  await fields.first().fill("−3,125");
+  await expect(sliders.first()).toHaveValue("-3.125");
+  await press("加法");
+  const prior = await result.textContent();
+  for (const x of ["-", "0.0000001", "100.000001", "1e20", "<svg>", ""]) {
+    await fields.first().fill(x);
+    await expect(fields.first()).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(".v-coords .error")).toContainText("x₁ 输入无效");
+    await expect(result).toHaveText(prior);
+  }
+  await fields.first().press("Escape");
+  await expect(fields.first()).toHaveValue("-3.125");
+  await expect(page.locator(".v-coords .error")).toBeEmpty();
+  await fields.nth(4).fill("∞");
+  await fields.nth(7).fill("101");
+  await expect(page.locator(".v-factors .error")).toContainText("λ 输入无效");
+  await expect(page.locator(".v-target .error")).toContainText("t 输入无效");
+  await expect(result).toHaveText(prior);
+  await press("重置");
+  expect(await values()).toEqual(["3", "1", "-1", "2", "2", "-1", "5", "4"]);
+  await expect(page.locator("[aria-invalid=true]")).toHaveCount(0);
+  await expect(result).toHaveText("c = a + b = (2, 3)");
+  await expect(sliders.first()).toHaveAttribute("max", "10");
+  await fit(page);
+});
+
+test("平面向量 · 相等、相反、零向量、负数数乘和单位向量", async ({
+  page,
+}, info) => {
+  await page.goto("./#vectors");
+  const { press, result, fill, fields } = vectorActions(page, info);
+  const condition = page.locator(".v-condition");
+  await press("相等");
+  await expect(condition).toContainText("相等");
+  await expect(result).toHaveText("c = a + b = (6, 2)");
+  await press("减法");
+  await expect(page.locator("[data-vector=c] .zero-vector")).toHaveCount(1);
+  await expect(result).toHaveText("c = a − b = (0, 0)");
+  await press("相反");
+  await expect(condition).toContainText("互为相反向量");
+  await press("加法");
+  await expect(result).toHaveText("c = a + b = (0, 0)");
+  await expect(page.locator(".v-brief")).toContainText("方向未定");
+  await fill(-3, 4);
+  await press("单位向量");
+  await expect(result).toHaveText("c = a / |a| = (−0.6, 0.8)");
+  await expect(page.locator(".v-brief")).toHaveText("模 1 · 126.9°");
+  await press("数乘");
+  await press("系数 λ变号");
+  await expect(result).toHaveText("c = λa = (6, −8)");
+  await expect(page.locator(".v-brief")).toHaveText("λ = −2 · 模 10 · 306.9°");
+  await expect(page.locator(".v-proof")).toContainText("反向");
+  await fields.nth(4).fill("0");
+  await expect(result).toHaveText("c = λa = (0, 0)");
+  await press("零向量");
+  await expect(condition).toContainText("与任意向量共线");
+  await press("单位向量");
+  await expect(result).toHaveText("|a| = 0 · 无法单位化");
+  await expect(page.locator("[data-vector=c]")).toHaveCount(0);
+  await expect(page.locator(".v-proof")).toContainText("不能把 0 作为除数");
+  await press("相等");
+  await expect(condition).toContainText("既相等又互为相反向量");
+  await expect(page.locator(".arrow-head")).toHaveCount(0);
+  await fill(0, -0.000001);
+  await expect(result).toHaveText("c = a / |a| = (0, −1)");
+  await expect(page.locator(".v-brief")).toHaveText("模 1 · 270°");
+  await fit(page);
+});
+test("平面向量 · 正向线性组合、反向分解、共线和双零基底", async ({
+  page,
+}, info) => {
+  await page.goto("./#vectors");
+  const { press, fields, fill, result } = vectorActions(page, info);
+  const count = page.locator(".v-count");
+  const factors = page.locator(".v-lambda,.v-mu");
+  await press("线性组合");
+  await expect(result).toHaveText("c = λa + μb = (7, 0)");
+  await expect(page.locator(".v-term")).toHaveText([
+    "λa = (6, 2)",
+    "μb = (1, −2)",
+    "λa + μb = (7, 0)",
+  ]);
+  await expect(page.locator(".v-proof")).toContainText(
+    "2 × 3 + (−1) × (−1) = 7",
+  );
+  await fields.nth(5).fill("1");
+  await expect(result).toHaveText("c = λa + μb = (5, 4)");
+  await press("求分解系数");
+  await expect(result).toHaveText("目标 c = (5, 4)");
+  await expect(count).toContainText("唯一解");
+  await expect(factors).toHaveText(["λ = 2", "μ = 1"]);
+  await expect(page.locator(".v-proof")).toContainText("消去 μ");
+  await expect(page.locator(".v-det")).toHaveText("D = x₁y₂ − y₁x₂ = 7");
+  await press("平行四边形");
+  await expect(page.locator(".vector-parallelogram")).toHaveCount(1);
+  await press("共线");
+  await expect(page.locator(".v-condition")).toContainText("共线、反向");
+  await expect(count).toContainText("无解");
+  await expect(
+    page.locator(".vector-parallelogram,[data-vector=shift-b]"),
+  ).toHaveCount(0);
+  await fields.nth(6).fill("4");
+  await fields.nth(7).fill("-2");
+  await expect(count).toContainText("无穷多解");
+  await expect(factors).toHaveText(["例如 λ = 2", "μ = 0"]);
+  await press("零向量");
+  await expect(factors).toHaveText(["例如 λ = 0", "μ = −2/3"]);
+  await press("相等");
+  await expect(count).toContainText("无解");
+  await fields.nth(6).fill("0");
+  await fields.nth(7).fill("0");
+  await expect(count).toContainText("任意系数");
+  await expect(page.locator(".zero-vector")).toHaveCount(3);
+  await fill(-3, 0, 0, 6, 2, 1, 1, -2);
+  await expect(factors).toHaveText(["λ = −1/3", "μ = −1/3"]);
+  await expect(page.locator(".v-brief")).toHaveText("λ = −1/3 · μ = −1/3");
+  await press("求合向量");
+  await expect(result).toHaveText("c = λa + μb = (−6, 6)");
+  await fit(page);
+});
+
+test("平面向量 · 六位小数、近共线、组合抵消与坐标极值", async ({
+  page,
+}, info) => {
+  await page.goto("./#vectors");
+  const { press, fill, result } = vectorActions(page, info);
+  const count = page.locator(".v-count");
+  await fill(
+    100,
+    99.999999,
+    99.999999,
+    99.999998,
+    99.999998,
+    -99.999999,
+    100,
+    -100,
+  );
+  await expect(page.locator(".v-det")).toHaveText(
+    "D = x₁y₂ − y₁x₂ = −0.000000000001",
+  );
+  await expect(count).toContainText("唯一解");
+  await expect(page.locator(".v-lambda")).toHaveText("λ = −19999999700000000");
+  await expect(page.locator(".v-mu")).toHaveText("μ = 19999999900000000");
+  await expect(page.locator(".v-explain")).toContainText("分解项远大于目标");
+  await expect(
+    page.locator("[data-vector=first],[data-vector=second]"),
+  ).toHaveCount(0);
+  await expect(result).toHaveText("目标 c = (100, −100)");
+  await press("线性组合");
+  await expect(page.locator(".v-detail.v-c b")).toHaveText("(−1×10⁻¹², 0)");
+  await fill(-100, 100, 100, -100, -100, 100);
+  await expect(page.locator(".v-detail.v-c b")).toHaveText("(20000, −20000)");
+  await expect(page.locator(".v-detail.v-c small")).toHaveText(
+    "横正向右 · 纵负向下",
+  );
+  await fill(0.1, 0.3, 0.3, 0.9);
+  await expect(page.locator(".v-condition")).toContainText("共线、同向");
+  await expect(page.locator(".v-det")).toHaveText("D = x₁y₂ − y₁x₂ = 0");
+  await fill(0.000001, 0, 0, 0.000001);
+  await press("加法");
+  await expect(page.locator(".vector-plot .arrow-head")).toHaveCount(4);
+  await expect(page.locator(".vector-plot svg")).not.toContainText(
+    /NaN|Infinity|undefined/,
+  );
+  const o = await vectorPoint(page, "origin"),
+    a = await vectorPoint(page, "a"),
+    b = await vectorPoint(page, "b");
+  expect(a.x - o.x).toBeGreaterThan(20);
+  expect(a.x - o.x).toBeCloseTo(o.y - b.y, 2);
+  await fit(page);
+});
+
+test("平面向量 · 连续拖动两个端点，触摸归零、重叠选取和单轴精度", async ({
+  page,
+}, info) => {
+  await page.goto("./#vectors");
+  const { press, values, fields, result } = vectorActions(page, info);
+  const touch = info.project.name === "android";
+  await positionBoard(page);
+  const point = (key) => vectorPoint(page, key);
+  const b = await point("b");
+  if (info.project.use.hasTouch) await page.touchscreen.tap(b.x + 10, b.y + 7);
+  else await page.mouse.click(b.x + 10, b.y + 7);
+  await expect(page.locator(".v-pick .v-b")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await fields.nth(1).fill("1.123456");
+  await positionBoard(page);
+  const a = await point("a");
+  await moveVertex(page, { x: a.x - 8, y: a.y + 6 }, -22, 0, touch);
+  const after = await values();
+  expect(+after[0]).toBeLessThan(3);
+  expect(after.slice(1, 4)).toEqual(["1.123456", "-1", "2"]);
+  await expect(page.locator(".v-pick .v-a")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const before = await result.textContent();
+  await moveVertex(page, await point("b"), -14, 22, touch);
+  const next = await values();
+  expect(next.slice(0, 2)).toEqual(after.slice(0, 2));
+  expect(+next[2]).toBeLessThan(-1);
+  expect(+next[3]).toBeLessThan(2);
+  await expect(result).not.toHaveText(before);
+  await press("重置");
+  await positionBoard(page);
+  const start = await point("a"),
+    o = await point("origin");
+  await moveVertex(page, start, o.x - start.x, o.y - start.y, touch);
+  await expect(page.locator("[data-vector=a] .zero-vector")).toHaveCount(1);
+  await expect(page.locator(".v-pick .v-a b")).toHaveText("(0, 0)");
+  await press("相等");
+  await press("选择向量 b 的端点和分量");
+  await positionBoard(page);
+  await moveVertex(page, await point("b"), 20, 23, touch);
+  const overlap = await values();
+  expect(overlap.slice(0, 2)).toEqual(["0", "0"]);
+  expect(+overlap[2]).toBeGreaterThan(0);
+  expect(+overlap[3]).toBeLessThan(0);
+  await press("重置");
+  await expect(result).toHaveText("c = a + b = (2, 3)");
+  await fit(page);
+});
+test("平面向量 · 横竖屏与 320 像素窄屏的双主题、箭头颜色和完整读数", async ({
+  page,
+}, info) => {
+  test.setTimeout(60000);
+  await page.goto("./#vectors");
+  const { width, height } = page.viewportSize();
+  const { press, fill } = vectorActions(page, info);
+  await fill(-0.012345, -0.012345, -0.012345, -0.012345);
+  await press("平移");
+  const sizes =
+    width < height
+      ? [
+          [width, height],
+          [height, width],
+          [320, 640],
+          [667, 375],
+          [844, 390],
+        ]
+      : [
+          [width, height],
+          [844, 1050],
+          [1024, 768],
+        ];
+  for (const [i, [w, h]] of sizes.entries()) {
+    await page.setViewportSize({ width: w, height: h });
+    const theme = i % 2 ? "light" : "dark";
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await positionBoard(page);
+    const report = await page.locator(".experiment").evaluate((root) => {
+      const f = (s) => root.querySelector(s);
+      const board = f(".board").getBoundingClientRect();
+      const svg = f(".plot svg");
+      const m = svg.getScreenCTM();
+      const { width, height } = svg.viewBox.baseVal;
+      return {
+        clipped: [...svg.querySelectorAll("text")]
+          .filter((el) => {
+            const b = el.getBBox();
+            return (
+              b.x < -0.5 ||
+              b.y < -0.5 ||
+              b.x + b.width > width + 0.5 ||
+              b.y + b.height > height + 0.5
+            );
+          })
+          .map((el) => el.textContent),
+        colors: ["a", "b", "c"].map((key) => [
+          getComputedStyle(f('[data-vector="' + key + '"] line')).stroke,
+          getComputedStyle(f(".v-detail.v-" + key)).color,
+        ]),
+        aspect: m.a / m.d,
+        top: board.top,
+        bottom: board.bottom,
+        overflow: [
+          ...root.querySelectorAll(
+            ".readout,button,input[type=text],.coeff label",
+          ),
+        ]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 ||
+              el.scrollHeight > el.clientHeight + 1,
+          )
+          .map((el) => el.value || el.textContent),
+      };
+    });
+    expect(report.clipped, w + "×" + h).toEqual([]);
+    expect(report.overflow, w + "×" + h).toEqual([]);
+    expect(report.aspect).toBeCloseTo(1, 6);
+    for (const [stroke, label] of report.colors) expect(stroke).toBe(label);
+    expect(new Set(report.colors.map(([color]) => color)).size).toBe(3);
+    expect(report.top).toBeGreaterThanOrEqual(-0.5);
+    expect(report.bottom).toBeLessThanOrEqual(h);
+    await press("选择向量 b 的端点和分量");
+    await expect(page.locator(".v-pick .v-b")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await fit(page);
+  }
+  await press("重置");
+  await positionBoard(page);
+  await moveVertex(
+    page,
+    await vectorPoint(page, "b"),
+    -12,
+    18,
+    info.project.name === "android",
+  );
+  await expect(page.locator(".v-pick .v-b b")).not.toHaveText("(−1, 2)");
+});
+
+test("平面向量 · 第五章目录、两道高考例题、方法库和自由实验室切换", async ({
+  page,
+}, info) => {
+  const { press, result } = vectorActions(page, info);
+  const title = "平面向量基础与线性运算实验室";
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第五章" }),
+    info,
+  );
+  const entry = page.locator('.links a[href="#vectors"]');
+  await expect(entry).toHaveText(title);
+  await action(entry, info);
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page.locator(".lesson")).toHaveCount(2);
+  for (const [title, phrase] of [
+    ["平面向量基本定理与坐标消元", "有且只有一对实数"],
+    ["高考例题一", "m = −6"],
+    ["高考例题二", "7λ = 14"],
+    ["高考易错点", "不能单位化"],
+  ]) {
+    const detail = page
+      .locator(".set-guide details")
+      .filter({ hasText: title });
+    await action(detail.locator("summary"), info);
+    await expect(detail.locator("p").filter({ hasText: phrase })).toBeVisible();
+  }
+  await page.goto("./#models");
+  await expect(page.locator('.card[href="#vectors"] small')).toHaveText(
+    "第五章 · 平面向量",
+  );
+  await page.goto("./#methods");
+  const lessons = page
+    .locator(".lesson")
+    .filter({ has: page.locator('a[href="#vectors"]') });
+  await expect(lessons).toHaveCount(2);
+  for (const [i, phrase] of ["6 + m = 0", "λ − μ = 5"].entries()) {
+    await action(lessons.nth(i).locator("summary"), info);
+    await expect(
+      lessons.nth(i).locator("li").filter({ hasText: phrase }),
+    ).toBeVisible();
+  }
+  await action(lessons.last().locator("a"), info);
+  await expect(page.locator(".v-target")).toBeVisible();
+  await page.goto("./#lab");
+  await press(title);
+  await press("相反");
+  await expect(result).toHaveText("c = a + b = (0, 0)");
+  await action(page.locator(".tabs button").first(), info);
+  await expect(page.locator(".vector-board")).toHaveCount(0);
+  await press(title);
+  await expect(result).toHaveText("c = a + b = (2, 3)");
   await fit(page);
 });

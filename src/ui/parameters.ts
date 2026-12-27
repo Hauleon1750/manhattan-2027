@@ -50,24 +50,24 @@ export const parameterNote = `<div class="coeff-note"><div class="error" role="a
 export function bindParameters(
   root: HTMLElement,
   values: number[],
-  onChange: () => void,
+  onChange: (changedIndex?: number) => void,
   rules = coefficients,
 ) {
   const defaults = values.slice();
   const fields = root.querySelectorAll<HTMLInputElement>("input[type=text]");
   const ranges = root.querySelectorAll<HTMLInputElement>("input[type=range]");
 
-  function update() {
+  function update(changedIndex?: number) {
     const invalid = Array.from(fields).filter(
       (t) => t.getAttribute("aria-invalid") === "true",
     );
     root.querySelector(".error")!.textContent = invalid.length
-      ? invalid.map((t) => t.id.slice(-1)).join("、") +
+      ? invalid.map((t) => t.dataset.symbol ?? t.id.slice(-1)).join("、") +
         " 输入无效。" +
         rules.error +
         "图像保留上次有效值。"
       : "";
-    onChange();
+    onChange(changedIndex);
   }
   // Only a typed value or reset changes the scale. Never move the bounds
   // under the pointer during a drag, even after an input outside ±10.
@@ -96,7 +96,7 @@ export function bindParameters(
         values[i] = n;
         syncRange(i);
       }
-      update();
+      update(valid ? i : undefined);
     };
     field.onkeydown = (e) => {
       if (e.key === "Enter") field.blur();
@@ -119,18 +119,21 @@ export function bindParameters(
       if (range.step === "any")
         range.value = String(Math.round(range.valueAsNumber * 10) / 10);
       setField(i, range.valueAsNumber);
-      update();
+      update(i);
     };
     const sign = field.parentElement!.querySelector("button");
     if (sign)
       sign.onclick = () => {
         setField(i, -values[i]);
         ranges[i].value = String(values[i]);
-        update();
+        update(i);
       };
   });
-  return function replace(next: readonly number[] = defaults) {
-    next.forEach((n, i) => {
+  // A plot gesture can replace one coordinate pair without clearing an
+  // unfinished edit elsewhere in the same set of parameters.
+  return function replace(next: readonly number[] = defaults, start = 0) {
+    next.forEach((n, offset) => {
+      const i = start + offset;
       setField(i, n);
       syncRange(i);
     });
