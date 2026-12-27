@@ -7,6 +7,7 @@ import { exponentialLogarithm } from "./exp-log.ts";
 import { trigonometry } from "./trig.ts";
 import { sineTransformation } from "./sine.ts";
 import { triangleLab } from "./triangle.ts";
+import { vectors } from "./vectors.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -18,4 +19,5 @@ export const models: Model[] = [
   trigonometry,
   sineTransformation,
   triangleLab,
+  vectors,
 ];

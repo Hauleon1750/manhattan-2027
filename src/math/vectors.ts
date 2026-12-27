@@ -56,7 +56,7 @@ export function relation(a: Vec, b: Vec) {
       ? "same"
       : "reverse";
   };
-  return { kind: classify(), collinear: det === 0n, det };
+  return { kind: classify(), collinear: det === 0n, det } as const;
 }
 
 function fraction(num: bigint, den: bigint) {

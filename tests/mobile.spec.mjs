@@ -86,7 +86,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     await fit(page);
     if (route === "catalog") {
       await expect(page.locator(".chapter")).toHaveCount(10);
-      await expect(page.getByText("待开发")).toHaveCount(7);
+      await expect(page.getByText("待开发")).toHaveCount(6);
       await action(page.locator("summary").first(), info);
       await expect(page.locator(".links a").first()).toBeVisible();
     }
@@ -117,6 +117,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "trig",
     "sine",
     "triangle",
+    "vectors",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -132,6 +133,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "trig",
         "sine",
         "triangle",
+        "vectors",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -597,6 +599,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "trig",
       "sine",
       "triangle",
+      "vectors",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -613,6 +616,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           trig: "三角函数与动态单位圆实验室",
           sine: "正弦型函数图像变换实验室",
           triangle: "正弦定理与余弦定理实验室",
+          vectors: "平面向量基础与线性运算实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -890,7 +894,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.2.2");
+  await expect(page.locator("footer span")).toHaveText("V0.3.0");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -1340,7 +1344,7 @@ test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标�
   page,
 }, info) => {
   await action(page.locator('.card[href="#trig"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.2.2");
+  await expect(page.locator("footer span")).toHaveText("V0.3.0");
   await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
   await checkPanelAccess(page, info);
   const angle = page.getByRole("textbox"),

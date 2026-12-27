@@ -2847,3 +2847,364 @@ dd {
 .triangle-board .plot svg {
   max-height: inherit;
 }
+/* Plane vectors. The same three inks identify the arrows, operands and
+   coordinate rows. Switching operations does not replace any input. */
+.vector-board,
+.vector-panel {
+  --vector-face: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+}
+.v-a {
+  color: var(--blue);
+}
+.v-b {
+  color: var(--green);
+}
+.v-c {
+  color: var(--rust);
+}
+.vector-board .toolbar {
+  gap: 7px;
+}
+.v-law {
+  flex: 1;
+}
+.vector-board .segments,
+.vector-panel .segments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+.vector-board .segments [aria-pressed="true"],
+.v-heading button[aria-pressed="true"] {
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 7%, var(--paper));
+  border-color: var(--green);
+  font-weight: bold;
+}
+.v-law button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.vector-plot {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  margin: 10px 0;
+}
+.vector-plot .vector-handle {
+  cursor: grab;
+}
+.vector-plot:active {
+  cursor: grabbing;
+}
+.vector-board .plot svg {
+  max-height: inherit;
+}
+.vector-plot text,
+.vector-board .readout,
+.vector-panel .readout {
+  font-family: var(--vector-face);
+}
+.vector-plot .vector-labels {
+  font-style: italic;
+  font-weight: bold;
+}
+.v-pick,
+.v-samples {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.v-pick button {
+  display: block;
+  padding: 4px 1px;
+  font-weight: bold;
+  font-size: 1.08rem;
+}
+.v-pick [aria-pressed="true"] {
+  background: color-mix(in srgb, currentColor 6%, var(--paper));
+  border-color: currentColor;
+}
+/* Compact only the coordinate pair. The parent and touch box keep their
+   dimensions, and the full numbers remain in the inputs and details. */
+.v-pick b.v-long {
+  font-size: 0.88em;
+  letter-spacing: -0.01em;
+}
+.vector-board .readout {
+  --extra: 2px;
+  white-space: nowrap;
+}
+.v-pick small,
+.v-brief {
+  font-weight: normal;
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.v-result {
+  text-align: center;
+  background: var(--sand);
+  border-radius: 7px;
+  margin-top: 8px;
+  padding: 5px 2px;
+}
+.v-result p:first-child {
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+.vector-panel .segments {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 10px;
+}
+.vector-panel .coeff {
+  grid-template-columns: 2.5rem minmax(44px, 1fr) 44px 6.7rem;
+  gap: 8px;
+  margin: 5px 0;
+}
+.vector-panel .coeff label {
+  font-family: var(--vector-face);
+  color: var(--blue);
+  font-weight: bold;
+  font-size: 1.15rem;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+}
+.v-coords .coeff:nth-child(n + 3),
+.v-factors .coeff:nth-child(2) {
+  accent-color: var(--green);
+}
+.v-coords .coeff:nth-child(n + 3) label,
+.v-factors .coeff:nth-child(2) label {
+  color: var(--green);
+}
+.v-target .coeff {
+  accent-color: var(--rust);
+}
+.v-target .coeff label {
+  color: var(--rust);
+}
+.vector-panel .coeff input[type="text"] {
+  font:
+    16px Arial,
+    sans-serif;
+  padding-inline: 1px;
+}
+.vector-panel .hint {
+  margin: 6px 0;
+}
+.vector-panel .coeff-note {
+  margin: 6px 0;
+}
+.vector-panel .coeff-note .readout {
+  margin: 0;
+  --lines: 2;
+  font-family: inherit;
+}
+.v-samples {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.v-samples button,
+.v-heading button {
+  padding-inline: 4px;
+  font-size: 0.92rem;
+}
+.v-relation,
+.v-solution {
+  background: var(--bg);
+  padding: 8px 12px;
+  margin: 10px 0;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 6px 6px 0;
+  font-size: 1rem;
+}
+.v-det,
+.v-count {
+  font-weight: bold;
+}
+.v-condition,
+.v-explain {
+  font-size: 0.91rem;
+  color: var(--muted);
+}
+.v-section {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.v-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.v-heading button {
+  flex: none;
+  padding-inline: 10px;
+}
+.v-term {
+  font-size: 1.04rem;
+}
+.v-term.v-c {
+  font-weight: bold;
+}
+.v-proof ol {
+  padding: 0;
+  margin: 8px 0;
+  counter-reset: step;
+}
+.v-proof li {
+  position: relative;
+  padding-left: 2rem;
+  --lines: 2;
+  font-size: 1rem;
+  counter-increment: step;
+}
+.v-proof li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1.5rem;
+  text-align: center;
+  line-height: 1.5rem;
+  border-radius: 50%;
+  background: var(--sand);
+  color: var(--accent);
+}
+.v-detail {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.v-detail i {
+  font: bold italic 1.5rem var(--vector-face);
+}
+.v-detail span {
+  color: var(--ink);
+}
+.v-detail small {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+@container (width < 27rem) {
+  .v-proof li {
+    --lines: 3;
+  }
+  .vector-panel .coeff-note .readout {
+    --lines: 3;
+  }
+  .v-condition,
+  .v-explain,
+  .v-count {
+    --lines: 2;
+  }
+  .v-term,
+  .v-lambda,
+  .v-mu {
+    --lines: 2;
+  }
+  .v-pick button {
+    font-size: 0.97rem;
+    padding-block: 2px;
+  }
+  .v-pick small,
+  .v-brief {
+    font-size: 0.85rem;
+  }
+  .v-result {
+    margin-top: 5px;
+    padding: 3px 2px;
+  }
+  .v-result p:first-child {
+    font-size: 1.05rem;
+  }
+}
+@container (width < 23rem) {
+  .vector-board .reset svg {
+    display: none;
+  }
+  .vector-board .reset {
+    padding-inline: 8px;
+  }
+  .vector-plot {
+    margin: 5px 0;
+  }
+  .v-pick {
+    gap: 4px;
+  }
+  .vector-panel .coeff {
+    margin-block: 3px;
+    gap: 5px;
+  }
+  .vector-panel .segments {
+    margin-bottom: 6px;
+  }
+  .vector-panel .v-heading h2 {
+    font-size: 1.12rem;
+  }
+  .vector-panel .v-heading button {
+    padding-inline: 7px;
+  }
+  .v-detail span,
+  .v-detail b {
+    --lines: 2;
+  }
+  .v-det {
+    --lines: 2;
+  }
+  .v-relation,
+  .v-solution {
+    padding: 5px 8px;
+  }
+}
+@container (width < 19rem) {
+  .vector-board .segments button,
+  .vector-panel .segments button {
+    font-size: 0.87rem;
+  }
+  .v-pick button {
+    font-size: 0.84rem;
+  }
+  .v-pick small,
+  .v-brief {
+    font-size: 0.8rem;
+  }
+  .v-result p:first-child {
+    font-size: 0.94rem;
+  }
+  .vector-panel .coeff {
+    grid-template-columns: 2.2rem minmax(44px, 1fr) 44px 6.5rem;
+  }
+  .v-proof li {
+    --lines: 4;
+  }
+  .v-samples button {
+    font-size: 0.85rem;
+    padding-inline: 1px;
+  }
+}
+@media (max-width: 620px) {
+  .crumb + h1:has(+ .experiment .vector-board) {
+    font-size: min(1.65rem, 6.15vw);
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .vector-board .plot {
+    max-height: max(142px, min(27vh, calc(100vh - 602px)));
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .vector-board {
+    position: sticky;
+    top: 4px;
+  }
+  .vector-board .plot {
+    margin-block: 2px;
+    max-height: max(106px, min(52vh, calc(100vh - 202px)));
+  }
+}
