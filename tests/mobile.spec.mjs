@@ -2193,6 +2193,53 @@ test("解三角形 · 拖动三个顶点独立测量，三点共线后可以继�
   await fit(page);
 });
 
+test("解三角形 · 超长和极短测量边不溢出，编辑另一边时保留未舍入值", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./#triangle");
+  const fields = page.getByRole("textbox");
+  const count = page.locator(".count");
+  async function measureSides(mode, params, vertex) {
+    await action(
+      page.locator(".tri-modes button").filter({ hasText: mode }),
+      info,
+    );
+    for (const [i, n] of params.entries()) await fields.nth(i).fill(String(n));
+    await positionBoard(page);
+    await moveVertex(page, (await vertices(page))[vertex], -21, 9);
+    await expect(count).toHaveText("唯一解");
+    await expect(page.locator(".condition")).toContainText(
+      "测量值超出输入范围",
+    );
+    expect(
+      await fields.evaluateAll((els) =>
+        els
+          .filter((e) => e.scrollWidth > e.clientWidth + 1)
+          .map((e) => e.value),
+      ),
+    ).toEqual([]);
+  }
+  await measureSides("ASA", [89.999999, 99.123456, 90], 2);
+  await expect(fields.first()).toHaveValue(/×10⁹/);
+  await page.getByRole("slider", { name: "边 c", exact: true }).fill("100");
+  await expect(count).toHaveText("唯一解");
+  // The two large displayed values round to the same text, but the
+  // underlying lengths differ by more than 7 for this drag.
+  await fields.last().fill("7");
+  await expect(count).toHaveText("无解");
+  await expect(page.locator(".condition")).toContainText("两短边之和");
+  await fields.last().fill("100.000001");
+  await expect(count).toHaveText("输入无效");
+  await measureSides("SAS", [0.000001, 0.000001, 1], 1);
+  await expect(fields.first()).toHaveValue(/×10⁻⁷/);
+  await fields.last().fill("0.000001");
+  await expect(count).toHaveText("唯一解");
+  await action(page.locator(".reset"), info);
+  await expect(count).toHaveText("两个解");
+  await expect(page.locator(".triangle-panel [aria-valuetext]")).toHaveCount(0);
+});
+
 test("解三角形 · 横竖屏切换保持选择、边角可读和图板可操作", async ({
   page,
 }, info) => {

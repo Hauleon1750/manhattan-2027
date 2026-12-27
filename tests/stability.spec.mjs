@@ -731,7 +731,7 @@ test("解三角形 · 连续调整角度、切换五种条件、极小角和长�
 test("解三角形 · 三个顶点连续拖动及共线恢复时图板、数据表和控件逐帧稳定", async ({
   page,
 }, info) => {
-  await triangleLayouts(page, async ({ press }) => [
+  await triangleLayouts(page, async ({ press, set }) => [
     await measure(page, async () => {
       const area = page.locator(".tri-quick b").first();
       for (const [i, [dx, dy]] of [
@@ -749,6 +749,10 @@ test("解三角形 · 三个顶点连续拖动及共线恢复时图板、数据�
       await moveVertex(page, c, 0, a.y - c.y);
       await expect(page.locator(".count")).toHaveText("已退化");
       await moveVertex(page, (await vertices(page))[2], -12, -25);
+      await expect(page.locator(".count")).toHaveText("唯一解");
+      await press(".tri-modes button:nth-child(3)");
+      await set([89.999999, 99.123456, 90]);
+      await moveVertex(page, (await vertices(page))[2], -21, 9);
       await expect(page.locator(".count")).toHaveText("唯一解");
       await press(".reset");
     }),

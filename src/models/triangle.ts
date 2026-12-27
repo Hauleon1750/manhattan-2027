@@ -70,6 +70,9 @@ export const triangleLab: Model = {
     let guide: Guide = "height",
       sketch: Vertices | undefined,
       frozen: Plane | undefined;
+    // Only edited fields become user inputs. Retain the original side
+    // lengths for the other fields, even when their labels are rounded.
+    const measured = new Set<number>();
     const find = <T extends HTMLElement = HTMLElement>(s: string) =>
       root.querySelector<T>(s)!;
     const all = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -132,7 +135,7 @@ export const triangleLab: Model = {
       modeTabs.forEach((button, i) => setPressed(button, mode === modes[i]));
       write(
         find(".tri-known"),
-        sketch ? "拖动测量 · 三边输入框显示近似值" : lessons[mode].info,
+        measured.size ? "拖动测量 · 未编辑的边保留原值" : lessons[mode].info,
       );
       const status = find(".count");
       status.classList.toggle("warning", !count);
@@ -161,9 +164,14 @@ export const triangleLab: Model = {
       info.classList.toggle("warning", !count);
       write(
         info,
-        sketch && t
-          ? "拖至对边所在直线附近会自动贴合，移开顶点即可恢复三角形。"
-          : condition(mode, values, result),
+        t &&
+          indices.some(
+            (i) => measured.has(i) && (values[i] > 100 || values[i] < 0.000001),
+          )
+          ? "测量值超出输入范围，滑块停在边界。仍可调整其他边。"
+          : sketch && t
+            ? "拖至对边所在直线附近会自动贴合，移开顶点即可恢复三角形。"
+            : condition(mode, values, result),
       );
       const side = "abc"[focus],
         angle = "ABC"[focus];
@@ -263,15 +271,24 @@ export const triangleLab: Model = {
         field.setAttribute("aria-label", name + " 精确输入");
         range.setAttribute("aria-label", name);
         field.removeAttribute("aria-invalid");
-        field.value = String(sketch ? Number(n.toFixed(6)) : n);
+        field.value =
+          sketch && (n < 0.000001 || n >= 1000)
+            ? numberLabel(n, true)
+            : String(sketch ? Number(n.toFixed(6)) : n);
       }
-      range.max = angle ? "180" : String(Math.max(20, Math.ceil(n)));
+      if (measured.has(i))
+        range.setAttribute("aria-valuetext", "测量值 " + numberLabel(n));
+      else range.removeAttribute("aria-valuetext");
+      range.max = angle
+        ? "180"
+        : String(Math.min(100, Math.max(20, Math.ceil(n))));
       range.step = !sketch && Number.isInteger(n * 10) ? "0.1" : "0.000001";
       range.value = String(n);
     }
 
     function load(next: Mode, example = lessons[next].example) {
       mode = next;
+      measured.clear();
       values = [...example];
       sketch = undefined;
       frozen = undefined;
@@ -286,9 +303,12 @@ export const triangleLab: Model = {
     function read(changed: number, typing: boolean) {
       sketch = undefined;
       frozen = undefined;
+      measured.delete(changed);
+      ranges[changed].removeAttribute("aria-valuetext");
       const keys = known[mode];
       let malformed = false;
       values = triple((i) => {
+        if (measured.has(i)) return values[i];
         const s = fields[i].value.trim().replace(",", ".").replace("−", "-");
         const ok = /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s);
         const n = ok ? Number(s) : NaN;
@@ -300,10 +320,13 @@ export const triangleLab: Model = {
         sync(changed, true);
       result = malformed
         ? { solutions: [], issue: "input" }
-        : solveTriangle(mode, values);
+        : solveTriangle(mode, values, measured);
       render();
     }
     for (const i of indices) {
+      fields[i].onfocus = () => {
+        if (measured.has(i)) fields[i].select();
+      };
       fields[i].oninput = () => read(i, true);
       fields[i].onkeydown = (e) => {
         if (e.key === "Enter") fields[i].blur();
@@ -365,7 +388,10 @@ export const triangleLab: Model = {
             q = points[(i + 2) % 3];
           return Math.hypot(p.x - q.x, p.y - q.y);
         });
-        for (const i of indices) sync(i, false);
+        for (const i of indices) {
+          measured.add(i);
+          sync(i, false);
+        }
         render();
       },
       select,

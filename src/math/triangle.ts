@@ -91,25 +91,38 @@ export function validKnown(key: string, n: number) {
 }
 
 function sss(sides: Triple): Result {
-  const scaledSides = sides.map(scaled);
-  const [p, q, r] = [...scaledSides].sort((a, b) => b - a);
+  // Typed sides are exact millionths. Unedited measurements after a drag
+  // may have more digits or be smaller than one millionth.
+  const exact = sides.every(
+    (n) => Number.isSafeInteger(scaled(n)) && scaled(n) / unit === n,
+  );
+  const factor = exact ? unit : 1;
+  const lengths = exact ? sides.map(scaled) : sides;
+  const [p, q, r] = [...lengths].sort((a, b) => b - a);
   if (r <= p - q) return fail("sides");
   // Rearranged Heron product. Factors and the triangle inequality are
   // exact integers at the supported six-place input precision.
   const fourArea = Math.sqrt(
     (p + (q + r)) * (r - (p - q)) * (r + (p - q)) * (p + (q - r)),
   );
-  const sq = scaledSides.map((n) => BigInt(n) ** 2n);
-  const dot = triple((i) => Number(sq[(i + 1) % 3] + sq[(i + 2) % 3] - sq[i]));
+  const sq = exact ? lengths.map((n) => BigInt(n) ** 2n) : null;
+  const dot = triple((i) => {
+    const j = (i + 1) % 3,
+      k = (i + 2) % 3;
+    if (sq) return Number(sq[j] + sq[k] - sq[i]);
+    const u = Math.max(lengths[j], lengths[k]),
+      v = Math.min(lengths[j], lengths[k]);
+    return (u - lengths[i]) * (u + lengths[i]) + v * v;
+  });
   const angles = triple((i) => angleOf(fourArea, dot[i]));
-  const denominator = 2 * scaledSides[2] * unit;
+  const denominator = 2 * lengths[2] * factor;
   return ok(
     canonical(
       sides,
       angles,
       dot[0] / denominator,
       fourArea / denominator,
-      fourArea / (4 * unit * unit),
+      fourArea / (4 * factor * factor),
     ),
   );
 }
@@ -206,11 +219,16 @@ function ssa(a: number, b: number, A: number): Result {
 export function solveTriangle(
   mode: Mode,
   data: readonly [number, number, number],
+  measuredSides?: ReadonlySet<number>,
 ): Result {
   const keys = known[mode];
-  for (const i of indices)
-    if (!validKnown(keys[i], data[i]))
-      return fail(angleKey(keys[i]) ? "angle" : "side");
+  for (const i of indices) {
+    const valid =
+      mode === "SSS" && measuredSides?.has(i)
+        ? Number.isFinite(data[i]) && data[i] > 0
+        : validKnown(keys[i], data[i]);
+    if (!valid) return fail(angleKey(keys[i]) ? "angle" : "side");
+  }
   const [x, y, z] = data;
   switch (mode) {
     case "SSS":

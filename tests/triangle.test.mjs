@@ -260,6 +260,34 @@ test("解三角形 · 顶点平移、镜像与顺序变化保持几何量，垂�
   );
 });
 
+test("解三角形 · 编辑一边时沿用另两边未舍入的测量值，手动输入仍受原边界约束", () => {
+  const keep = new Set([0, 1]);
+  for (const sides of [
+    [5366920120.010567, 5366920103.192906, 100],
+    [1.20683e-7, 1e-6, 1e-6],
+    [184.40673191, 97.67991903, 100],
+  ]) {
+    assert.equal(solveTriangle("SSS", sides).issue, "side");
+    const result = solveTriangle("SSS", sides, keep);
+    assert.equal(result.solutions.length, 1);
+    const m = result.solutions[0];
+    assert.deepEqual(m.sides, sides);
+    close(
+      m.angles.reduce((a, b) => a + b),
+      180,
+    );
+    assert.ok(m.area > 0);
+    close(m.area, (m.sides[2] * m.heights[2]) / 2);
+    assert.equal(
+      solveTriangle("SSS", [sides[0], sides[1], 100.000001], keep).issue,
+      "side",
+    );
+  }
+  assert.equal(solveTriangle("SSS", [0.1, 0.2, 0.3], keep).issue, "sides");
+  assert.equal(solveTriangle("SSS", [0, 3, 4], keep).issue, "side");
+  assert.equal(solveTriangle("SSA", [101, 10, 30], keep).issue, "side");
+});
+
 test("解三角形 · 各种已知条件拒绝零、负数、无效角、越界及非有限输入", () => {
   for (const [mode, keys] of Object.entries({
     SSS: "abc",
