@@ -73,9 +73,18 @@ export function vectorScene(state: VectorState, law: Law) {
   }
   return { state, law, arrows, corners, limited };
 }
-type Scene = ReturnType<typeof vectorScene>;
+// Projection experiments share the same arrowheads, labels, handles and
+// uniform axes. Optional guides are drawn between the grid and arrows.
+export interface VectorSketch {
+  state: { a: Vec; b: Vec; c: Vec | null; mode: string };
+  arrows: Arrow[];
+  corners: Vec[];
+  law?: Law;
+  name?: string;
+  guides?: (plane: VectorPlane) => string;
+}
 
-export function vectorPlane(width: number, height: number, scene: Scene) {
+export function vectorPlane(width: number, height: number, scene: Pick<VectorSketch, "arrows">) {
   const points = scene.arrows.flatMap((a) => [a.start, a.end]);
   // Zoom both axes together when the entire construction is very small.
   // An all-zero drawing retains the normal coordinate window for dragging.
@@ -96,7 +105,7 @@ const xy = (p: Vec) => p.x + "," + p.y;
 const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 
 export function vectorGraph(
-  scene: Scene,
+  scene: VectorSketch,
   plane: VectorPlane,
   focus: Handle,
   components: boolean,
@@ -197,6 +206,7 @@ export function vectorGraph(
       colors[focus] +
       '" stroke-dasharray="3 4" stroke-width="1.4" opacity=".78"/>';
   }
+  if (scene.guides) lines += scene.guides(plane);
   // The tip, not the base of the arrowhead, is the exact projected endpoint.
   for (const { id, start, end, tone, dashed } of arrows) {
     const p = project(start),
@@ -318,8 +328,8 @@ export function vectorGraph(
         write(p, String(n).replaceAll("-", "−"), axis, 12, half);
     }
   }
-  const name = state.c
+  const name = scene.name ?? (state.c
     ? "平面向量图，蓝色 a、绿色 b、棕色 c，横纵轴等比例"
-    : "平面向量图，零向量无法单位化";
+    : "平面向量图，零向量无法单位化");
   return svg(w, h, lines + inks + '<g class="ticks">' + texts + "</g>", name);
 }
