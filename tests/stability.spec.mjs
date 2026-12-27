@@ -945,3 +945,130 @@ test("平面向量 · 手机端点触摸拖动、重叠分离、原点吸附与�
     }),
   ]);
 });
+
+async function dotLayouts(page, run) {
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  const press = selector => page.locator(selector).evaluate(async el => {
+    el.click();
+    await new Promise(requestAnimationFrame);
+  });
+  const set = (values, group = ".dot-coords") =>
+    input(page, group + " input[type=text]", values);
+  const mode = i => press(".dot-mode button:nth-child(" + i + ")");
+  const read = key => page.locator('[data-dot="' + key + '"]');
+  await layouts(page, "dot-product", async () => {
+    await positionBoard(page);
+    return run({ press, set, mode, read });
+  });
+  expect(errors).toEqual([]);
+}
+
+test("数量积 · 四个坐标滑块、负投影、消去误差和极值的逐帧布局", async ({ page }) => {
+  await dotLayouts(page, async ({ press, set, read }) => {
+    const results = [];
+    const sliders = page.getByRole("slider");
+    await expect(sliders).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await press(".reset");
+      if (i === 2) await set([-99.123456,0.000001,-99.999999,100]);
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(await measure(page, async () => {
+      for (const i of [1,2,3,4,5,6]) await press(".dot-examples button:nth-child(" + i + ")");
+      await expect(read("shortAngle")).toHaveText("夹角无定义");
+      for (const coords of [
+        [0,0,0,0],
+        [-100,-100,100,100],
+        [-99.123456,-99.123456,-99.123456,-99.123456],
+        [-0.000012,-0.000012,-0.000012,-0.000012],
+        [0.000001,0,0,0.000001],
+        [99.999999,99.999998,99.999998,99.999997],
+        [100,99.999999,-99.999998,99.999999],
+      ]) {
+        await set(coords);
+        await press(".v-law button:last-child");
+        await press(".v-law button:first-child");
+      }
+      await expect(read("coordinate")).toHaveText("坐标法 = 0.000000000001");
+      for (const i of [3,4]) await press(".dot-coords .coeff:nth-child(" + i + ") button");
+      await expect(read("coordinate")).toHaveText("坐标法 = −0.000000000001");
+      await expect(read("angle")).toContainText("略大于 90°");
+      await set(["-",101,"x","0.0000001"]);
+      await expect(page.locator(".dot-coords .error")).toContainText("x₁、y₁、x₂、y₂ 输入无效");
+      await press(".reset");
+      await expect(read("result")).toHaveText("= −8");
+    }));
+    return results;
+  });
+});
+
+test("数量积 · 三个模角滑块、变更已知条件、零向量和临界角的逐帧布局", async ({ page }) => {
+  await dotLayouts(page, async ({ press, set, mode, read }) => {
+    const results = [];
+    const sliders = page.getByRole("slider");
+    for (let i = 0; i < 3; i++) {
+      await press(".reset");
+      await mode(2);
+      await expect(sliders).toHaveCount(3);
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(await measure(page, async () => {
+      await mode(1);
+      await mode(2);
+      for (const i of [1,2,3,4,5]) await press(".dot-angles button:nth-child(" + i + ")");
+      await expect(read("distance")).toHaveText("|a − b| ≈ 7");
+      for (const values of [
+        [0,0,90],[0,4,90],[3,0,90],[0.000001,0.000001,0.000001],
+        [99.999999,0.000001,89.999999],[99.999999,100,90],
+        [0.000001,99.999999,90.000001],[100,99.999999,179.999999],
+      ]) {
+        await set(values, ".dot-polar");
+        await press(".v-law button:last-child");
+        await press(".v-law button:first-child");
+      }
+      await expect(read("angle")).toHaveText("θ = 179.999999°");
+      await expect(read("relation")).toContainText("钝角");
+      await set([-1,"101","180.000001"], ".dot-polar");
+      await expect(page.locator(".dot-polar .error")).toContainText("r、s、θ 输入无效");
+      await mode(1);
+      await mode(2);
+      await press(".reset");
+      await expect(read("result")).toHaveText("= −8");
+    }));
+    return results;
+  });
+});
+
+test("数量积 · 双端点触摸拖动、分离重叠点、零投影及切换输入的逐帧布局", async ({ page }, info) => {
+  await dotLayouts(page, async ({ press, mode, read }) => [
+    await measure(page, async () => {
+      const point = key => vectorPoint(page, key);
+      const move = async (key, dx, dy) =>
+        moveVertex(page, await point(key), dx, dy, info.project.name === "android");
+      for (const [key, dx, dy] of [["a",-28,14],["b",22,20],["a",20,-12]]) {
+        const pair = page.locator(".v-pick .v-" + key + " b");
+        const before = await pair.textContent();
+        await move(key, dx, dy);
+        await expect(pair).not.toHaveText(before);
+      }
+      await press(".dot-examples button:nth-child(4)");
+      await press(".v-pick .v-b");
+      await move("b", -21, 16);
+      await expect(page.locator(".v-pick .v-a b")).toHaveText("(3, 1)");
+      await expect(page.locator(".v-pick .v-b b")).not.toHaveText("(3, 1)");
+      const a = await point("a"), o = await point("origin");
+      await move("a", o.x - a.x, o.y - a.y);
+      await expect(read("scalar")).toContainText("无定义");
+      await press(".v-law button:last-child");
+      await expect(read("foot")).toHaveText("向量 OH = (0, 0)");
+      await move("a", 18, -14);
+      await expect(read("check")).toContainText("一致");
+      await mode(2);
+      await move("b", 23, 15);
+      await expect(page.locator(".dot-coords")).toBeVisible();
+      await expect(read("check")).toContainText("一致");
+      await press(".reset");
+    }),
+  ]);
+});
