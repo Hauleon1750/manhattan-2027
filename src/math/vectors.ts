@@ -81,7 +81,19 @@ export function decompose(a: Vec, b: Vec, target: Vec) {
     const possible = isZero(nonzero)
       ? isZero(target)
       : determinant(nonzero, target) === 0n;
-    return { kind: possible ? ("many" as const) : ("none" as const) };
+    if (!possible) return { kind: "none" as const };
+    // One witness, not a unique decomposition. Fix the free coefficient
+    // to zero and divide only by a known nonzero component.
+    const index = nonzero.x ? "x" : "y";
+    const zero = fraction(0n, 1n);
+    const k = isZero(nonzero)
+      ? zero
+      : fraction(integer(target[index]), integer(nonzero[index]));
+    return {
+      kind: "many" as const,
+      lambda: isZero(a) ? zero : k,
+      mu: isZero(a) ? k : zero,
+    };
   }
   return {
     kind: "unique" as const,

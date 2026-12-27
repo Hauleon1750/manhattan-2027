@@ -279,3 +279,18 @@ test("平面向量 · 推导匹配作图与退化条件，唯一分解保留有�
       assert.match(describeRelation(r), /相等.*相反/);
   }
 });
+test("平面向量 · 共线且可表示时给出一组可核验的精确系数", () => {
+  for (const [p, q, t, l, m] of [
+    [v(2, -1), v(-6, 3), v(4, -2), 2, 0],
+    [zero, v(0, -3), v(0, 1), 0, -1 / 3],
+    [v(0, -0.000001), zero, v(0, 100), -1e8, 0],
+    [zero, zero, zero, 0, 0],
+  ]) {
+    const d = decompose(p, q, t);
+    assert.equal(d.kind, "many");
+    assert.equal(d.lambda.value, l);
+    assert.equal(d.mu.value, m);
+    for (const k of ["x", "y"])
+      near(d.lambda.value * p[k] + d.mu.value * q[k], t[k]);
+  }
+});

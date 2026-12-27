@@ -195,15 +195,18 @@ export const vectors: Model = {
       set(find(".v-count"), describeBasis(state));
       set(
         find(".v-lambda"),
-        basis.kind === "unique"
-          ? "λ = " + fractionText(basis.lambda)
+        basis.kind !== "none"
+          ? (basis.kind === "many" ? "例如 λ = " : "λ = ") +
+              fractionText(basis.lambda)
           : "D = 0，不能除以 D。",
       );
       set(
         find(".v-mu"),
-        basis.kind === "unique"
+        basis.kind !== "none"
           ? "μ = " + fractionText(basis.mu)
-          : "请先选两个不共线的向量。",
+          : rel.kind === "bothZero"
+            ? "目标 c 不为零。"
+            : "目标 c 偏离了两向量所在的直线。",
       );
       set(
         find(".v-explain"),

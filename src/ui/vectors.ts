@@ -160,12 +160,17 @@ export function bindVectorDrag(
       ),
     );
     // Snap only dragged components, preserving untouched precise inputs.
+    const digits = Math.max(
+      1,
+      Math.min(6, Math.floor(Math.log10(plane.scale / 3))),
+    );
+    const factor = 10 ** digits;
     const snap = (n: number, old: number) =>
       Math.abs(n - old) * plane.scale < 0.5
         ? old
         : Math.abs(n) * plane.scale < 2
           ? 0
-          : Math.max(-100, Math.min(100, Math.round(n * 10) / 10));
+          : Math.max(-100, Math.min(100, Math.round(n * factor) / factor));
     move(key, v(snap(q.x, original.x), snap(q.y, original.y)), plane);
   };
   plot.onpointermove = update;

@@ -124,3 +124,18 @@ test("平面向量绘图 · 零向量只画标记，单位化无结果，共线�
     assert.equal(d.limited, d.state.basis.kind === "unique");
   }
 });
+test("平面向量绘图 · 全部向量很短时放大两轴，刻度和箭头仍能分辨", () => {
+  for (const size of [0.1, 0.000001, 0.000012, 0.012345]) {
+    const s = scene("add", "parallel", [size, 0, 0, size, 0, 0, 0, 0]);
+    const plane = vectorPlane(260, 200, s);
+    const p = plane.project(s.state.a),
+      q = plane.project(s.state.b),
+      o = plane.project(origin);
+    assert.ok(p.x - o.x > 35);
+    close(p.x - o.x, o.y - q.y);
+    const graph = vectorGraph(s, plane, "a", true);
+    assert.equal(graph.match(/class="arrow-head"/g).length, 5);
+    assert.doesNotMatch(graph, /NaN|Infinity|undefined|>[^<]*\d\.\d{11}/);
+    assert.match(graph, />−?0\.0*\d+<\/text>/);
+  }
+});

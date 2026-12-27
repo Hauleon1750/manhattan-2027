@@ -77,9 +77,13 @@ type Scene = ReturnType<typeof vectorScene>;
 
 export function vectorPlane(width: number, height: number, scene: Scene) {
   const points = scene.arrows.flatMap((a) => [a.start, a.end]);
+  // Zoom both axes together when the entire construction is very small.
+  // An all-zero drawing retains the normal coordinate window for dragging.
+  const extent = Math.max(...points.map(size));
+  const unit = Math.min(1, extent / 2) || 1;
   const scale = Math.min(
-    (width / 2 - 24) / Math.max(4, ...points.map((p) => Math.abs(p.x))),
-    (height / 2 - 22) / Math.max(3, ...points.map((p) => Math.abs(p.y))),
+    (width / 2 - 24) / Math.max(4 * unit, ...points.map((p) => Math.abs(p.x))),
+    (height / 2 - 22) / Math.max(3 * unit, ...points.map((p) => Math.abs(p.y))),
   );
   const project = (p: Vec) =>
     v(width / 2 + p.x * scale, height / 2 - p.y * scale);
@@ -141,7 +145,7 @@ export function vectorGraph(
     const count = Math.floor((extent / 2 - 4) / (gap * scale));
     for (let i = -count; i <= count; i++) {
       if (!i) continue;
-      const n = i * gap,
+      const n = +(i * gap).toPrecision(7),
         q = project(horizontal ? v(n, 0) : v(0, n));
       if (!compact)
         lines += horizontal
@@ -310,7 +314,8 @@ export function vectorGraph(
     texts = '<g class="vector-labels">' + texts + "</g>";
     for (const { p, n } of gridTicks) {
       const half = 3.5 * String(n).length;
-      if (free(p, half)) write(p, String(n).replace("-", "−"), axis, 12, half);
+      if (free(p, half))
+        write(p, String(n).replaceAll("-", "−"), axis, 12, half);
     }
   }
   const name = state.c
