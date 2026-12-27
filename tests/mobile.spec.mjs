@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { vertices, positionBoard, moveVertex } from "./triangle-actions.mjs";
 const errors = new WeakMap();
 test.beforeEach(async ({ page }) => {
   const list = [];
@@ -115,6 +116,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "properties",
     "trig",
     "sine",
+    "triangle",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -129,6 +131,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "properties",
         "trig",
         "sine",
+        "triangle",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -593,6 +596,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "properties",
       "trig",
       "sine",
+      "triangle",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -608,6 +612,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           properties: "函数性质实验室",
           trig: "三角函数与动态单位圆实验室",
           sine: "正弦型函数图像变换实验室",
+          triangle: "正弦定理与余弦定理实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -1868,4 +1873,452 @@ test("正弦型 · 自由实验室、深浅主题和转屏保留参数、曲线�
   await action(tab, info);
   await expect(page.locator("#num-φ")).toHaveValue("π/2");
   await expect(page.locator(".plot path")).toHaveCount(2);
+});
+
+test("解三角形 · SSA 两解叠图、切换、外接圆与几何量对照", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#triangle"]'), info);
+  await expect(page.locator("h1")).toHaveText("正弦定理与余弦定理实验室");
+  await checkPanelAccess(
+    page,
+    info,
+    ".tri-modes button, .coeff input, .solutions button",
+  );
+  const press = (s) => action(page.locator(s), info);
+  await expect(page.locator(".tri-modes small")).toHaveText([
+    "三边",
+    "边角边",
+    "角边角",
+    "角角边",
+    "边边角",
+  ]);
+  await expect(page.locator(".solutions .count")).toHaveText("两个解");
+  await expect(page.locator(".condition")).toContainText("h < a < b");
+  await expect(page.locator(".other-triangle")).toHaveCount(1);
+  await expect(page.locator(".tri-table tbody tr")).toHaveCount(12);
+  const row = (n) =>
+    page.locator(".tri-table tr").filter({ hasText: n }).locator("td");
+  await expect(row("半径 R")).toHaveText(["7", "7"]);
+  await expect(row("底 c 的高")).toHaveText(["5", "5"]);
+  const sides = (await row("边 c").allTextContents()).map(Number);
+  for (const [i, sign] of [1, -1].entries()) {
+    expect(sides[i]).toBeCloseTo(5 * Math.sqrt(3) + sign * 2 * Math.sqrt(6), 7);
+    expect(Number(await row("面积 S").nth(i).textContent())).toBeCloseTo(
+      sides[i] * 2.5,
+      7,
+    );
+  }
+  const [b1, b2] = (await row("角 B").allTextContents()).map(parseFloat);
+  expect(b1).toBeLessThan(90);
+  expect(b1 + b2).toBeCloseTo(180, 6);
+  await positionBoard(page);
+  const before = await vertices(page);
+  await press(".solutions button:last-child");
+  await positionBoard(page);
+  const after = await vertices(page);
+  expect(after[0]).toEqual(before[0]);
+  expect(after[2]).toEqual(before[2]);
+  expect(after[1].x).toBeLessThan(before[1].x);
+  await expect(page.locator(".tri-table thead .current")).toHaveText("解二");
+  await expect(page.locator(".tri-proof li").nth(1)).toContainText("134.415");
+  await expect(page.locator(".tri-quick b").first()).toHaveText("9.4032");
+  await press(".show-circle");
+  await expect(page.locator(".altitude")).toHaveCount(0);
+  await expect(page.locator(".circumcircle, .other-circumcircle")).toHaveCount(
+    2,
+  );
+  await expect(page.locator(".circle-note")).toContainText("半径相等");
+  await press(".overlay");
+  await expect(
+    page.locator(".other-triangle, .other-circumcircle"),
+  ).toHaveCount(0);
+  await expect(page.locator(".circumcircle")).toHaveCount(1);
+  await press(".overlay");
+  await press(".solutions button:first-child");
+  await expect(page.locator(".tri-table thead .current")).toHaveText("解一");
+  await press(".reset");
+  await expect(page.locator(".altitude")).toHaveCount(1);
+  await expect(page.locator(".circumcircle")).toHaveCount(0);
+  await shot(page, info, "triangle");
+  await fit(page);
+});
+
+test("解三角形 · SSA 无解、相切、双解、直钝角与临界精度", async ({
+  page,
+}, info) => {
+  await page.goto("./#triangle");
+  const count = page.locator(".solutions .count");
+  const condition = page.locator(".condition");
+  const fields = page.getByRole("textbox");
+  const second = page.locator(".solutions button:last-child");
+  await action(second, info);
+  for (const [a, result, hint] of [
+    ["4.999999", "无解", "a < h"],
+    ["5", "唯一解", "相切"],
+    ["5.000001", "两个解", "两个交点"],
+    ["9.999999", "两个解", "两个交点"],
+    ["10", "唯一解", "a ≥ b"],
+  ]) {
+    await fields.first().fill(a);
+    await expect(count).toHaveText(result);
+    await expect(condition).toContainText(hint);
+    await expect(second).toBeEnabled({ enabled: result === "两个解" });
+    if (result === "无解") {
+      await expect(page.locator(".search-circle")).toHaveCount(1);
+      await expect(
+        page.locator(".triangle-face, .vertex, .tri-table .current"),
+      ).toHaveCount(0);
+      await expect(page.locator(".tri-pairs b")).toHaveText(Array(6).fill("—"));
+    }
+    if (a === "5") {
+      await expect(
+        page.locator('.angle[data-angle="B"] .right-angle'),
+      ).toHaveCount(1);
+      await expect(page.locator(".tri-pairs b").nth(3)).toHaveText("90°");
+    }
+  }
+  await fields.last().fill("90");
+  await expect(count).toHaveText("无解");
+  await expect(condition).toContainText("必须有 a > b");
+  await fields.last().fill("120");
+  await expect(count).toHaveText("无解");
+  await fields.first().fill("10.000001");
+  await expect(count).toHaveText("唯一解");
+  for (const [params, n] of [
+    [[38.613965, 54.608393, 45], "两个解"],
+    [[44.031786, 50.843527, 60], "无解"],
+  ]) {
+    for (const [i, v] of params.entries()) await fields.nth(i).fill(String(v));
+    await expect(count).toHaveText(n);
+  }
+  for (const [i, n] of ["无解", "唯一解", "两个解", "唯一解"].entries()) {
+    await action(page.locator(".tri-samples button").nth(i), info);
+    await expect(count).toHaveText(n);
+  }
+  await fit(page);
+});
+
+test("解三角形 · 五类条件、精确输入与滑块双向联动，拒绝非法值并可恢复", async ({
+  page,
+}, info) => {
+  await page.goto("./#triangle");
+  const fields = page.getByRole("textbox");
+  const sliders = page.getByRole("slider");
+  const count = page.locator(".count");
+  const mode = (key) =>
+    action(page.locator(".tri-modes button").filter({ hasText: key }), info);
+  const fill = (i, n) => fields.nth(i).fill(String(n));
+  await mode("SSS");
+  await expect(page.locator(".tri-quick b")).toHaveText(["6", "12", "2.4"]);
+  await expect(page.locator(".tri-proof")).toContainText("余弦定理");
+  await fill(0, 0.1);
+  await fill(1, 0.2);
+  await fill(2, 0.3);
+  await expect(count).toHaveText("无解");
+  await expect(page.locator(".condition")).toContainText("两短边之和");
+  await fill(0, 0.100001);
+  await expect(count).toHaveText("唯一解");
+  await expect(sliders.first()).toHaveValue("0.100001");
+  await mode("SAS");
+  await expect(fields.last()).toHaveAccessibleName("角 A 精确输入");
+  await sliders.last().fill("90");
+  await expect(fields.last()).toHaveValue("90");
+  await expect(page.locator(".tri-quick b")).toHaveText(["24", "24", "4.8"]);
+  await fill(0, "9,123456");
+  await expect(sliders.first()).toHaveValue("9.123456");
+  await fill(0, 99.123456);
+  await expect(sliders.first()).toHaveValue("99.123456");
+  await sliders.first().fill("7");
+  await expect(fields.first()).toHaveValue("7");
+  for (const [i, value] of [
+    [0, 0],
+    [0, -3],
+    [0, 100.000001],
+    [0, "0.0000001"],
+    [0, ""],
+    [0, "非数字"],
+    [2, 0],
+    [2, 180],
+  ]) {
+    await fill(i, value);
+    await expect(count).toHaveText("输入无效");
+    await expect(fields.nth(i)).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(".triangle-face")).toHaveCount(0);
+    await fields.nth(i).press("Escape");
+    await expect(count).toHaveText("唯一解");
+  }
+  await mode("ASA");
+  await expect(fields.nth(1)).toHaveAccessibleName("边 c 精确输入");
+  await expect(page.locator(".tri-proof")).toContainText("c / sin C");
+  await fill(0, 89.999999);
+  await fill(2, 90.000001);
+  await expect(page.locator(".condition")).toContainText("两内角之和");
+  await fill(2, 90);
+  await expect(count).toHaveText("唯一解");
+  await mode("AAS");
+  await expect(fields.last()).toHaveAccessibleName("边 a 精确输入");
+  await expect(page.locator(".tri-proof")).toContainText("a / sin A");
+  await expect(page.locator(".tri-pairs b").last()).toHaveText("90°");
+  await fill(1, 151);
+  await expect(count).toHaveText("无解");
+  await action(page.locator(".reset"), info);
+  await expect(count).toHaveText("两个解");
+  await expect(page.locator(".tri-modes [aria-pressed=true]")).toContainText(
+    "SSA",
+  );
+  expect(await fields.evaluateAll((els) => els.map((e) => e.value))).toEqual([
+    "7",
+    "10",
+    "30",
+  ]);
+  await fit(page);
+});
+
+test("解三角形 · 点选对边与角、三条高、面积和勾股定理联动", async ({
+  page,
+}, info) => {
+  await page.goto("./#triangle");
+  await action(page.locator(".tri-samples button").last(), info);
+  const law = (key) => page.locator('[data-law="' + key + '"]');
+  await expect(law("reason")).toContainText("勾股定理");
+  await expect(law("comparison")).toHaveText("a² = b² + c²");
+  await expect(law("radius")).toHaveText("外接圆半径 R ≈ 5");
+  await expect(law("correction")).toHaveText("2bc cos A ≈ 0");
+  const paths = new Set();
+  for (const [i, side] of [..."abc"].entries()) {
+    const angle = side.toUpperCase();
+    await action(page.locator(".tri-pairs button").nth(i), info);
+    await expect(page.locator(".edge.highlighted")).toHaveAttribute(
+      "data-side",
+      side,
+    );
+    await expect(page.locator(".angle.highlighted")).toHaveAttribute(
+      "data-angle",
+      angle,
+    );
+    await expect(page.locator(".tri-sine .matching")).toHaveText(
+      side + " / sin " + angle,
+    );
+    await expect(page.locator(".tri-cosine span")).toHaveText([
+      side + "²",
+      angle,
+    ]);
+    await expect(page.locator(".base-label")).toContainText(side);
+    await expect(page.locator(".tri-quick b")).toHaveText([
+      "24",
+      "24",
+      ["4.8", "8", "6"][i],
+    ]);
+    await expect(law("area")).toContainText("sin " + angle);
+    await expect(law("height")).toContainText("S ≈ 24");
+    paths.add(
+      await page.locator(".altitude line").evaluate((el) => el.outerHTML),
+    );
+  }
+  expect(paths.size).toBe(3);
+  await action(page.locator(".show-height"), info);
+  await expect(page.locator(".altitude")).toHaveCount(0);
+  await action(page.locator(".tri-pairs button").first(), info);
+  const a = page.getByRole("slider", { name: "角 A" });
+  for (const [v, sign] of [
+    [60, "<"],
+    [90, "="],
+    [120, ">"],
+  ]) {
+    await a.fill(String(v));
+    await expect(law("comparison")).toHaveText("a² " + sign + " b² + c²");
+    await expect(page.locator(".right-angle")).toHaveCount(v === 90 ? 1 : 0);
+  }
+  await expect(law("reason")).toContainText("钝角");
+  await action(page.locator(".show-circle"), info);
+  await page.getByRole("textbox", { name: "角 A 精确输入" }).fill("179.999999");
+  await expect(page.locator(".outer-arc")).toHaveCount(1);
+  await expect(page.locator(".circle-note")).toContainText("局部圆弧");
+});
+
+test("解三角形 · 拖动三个顶点独立测量，三点共线后可以继续拖出三角形", async ({
+  page,
+}, info) => {
+  await page.goto("./#triangle");
+  await positionBoard(page);
+  const touch = info.project.name === "android";
+  const [a] = await vertices(page);
+  if (info.project.use.hasTouch) await page.touchscreen.tap(a.x + 10, a.y - 6);
+  else await page.mouse.click(a.x + 10, a.y - 6);
+  await expect(page.locator(".edge.highlighted")).toHaveAttribute(
+    "data-side",
+    "a",
+  );
+  await expect(page.locator(".solutions .count")).toHaveText("两个解");
+  await action(page.locator(".reset"), info);
+  await positionBoard(page);
+  for (const [i, [dx, dy]] of [
+    [18, -14],
+    [-20, -12],
+    [10, 25],
+  ].entries()) {
+    const before = await vertices(page);
+    const area = await page.locator(".tri-quick b").first().textContent();
+    await moveVertex(page, before[i], dx, dy, touch);
+    await expect(page.locator(".tri-modes [aria-pressed=true]")).toContainText(
+      "SSS",
+    );
+    await expect(page.locator(".tri-quick b").first()).not.toHaveText(area);
+    const after = await vertices(page);
+    for (let j = 0; j < 3; j++) {
+      const distance = Math.hypot(
+        after[j].x - before[j].x,
+        after[j].y - before[j].y,
+      );
+      if (i === j) expect(distance).toBeGreaterThan(10);
+      else expect(distance).toBeLessThan(0.5);
+    }
+    await expect(page.locator(".count")).toHaveText("唯一解");
+    await expect(page.locator(".other-triangle")).toHaveCount(0);
+  }
+  await action(page.locator(".reset"), info);
+  await positionBoard(page);
+  const [left, , top] = await vertices(page);
+  await moveVertex(page, top, 0, left.y - top.y);
+  await expect(page.locator(".count")).toHaveText("已退化");
+  await expect(page.locator(".condition")).toContainText("共线");
+  await expect(page.locator(".vertex")).toHaveCount(3);
+  await expect(page.locator(".triangle-face")).toHaveCount(0);
+  await moveVertex(page, (await vertices(page))[2], 0, 22);
+  await expect(page.locator(".count")).toHaveText("唯一解");
+  await expect(page.locator(".triangle-face")).toHaveCount(1);
+  expect((await vertices(page))[2].y).toBeGreaterThan(left.y);
+  await expect(page.locator(".tri-table .current")).not.toHaveCount(0);
+  await fit(page);
+});
+
+test("解三角形 · 横竖屏切换保持选择、边角可读和图板可操作", async ({
+  page,
+}, info) => {
+  await page.goto("./#triangle");
+  await action(page.locator(".solutions button").last(), info);
+  const { width, height } = page.viewportSize();
+  const sizes =
+    width < height
+      ? [
+          [height, width],
+          [667, 375],
+          [320, 640],
+          [width, height],
+        ]
+      : [
+          [844, 390],
+          [width, height],
+        ];
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await positionBoard(page);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator(".solutions [aria-pressed=true]")).toHaveText(
+      "解二",
+    );
+    await expect(page.locator(".tri-table thead .current")).toHaveText("解二");
+    const report = await page.locator(".experiment").evaluate((root) => {
+      const svg = root.querySelector(".plot svg");
+      const viewport = svg.getBoundingClientRect();
+      const box = root.querySelector(".board").getBoundingClientRect();
+      return {
+        cut: [...svg.querySelectorAll("text")]
+          .filter((el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.left < viewport.left - 1 ||
+              r.right > viewport.right + 1 ||
+              r.top < viewport.top - 1 ||
+              r.bottom > viewport.bottom + 1 ||
+              r.height < 10
+            );
+          })
+          .map((n) => n.textContent),
+        overflow: [
+          ...root.querySelectorAll(".readout, input[type=text], button"),
+        ]
+          .filter(
+            (el) =>
+              el.scrollWidth > el.clientWidth + 1 ||
+              el.scrollHeight > el.clientHeight + 1,
+          )
+          .map((el) => el.value || el.textContent),
+        top: box.top,
+        bottom: box.bottom,
+      };
+    });
+    expect(report.cut, w + "×" + h).toEqual([]);
+    expect(report.overflow).toEqual([]);
+    expect(report.top).toBeGreaterThanOrEqual(-0.5);
+    expect(report.bottom).toBeLessThanOrEqual(h);
+    await action(page.locator(".tri-pairs button").first(), info);
+    await expect(page.locator(".angle.highlighted")).toHaveAttribute(
+      "data-angle",
+      "A",
+    );
+    await action(page.locator(".tri-pairs button").last(), info);
+    await fit(page);
+  }
+  await positionBoard(page);
+  const p = (await vertices(page))[2];
+  await moveVertex(page, p, 10, 20);
+  await expect(page.locator(".tri-known")).toContainText("拖动测量");
+});
+
+test("解三角形 · 第四章第六节、例题、易错点、方法库和自由实验室", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  await action(
+    page.locator("summary.chapter").filter({ hasText: "第四章" }),
+    info,
+  );
+  const entry = page.locator('.links a[href="#triangle"]');
+  await expect(entry).toHaveText("第六节 · 正弦定理与余弦定理实验室");
+  await action(entry, info);
+  await expect(page.locator(".crumb")).toContainText("第四章 · 第六节");
+  await expect(page.locator(".lesson")).toHaveCount(2);
+  for (const [title, term] of [
+    ["方法选择指南", "夹边"],
+    ["为什么 SSA", "反向延长线"],
+    ["高考例题一", "5√3 − 2√6"],
+    ["高考例题二", "12√3"],
+    ["高考易错点", "外接圆直径"],
+  ]) {
+    const section = page
+      .locator(".set-guide details")
+      .filter({ hasText: title });
+    await action(section.locator("summary"), info);
+    await expect(section.locator("p").filter({ hasText: term })).toBeVisible();
+  }
+  await page.goto("./#models");
+  await expect(page.locator('.card[href="#triangle"] small')).toHaveText(
+    "第四章 · 第六节",
+  );
+  await page.goto("./#methods");
+  const lessons = page
+    .locator(".lesson")
+    .filter({ has: page.locator('a[href="#triangle"]') });
+  await expect(lessons).toHaveCount(2);
+  for (const [i, term] of ["补角", "12√3"].entries()) {
+    await action(lessons.nth(i).locator("summary"), info);
+    await expect(
+      lessons.nth(i).locator("li").filter({ hasText: term }),
+    ).toBeVisible();
+  }
+  await action(lessons.first().locator("a"), info);
+  await expect(page.locator(".tri-table")).toBeVisible();
+  await page.goto("./#lab");
+  const tab = page.getByRole("button", { name: "正弦定理与余弦定理实验室" });
+  await action(tab, info);
+  await action(page.locator(".tri-samples button").first(), info);
+  await expect(page.locator(".count")).toHaveText("无解");
+  await action(page.locator(".tabs button").first(), info);
+  await expect(page.locator(".triangle-board")).toHaveCount(0);
+  await action(tab, info);
+  await expect(page.locator(".count")).toHaveText("两个解");
+  await fit(page);
 });
