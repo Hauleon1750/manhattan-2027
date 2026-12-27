@@ -123,6 +123,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "sine",
     "triangle",
     "vectors",
+    "dot-product",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -139,6 +140,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "sine",
         "triangle",
         "vectors",
+        "dot-product",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -605,6 +607,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "sine",
       "triangle",
       "vectors",
+      "dot-product",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -622,6 +625,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           sine: "正弦型函数图像变换实验室",
           triangle: "正弦定理与余弦定理实验室",
           vectors: "平面向量基础与线性运算实验室",
+          "dot-product": "平面向量数量积、夹角与投影实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -899,7 +903,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.3.0");
+  await expect(page.locator("footer span")).toHaveText("V0.3.1");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -1349,7 +1353,7 @@ test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标�
   page,
 }, info) => {
   await action(page.locator('.card[href="#trig"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.3.0");
+  await expect(page.locator("footer span")).toHaveText("V0.3.1");
   await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
   await checkPanelAccess(page, info);
   const angle = page.getByRole("textbox"),
@@ -2910,5 +2914,306 @@ test("平面向量 · 第五章目录、两道高考例题、方法库和自由�
   await expect(page.locator(".vector-board")).toHaveCount(0);
   await press(title);
   await expect(result).toHaveText("c = a + b = (2, 3)");
+  await fit(page);
+});
+
+function dotActions(page, info) {
+  const read = key => page.locator('[data-dot="' + key + '"]');
+  const press = name => action(page.getByRole("button", { name, exact: true }), info);
+  const field = key => page.locator("#num-" + key);
+  const set = async (symbols, values) => {
+    for (const [i, key] of [...symbols].entries())
+      await field(key).fill(String(values[i]));
+  };
+  const move = async (key, dx, dy) => {
+    await positionBoard(page);
+    await moveVertex(page, await vectorPoint(page, key), dx, dy, info.project.name === "android");
+  };
+  return { read, press, field, set, move };
+}
+
+test("数量积 · 首页入口、坐标与几何验算、负投影及交换投影方向", async ({ page }, info) => {
+  await action(page.locator('.card[href="#dot-product"]'), info);
+  const { read, press } = dotActions(page, info);
+  await expect(page.locator("footer span")).toHaveText("V0.3.1");
+  await expect(page.locator(".crumb")).toContainText("第五章 · 第三节");
+  await checkPanelAccess(page, info, ".dot-mode button,.dot-coords input,.dot-coords button");
+  await expect(read("result")).toHaveText("= −8");
+  await expect(read("relation")).toHaveText("钝角 · 负");
+  await expect(read("multiply")).toHaveText("4 × (−2) + 0 × 3");
+  await expect(read("coordinate")).toHaveText("坐标法 = −8");
+  await expect(read("geometry")).toHaveText("几何法 ≈ −8");
+  await expect(read("check")).toContainText("一致");
+  await expect(read("scalar")).toContainText("≈ −2");
+  await expect(read("magnitude")).toContainText("≈ 2");
+  await expect(read("foot")).toContainText("(−2, 0)");
+  await expect(page.locator(".dot-drop")).toHaveCount(1);
+  await expect(page.locator(".dot-angle")).toHaveCount(1);
+  // Read the actual SVG tip, the world origin and the two axes from the DOM.
+  const tip = () => page.locator('[data-vector="projection"] .arrow-head').evaluate(el => {
+    const { width, height } = el.ownerSVGElement.viewBox.baseVal;
+    const get = key => el.ownerSVGElement.querySelector('[data-handle="' + key + '"] circle');
+    const sx = (get("a").cx.baseVal.value - width / 2) / 4;
+    const sy = (height / 2 - get("b").cy.baseVal.value) / 3;
+    const p = el.points[0];
+    return { x: (p.x - width / 2) / sx, y: (height / 2 - p.y) / sy, sx, sy };
+  });
+  const h = await tip();
+  expect(h.sx).toBeCloseTo(h.sy, 4);
+  expect(h.x).toBeCloseTo(-2, 5);
+  expect(h.y).toBeCloseTo(0, 5);
+  await press("a 投向 b");
+  await expect(read("result")).toHaveText("= −8");
+  await expect(read("projectionTitle")).toHaveText("a 在 b 上的投影");
+  await expect(read("scalar")).toContainText("−2.2188");
+  const j = await tip();
+  expect(j.x).toBeCloseTo(16 / 13, 5);
+  expect(j.y).toBeCloseTo(-24 / 13, 5);
+  await press("重置");
+  await expect(read("projectionTitle")).toHaveText("b 在 a 上的投影");
+  await shot(page, info, "dot-product");
+  await fit(page);
+});
+
+test("数量积 · 正负、同向、反向、垂直及运算律与模长", async ({ page }, info) => {
+  await page.goto("./#dot-product");
+  const { read, press, field } = dotActions(page, info);
+  await press("锐角");
+  await expect(read("angle")).toHaveText("θ ≈ 71.565051°");
+  await expect(read("cosine")).toContainText("0.316227");
+  await expect(read("result")).toHaveText("= 1");
+  await expect(read("commute")).toContainText("≈ 1");
+  await expect(read("scale")).toContainText("≈ −2");
+  await press("垂直");
+  await expect(read("angle")).toHaveText("θ = 90°");
+  await expect(read("proof")).toContainText("a ⊥ b");
+  await expect(read("distribute")).toContainText("≈ 5");
+  await expect(read("distance")).toHaveText("|a − b| ≈ 5");
+  await expect(page.locator(".dot-right")).toHaveCount(1);
+  await expect(page.locator(".dot-angle")).toHaveCount(0);
+  await field("u").fill("2.000001");
+  await expect(read("coordinate")).toHaveText("坐标法 = 0.000002");
+  await expect(read("proof")).toContainText("不垂直");
+  await expect(page.locator(".dot-right")).toHaveCount(0);
+  await press("同向");
+  await expect(read("angle")).toHaveText("θ = 0°");
+  await expect(read("relation")).toHaveText("同向 · 正");
+  await expect(read("distance")).toHaveText("|a − b| = 0");
+  await press("反向");
+  await expect(read("angle")).toHaveText("θ = 180°");
+  await expect(read("relation")).toHaveText("反向 · 负");
+  await expect(read("foot")).toContainText("(−3, −1)");
+  await press("钝角");
+  await expect(read("coordinate")).toHaveText("坐标法 = −8");
+  await fit(page);
+});
+
+test("数量积 · 六位坐标、近垂直、近共线与极小非零向量", async ({ page }, info) => {
+  await page.goto("./#dot-product");
+  const { read, set, press } = dotActions(page, info);
+  await set("xyuv", [100,99.999999,-99.999998,99.999999]);
+  await expect(read("coordinate")).toHaveText("坐标法 = 0.000000000001");
+  await expect(read("angle")).toContainText("略小于 90°");
+  await expect(read("proof")).toContainText("不垂直");
+  await expect(page.locator(".dot-right")).toHaveCount(0);
+  await press("向量 b 横分量变号");
+  await press("向量 b 纵分量变号");
+  await expect(read("angle")).toContainText("略大于 90°");
+  await expect(read("coordinate")).toHaveText("坐标法 = −0.000000000001");
+  await expect(read("check")).toContainText("一致");
+  await set("uv", [99.999999,99.999998]);
+  await expect(read("cosine")).toContainText("略小于 1");
+  await expect(read("angle")).toContainText("略大于 0°");
+  await expect(read("relation")).toContainText("锐角");
+  await set("uv", [-99.999999,-99.999998]);
+  await expect(read("cosine")).toContainText("略大于 −1");
+  await expect(read("angle")).toContainText("略小于 180°");
+  await set("xyuv", ["0.000001",0,0,"0.000001"]);
+  await expect(read("relation")).toHaveText("垂直 · 零");
+  await expect(read("check")).toContainText("一致");
+  await expect(page.locator(".dot-right")).toHaveCount(1);
+  await expect(page.locator(".vector-plot .arrow-head")).toHaveCount(2);
+  await expect(page.locator(".dot-panel")).not.toContainText(/NaN|Infinity|undefined/);
+});
+
+test("数量积 · 零向量的夹角无定义，零目标与零来源的投影不同", async ({ page }, info) => {
+  await page.goto("./#dot-product");
+  const { read, set, press } = dotActions(page, info);
+  await press("零向量");
+  await expect(read("result")).toHaveText("= 0");
+  await expect(read("angle")).toHaveText("夹角无定义");
+  await expect(read("cosine")).toHaveText("余弦无定义");
+  await expect(read("proof")).toContainText("不能判定垂直");
+  await expect(read("scalar")).toHaveText("标量投影无定义");
+  await expect(page.locator(".dot-right,.dot-angle,.dot-drop,[data-vector=projection]")).toHaveCount(0);
+  await press("a 投向 b");
+  await expect(read("foot")).toHaveText("向量 OH = (0, 0)");
+  await expect(page.locator("[data-vector=projection] .zero-vector")).toHaveCount(1);
+  await set("uv", [0,0]);
+  await expect(read("vector")).toHaveText("投影向量无定义");
+  await expect(page.locator(".zero-vector")).toHaveCount(2);
+  await press("按模与夹角");
+  await set("rsθ", [0,5,90]);
+  await expect(read("shortAngle")).toHaveText("夹角无定义");
+  await expect(read("relation")).toContainText("含零向量");
+  await expect(page.locator(".dot-right")).toHaveCount(0);
+  await set("r", [1]);
+  await expect(read("angle")).toHaveText("θ = 90°");
+  await expect(page.locator(".dot-right")).toHaveCount(1);
+  await press("重置");
+  await expect(read("result")).toHaveText("= −8");
+});
+
+test("数量积 · 模角反算坐标、角度滑块、常用角与差向量最值", async ({ page }, info) => {
+  await page.goto("./#dot-product");
+  const { read, press, field, set } = dotActions(page, info);
+  await press("按模与夹角");
+  await checkPanelAccess(page, info, ".dot-mode button,.dot-polar input,.dot-angles button");
+  await expect(page.getByRole("slider")).toHaveCount(3);
+  await expect(read("coordinate")).toHaveText("坐标法 ≈ 6");
+  await expect(read("pointB")).toContainText("1.5, 2.598076");
+  await expect(read("scalar")).toContainText("≈ 1.5");
+  const angle = page.getByRole("slider",{ name:"夹角（度）滑块" });
+  await expect(angle).toHaveAttribute("max", "180");
+  await angle.fill("120");
+  await expect(field("θ")).toHaveValue("120");
+  await expect(read("angle")).toHaveText("θ = 120°");
+  await expect(read("coordinate")).toHaveText("坐标法 ≈ −6");
+  await expect(read("geometry")).toHaveText("几何法 ≈ −6");
+  await expect(read("scalar")).toContainText("−1.5");
+  for (const [value, relation, distance] of [[180,"反向",7],[0,"同向",1],[90,"垂直",5]]) {
+    await press(value + "°");
+    await expect(angle).toHaveValue(String(value));
+    await expect(read("relation")).toContainText(relation);
+    await expect(read("distance")).toHaveText("|a − b| ≈ " + distance);
+    await expect(read("bounds")).toContainText("[−12, 12]");
+  }
+  await set("rsθ", [99.999999,0.000001,89.999999]);
+  await expect(read("relation")).toHaveText("锐角 · 正");
+  await expect(read("check")).toContainText("一致");
+  await expect(angle).toHaveValue("89.999999");
+  await field("θ").fill("90.000001");
+  await expect(read("relation")).toHaveText("钝角 · 负");
+  await expect(read("shortAngle")).toHaveText("θ > 90°");
+  await expect(page.locator(".dot-right")).toHaveCount(0);
+  await press("按坐标");
+  await expect(read("result")).toHaveText("= −8");
+  await press("按模与夹角");
+  await expect(field("θ")).toHaveValue("90.000001");
+  await press("重置");
+  await press("按模与夹角");
+  await expect(field("θ")).toHaveValue("60");
+  await expect(read("result")).toHaveText("≈ 6");
+  await fit(page);
+});
+
+test("数量积 · 无效输入保留图形，坐标滑块、变号、撤销和重置同步", async ({ page }, info) => {
+  await page.goto("./#dot-product");
+  const { read, field, press } = dotActions(page, info);
+  const slider = page.getByRole("slider", { name:"向量 a 横分量滑块" });
+  await slider.fill("5");
+  await expect(field("x")).toHaveValue("5");
+  await press("向量 a 横分量变号");
+  await expect(slider).toHaveValue("-5");
+  await expect(read("result")).toHaveText("= 10");
+  await field("x").fill("−12,345678");
+  await expect(slider).toHaveValue("-12.345678");
+  await expect(slider).toHaveAttribute("max", "13");
+  await expect(read("coordinate")).toHaveText("坐标法 = 24.691356");
+  const svg = page.locator(".vector-plot svg");
+  const original = await svg.innerHTML();
+  for (const invalid of ["", "101", "-", "0.0000001", "2e3", "<b>"]) {
+    await field("u").fill(invalid);
+    await expect(field("u")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(".dot-coords .error")).toContainText("保留上次有效值");
+    expect(await svg.innerHTML()).toBe(original);
+  }
+  await field("u").press("Escape");
+  await expect(field("u")).toHaveValue("-2");
+  await expect(page.locator(".dot-coords .error")).toBeEmpty();
+  await press("按模与夹角");
+  for (const [key, bad] of [["r","-1"],["s","101"],["θ","180.000001"],["θ","-0.1"]]) {
+    await field(key).fill(bad);
+    await expect(field(key)).toHaveAttribute("aria-invalid","true");
+    await expect(read("geometry")).toHaveText("几何法 ≈ 6");
+  }
+  await expect(page.locator(".dot-polar .error")).toContainText("r、s、θ 输入无效");
+  await press("重置");
+  await expect(page.locator(".dot-panel [aria-invalid=true]")).toHaveCount(0);
+  await expect(slider).toHaveValue("4");
+  await expect(read("coordinate")).toHaveText("坐标法 = −8");
+  await fit(page);
+});
+
+test("数量积 · 端点拖动、重叠点选取、原点吸附及模角转坐标", async ({ page }, info) => {
+  await page.goto("./#dot-product");
+  const { press, field, read, move } = dotActions(page, info);
+  await move("a", -25, 14);
+  await expect(field("x")).not.toHaveValue("4");
+  await expect(field("y")).not.toHaveValue("0");
+  await expect(field("u")).toHaveValue("-2");
+  await expect(read("check")).toContainText("一致");
+  await press("同向");
+  await press("选择向量 b 的端点");
+  await move("b", -20, 18);
+  await expect(field("x")).toHaveValue("3");
+  await expect(field("y")).toHaveValue("1");
+  await expect(field("u")).not.toHaveValue("3");
+  await expect(page.locator(".v-pick .v-b")).toHaveAttribute("aria-pressed", "true");
+  await positionBoard(page);
+  const a = await vectorPoint(page, "a"), o = await vectorPoint(page, "origin");
+  await move("a", o.x - a.x, o.y - a.y);
+  await expect(read("shortAngle")).toHaveText("夹角无定义");
+  await expect(read("scalar")).toHaveText("标量投影无定义");
+  await move("a", 20, -15);
+  await expect(read("check")).toContainText("一致");
+  await press("按模与夹角");
+  await move("a", -21, 12);
+  await expect(field("x")).toBeVisible();
+  await expect(field("u")).toHaveValue("1.5");
+  await expect(field("v")).toHaveValue("2.598076");
+  await expect(read("check")).toContainText("一致");
+  await press("按模与夹角");
+  await expect(field("θ")).toHaveValue("60");
+  await expect(read("result")).toHaveText("≈ 6");
+});
+
+test("数量积 · 第五章第三节、模型工厂、三道例题、方法库及自由实验室", async ({ page }, info) => {
+  const title = "平面向量数量积、夹角与投影实验室";
+  const { read, press } = dotActions(page, info);
+  await page.goto("./#catalog");
+  const chapter = page.locator("summary.chapter").filter({ hasText: "第五章" });
+  await expect(chapter).toContainText("2 个实验");
+  await action(chapter, info);
+  const entry = page.locator('.links a[href="#dot-product"]');
+  await expect(entry).toHaveText("第三节 · " + title);
+  await action(entry, info);
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page.locator(".lesson")).toHaveCount(3);
+  const notes = page.locator(".set-guide details");
+  await expect(notes).toHaveCount(6);
+  for (const [i, phrase] of ["余弦定理","投影长度","71.565°","2.000001","开方得","结合律"].entries()) {
+    await action(notes.nth(i).locator("summary"), info);
+    await expect(notes.nth(i).locator("p").filter({ hasText:phrase }).first()).toBeVisible();
+  }
+  await page.goto("./#models");
+  await expect(page.locator('.card[href="#dot-product"] small')).toHaveText("第五章 · 第三节");
+  await page.goto("./#methods");
+  const lessons = page.locator(".lesson").filter({ has: page.locator('a[href="#dot-product"]') });
+  await expect(lessons).toHaveCount(3);
+  for (const [i, phrase] of ["1/√10","m = 2","≤ 49"].entries()) {
+    await action(lessons.nth(i).locator("summary"), info);
+    await expect(lessons.nth(i).locator("li").filter({ hasText: phrase }).first()).toBeVisible();
+  }
+  await action(lessons.last().locator("a"), info);
+  await expect(page.locator(".dot-board")).toBeVisible();
+  await page.goto("./#lab");
+  await press(title);
+  await press("零向量");
+  await expect(read("relation")).toContainText("含零向量");
+  await press("平面向量基础与线性运算实验室");
+  await expect(page.locator(".dot-board")).toHaveCount(0);
+  await press(title);
+  await expect(read("result")).toHaveText("= −8");
   await fit(page);
 });
