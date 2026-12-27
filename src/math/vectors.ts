@@ -21,7 +21,12 @@ export function measure(p: Vec) {
   const angle = (Math.atan2(p.y, p.x) * 180) / Math.PI;
   return {
     norm,
-    direction: isZero(p) ? null : angle < 0 ? angle + 360 : angle,
+    // A tiny negative angle can round to 360 after adding a full turn.
+    direction: isZero(p)
+      ? null
+      : angle < 0
+        ? Math.min(360 - Number.EPSILON * 360, angle + 360)
+        : angle,
     signs: [Math.sign(p.x), Math.sign(p.y)],
   };
 }

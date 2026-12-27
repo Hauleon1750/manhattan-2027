@@ -222,3 +222,60 @@ test("平面向量 · 输入限制、非有限值与错误项数", () => {
   }
   assert.throws(() => withMode("combine", [1, 2]), RangeError);
 });
+test("平面向量 · 方向角逼近整周时不越界，非零分量和极小差不显示为零", async () => {
+  const { numberText, directionText, signedComponents, productText } =
+    await import("../src/models/vector-lesson.ts");
+  const p = v(9999, -1e-12);
+  assert.ok(measure(p).direction < 360);
+  assert.equal(directionText(p), "略小于 360°");
+  assert.equal(directionText(zero), "方向未定");
+  assert.equal(directionText(v(1, 1)), "45°");
+  assert.equal(numberText(-0), "0");
+  assert.equal(numberText(-99.999999), "−99.999999");
+  assert.equal(numberText(1e-12, true), "1×10⁻¹²");
+  assert.equal(productText(-1n), "−0.000000000001");
+  assert.equal(productText(-1000_000_000_000n), "−1");
+  assert.equal(productText(0n), "0");
+  assert.equal(productText(20000_000_000_000_000n), "20000");
+  assert.equal(signedComponents(v(-2, 0)), "横负向左 · 纵为零");
+  assert.equal(signedComponents(v(0, 1)), "横为零 · 纵正向上");
+});
+
+test("平面向量 · 推导匹配作图与退化条件，唯一分解保留有理数", async () => {
+  const { steps, describeBasis, describeRelation, fractionText } =
+    await import("../src/models/vector-lesson.ts");
+  assert.match(steps(withMode("add"), "triangle")[0], /首尾/);
+  assert.match(
+    steps(withMode("subtract"), "triangle")[0],
+    /从 b 的终点指向 a 的终点/,
+  );
+  assert.match(steps(withMode("subtract"), "parallel")[0], /−b/);
+  assert.match(
+    steps(withMode("scale", [1, 1, 0, 1, -3, 1, 0, 0]), "triangle")[0],
+    /反向/,
+  );
+  assert.match(
+    steps(withMode("translate"), "triangle").join(" "),
+    /Q = \(2, 3\)/,
+  );
+  assert.match(
+    steps(withMode("combine"), "triangle")[1],
+    /2 × 3 \+ \(−1\) × \(−1\) = 7/,
+  );
+  assert.match(
+    steps(withMode("unit", Array(8).fill(0)), "triangle")[0],
+    /不能单位化/,
+  );
+  for (const [values, word] of [
+    [[3, 0, 0, 3, 0, 0, -1, 0], "唯一"],
+    [[0, 0, 0, 1, 0, 0, 1, 1], "无解"],
+    [[0, 0, 0, 0, 0, 0, 0, 0], "无穷多"],
+  ]) {
+    const r = withMode("decompose", values);
+    assert.ok(describeBasis(r).includes(word));
+    if (r.basis.kind === "unique")
+      assert.equal(fractionText(r.basis.lambda), "−1/3");
+    if (r.rel.kind === "bothZero")
+      assert.match(describeRelation(r), /相等.*相反/);
+  }
+});
