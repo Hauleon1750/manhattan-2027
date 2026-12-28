@@ -59,7 +59,8 @@ export function relation(a: Vec, b: Vec) {
   return { kind: classify(), collinear: det === 0n, det } as const;
 }
 
-function fraction(num: bigint, den: bigint) {
+export function fraction(num: bigint, den: bigint) {
+  if (den === 0n) throw new RangeError("分母不能为零。");
   if (den < 0n) {
     num = -num;
     den = -den;

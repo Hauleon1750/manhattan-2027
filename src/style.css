@@ -2418,6 +2418,10 @@ dd {
   }
 }
 @container (width < 18rem) {
+  .sine-panel .phase-options {
+    /* Leave room for five 44px targets even with a wide φ glyph. */
+    gap: 4px;
+  }
   .sine-board .sine-result {
     /* Three formula lines, two for phase and shift, one for amplitude and T. */
     --lines: 6;
@@ -2552,12 +2556,13 @@ dd {
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   text-align: center;
-  line-height: 1.1;
+  /* Allow the mixed Chinese and Latin height label its full line box. */
+  line-height: 1.4;
   color: var(--muted);
   font-size: 0.9rem;
 }
 .tri-quick {
-  margin-block: 5px;
+  margin-block: 3px;
 }
 .tri-quick b {
   color: var(--ink);
@@ -2841,7 +2846,7 @@ dd {
     max-height: max(96px, min(48vh, calc(100vh - 237px)));
   }
   .triangle-board .tri-quick {
-    margin-block: 3px;
+    margin-block: 1px;
   }
 }
 .triangle-board .plot svg {
@@ -3317,5 +3322,200 @@ dd {
 @media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
   .dot-board .plot {
     max-height: max(86px, min(50vh, calc(100vh - 225px)));
+  }
+}
+/* 复平面沿用向量图板。坐标编辑器与幂次编辑器共享同一处空间。 */
+.complex-plot {
+  height: clamp(210px, 72cqi, 370px);
+}
+.complex-plot svg {
+  height: 100%;
+}
+.complex-plot .vector-handle circle {
+  fill-opacity: 0.25;
+}
+.complex-board .v-pick b.v-long {
+  font-size: 0.82em;
+}
+.complex-board .v-pick small.cx-long {
+  letter-spacing: -0.03em;
+}
+.complex-board .v-result .cx-long {
+  font-size: 0.86em;
+}
+.cx-editors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cx-editors > section {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.cx-editors [aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+.complex-panel .coeff label {
+  gap: 3px;
+  font-size: 1.04rem;
+}
+.complex-panel .coeff label i {
+  font-style: normal;
+  font-size: 0.9rem;
+}
+.cx-power .coeff {
+  grid-template-columns: 4rem minmax(44px, 1fr) 5.5rem;
+  accent-color: var(--rust);
+}
+.cx-power .coeff label,
+.cx-power .coeff label i {
+  color: var(--rust);
+  font-style: italic;
+}
+.cx-cycle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(144px, 1fr);
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.cx-dial svg {
+  height: 138px;
+}
+.cx-cycle-controls {
+  min-width: 0;
+}
+.cx-cycle-controls [data-cx="powerValue"] {
+  font-size: 1.13rem;
+  font-weight: bold;
+}
+.cx-cycle-controls [data-cx="powerRule"] {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.cx-stepper {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 2px;
+}
+.cx-stepper button {
+  padding: 0 2px;
+  font-size: 0.91rem;
+}
+.cx-stepper button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.cx-play[aria-pressed="true"] {
+  color: var(--rust);
+  border-color: var(--rust);
+  background: var(--sand);
+}
+.cx-samples {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.complex-panel .cx-equal {
+  font-family: inherit;
+  font-size: 0.94rem;
+}
+.cx-proof h3 {
+  font-size: 1.04rem;
+  margin: 12px 0 5px;
+}
+.cx-expression,
+.cx-detail [data-part="algebra"] {
+  margin-top: 8px;
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+.cx-proof li:last-child {
+  --lines: 3;
+}
+.cx-proof [data-cx="geometry"],
+.cx-detail [data-part="modulus"] {
+  --lines: 2;
+}
+.cx-proof [data-cx="answer"] {
+  --lines: 2;
+  font-size: 1.05rem;
+  font-weight: bold;
+}
+.cx-proof [data-cx="point"] {
+  --lines: 2;
+  font-size: 0.94rem;
+}
+.cx-detail {
+  border-top: 1px solid var(--border);
+  padding-block: 6px;
+}
+.cx-values .cx-a [data-part="algebra"] {
+  color: var(--blue);
+}
+.cx-values .cx-b [data-part="algebra"] {
+  color: var(--green);
+}
+.cx-detail [data-part="identity"] {
+  color: var(--accent);
+}
+@container (width < 27rem) {
+  .complex-panel .cx-equal,
+  .cx-detail [data-part="identity"],
+  .cx-detail [data-part="components"] {
+    --lines: 2;
+  }
+  .cx-proof [data-cx="answer"] {
+    --lines: 3;
+  }
+  .cx-proof [data-cx="geometry"] {
+    --lines: 3;
+  }
+  .cx-proof li,
+  .cx-detail .readout {
+    font-size: 0.95rem;
+  }
+  .complex-panel .coeff-note .readout {
+    font-size: 0.85rem;
+  }
+}
+@container (width < 23rem) {
+  .complex-board .v-pick b.v-long {
+    font-size: 0.76em;
+    letter-spacing: -0.02em;
+  }
+  .complex-board .v-pick small {
+    font-size: 0.8rem;
+  }
+  .complex-board .v-result .cx-long {
+    font-size: 0.82em;
+  }
+  .cx-proof li:last-child {
+    --lines: 4;
+  }
+  .cx-proof [data-cx="answer"] {
+    --lines: 3;
+    font-size: 0.93rem;
+  }
+  .cx-detail [data-part="conjugate"] {
+    --lines: 2;
+  }
+}
+@container (width < 19rem) {
+  .cx-proof [data-cx="answer"] {
+    --lines: 4;
+  }
+  .complex-board .v-pick small {
+    font-size: 0.74rem;
+  }
+  .cx-proof li,
+  .cx-detail .readout {
+    font-size: 0.89rem;
+  }
+  .complex-panel .coeff-note .readout {
+    font-size: 0.81rem;
+  }
+  .cx-cycle {
+    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) 133px;
   }
 }
