@@ -2418,6 +2418,10 @@ dd {
   }
 }
 @container (width < 18rem) {
+  .sine-panel .phase-options {
+    /* Leave room for five 44px targets even with a wide φ glyph. */
+    gap: 4px;
+  }
   .sine-board .sine-result {
     /* Three formula lines, two for phase and shift, one for amplitude and T. */
     --lines: 6;
