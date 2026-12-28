@@ -45,7 +45,7 @@ function describe(z: Vec) {
     conjugate: v(z.x, -z.y),
     kind: classify(z),
     location: locationOf(z),
-  };
+  } as const;
 }
 
 // Keep a common denominator all the way through the algebraic steps.
