@@ -2556,12 +2556,13 @@ dd {
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
   text-align: center;
-  line-height: 1.1;
+  /* Allow the mixed Chinese and Latin height label its full line box. */
+  line-height: 1.4;
   color: var(--muted);
   font-size: 0.9rem;
 }
 .tri-quick {
-  margin-block: 5px;
+  margin-block: 3px;
 }
 .tri-quick b {
   color: var(--ink);
@@ -2845,7 +2846,7 @@ dd {
     max-height: max(96px, min(48vh, calc(100vh - 237px)));
   }
   .triangle-board .tri-quick {
-    margin-block: 3px;
+    margin-block: 1px;
   }
 }
 .triangle-board .plot svg {
