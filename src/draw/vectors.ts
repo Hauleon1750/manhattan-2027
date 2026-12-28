@@ -81,6 +81,7 @@ export interface VectorSketch {
   corners: Vec[];
   law?: Law;
   name?: string;
+  axisNames?: [string, string];
   guides?: (plane: VectorPlane) => string;
 }
 
@@ -182,8 +183,11 @@ export function vectorGraph(
     axis +
     '" stroke-width="1.5"/>';
   if (!compact) {
-    write(v(w - 10, o.y - 13), "x", axis, 14, 6);
-    write(v(o.x + 12, 11), "y", axis, 14, 6);
+    const [horizontal, vertical] = scene.axisNames ?? ["x", "y"];
+    const halfX = horizontal.length === 1 ? 6 : 14;
+    const halfY = vertical.length === 1 ? 6 : 14;
+    write(v(w - halfX - 4, o.y - 13), horizontal, axis, 14, halfX);
+    write(v(o.x + halfY + 6, 11), vertical, axis, 14, halfY);
     reserve(o);
   }
   if (corners.length)
