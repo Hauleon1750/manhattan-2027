@@ -104,6 +104,13 @@ test("导数绘图 · 极小正数与最大输入的端点不出框，陡峭直�
         f = derivativePlane(260, 138, m),
         s = derivativeGraph(f, m);
       assert.doesNotMatch(s, /NaN|Infinity|undefined/);
+      for (const [label] of s.matchAll(/<text [^>]+>/g)) {
+        const y = attr(label, "y");
+        assert.ok(
+          y >= 12 && y <= f.height - 4,
+          id + " 刻度或标记越界 " + label,
+        );
+      }
       for (const [u, r] of [
         [x, m.pY],
         [m.q, m.qY],

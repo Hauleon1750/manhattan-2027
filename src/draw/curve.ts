@@ -85,6 +85,8 @@ export function coordinatePlane(
   compact = false,
   xInset = 12,
   originOffset = -9,
+  // A shifted origin can leave part of the symmetric grid below the viewport.
+  visibleHeight = height,
 ) {
   const sx = (width / 2 - xInset) / xmax,
     sy = (height / 2 - 10) / ymax;
@@ -106,7 +108,7 @@ export function coordinatePlane(
   for (let i = -Math.floor(ymax / dy); i <= ymax / dy; i++) {
     const y = Y(i * dy);
     if (!compact) s += line(0, y, width, y, "var(--grid)");
-    if (i && !compact)
+    if (i && !compact && y + 9 <= visibleHeight)
       labels += label(
         X(0) - (Math.abs(i * dy) > 99 ? 24 : 14),
         y + 4,

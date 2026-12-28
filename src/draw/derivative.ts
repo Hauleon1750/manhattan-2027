@@ -45,6 +45,8 @@ export function derivativePlane(
     view.yMax,
     compact,
     18,
+    -9,
+    height,
   );
   return {
     ...frame,
@@ -171,22 +173,20 @@ export function derivativeGraph(f: DerivativePlane, m: DerivativeState) {
         '<g class="dt-change">' +
         line(px, py, qx, py, rust, 1.25, "3 4") +
         line(qx, py, qx, qy, rust, 1.25, "3 4");
-      if (xGap > 42)
-        s += label(
-          (px + qx) / 2,
-          py + (py > qy && py < height - 16 ? 15 : -6),
-          "h",
-          rust,
-          14,
-        );
-      if (yGap > 42)
-        s += label(
-          qx + (qx > px ? 17 : -17),
-          (py + qy) / 2 + 4,
-          "Δy",
-          rust,
-          13,
-        );
+      if (xGap > 42) {
+        // Keep the h label off the vertical axis and its tick text.
+        let tx = (px + qx) / 2;
+        if (tx > width / 2 - 31 && tx < width / 2 + 8) {
+          tx = Math.min(Math.max(px, qx) - 10, width / 2 + 10);
+          if (tx < width / 2 + 8) tx = Math.min(px, qx) + 10;
+        }
+        const below = py < 22 || (py > qy && py < height - 20);
+        s += label(tx, py + (below ? 15 : -6), "h", rust, 14);
+      }
+      if (yGap > 42) {
+        const right = qx < 30 || (qx > px && qx < width - 30);
+        s += label(qx + (right ? 17 : -17), (py + qy) / 2 + 4, "Δy", rust, 13);
+      }
       s += "</g>";
     }
   }
