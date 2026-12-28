@@ -3221,3 +3221,469 @@ test("数量积 · 第五章第三节、模型工厂、三道例题、方法库�
   await expect(read("result")).toHaveText("= −8");
   await fit(page);
 });
+
+function complexActions(page, info) {
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  const read = (key) => page.locator('[data-cx="' + key + '"]');
+  const detail = (name, key = "a") =>
+    page.locator(".cx-" + key + ' [data-part="' + name + '"]');
+  const field = (symbol) => page.locator("#num-" + symbol);
+  const set = async (symbols, values) => {
+    for (const [i, key] of [...symbols].entries())
+      await field(key).fill(String(values[i]));
+  };
+  const move = async (key, dx, dy) => {
+    await positionBoard(page);
+    await moveVertex(
+      page,
+      await vectorPoint(page, key),
+      dx,
+      dy,
+      info.project.name === "android",
+    );
+  };
+  return { press, read, detail, field, set, move };
+}
+
+test("复数 · 首页入口、两轴比例、四则运算和真实箭头坐标", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#complex"]'), info);
+  const { press, read, detail } = complexActions(page, info);
+  await expect(page.locator(".crumb")).toContainText("第五章 · 第四节");
+  await expect(page.locator("footer span")).toHaveText("V0.3.2");
+  await expect(page.locator(".complex-plot svg")).toHaveAccessibleName(
+    /等比例复平面/,
+  );
+  await expect(page.locator(".complex-plot .vector-labels")).toContainText(
+    "实轴虚轴",
+  );
+  await checkPanelAccess(
+    page,
+    info,
+    ".cx-ops button,.cx-coords input,.cx-coords button",
+  );
+  await expect(detail("algebra")).toHaveText("z₁ = 3 + i");
+  await expect(detail("coords", "b")).toHaveText("(−1, 2)");
+  await expect(detail("components", "b")).toHaveText("实部 −1，虚部 2");
+  await expect(detail("modulus")).toContainText("√(10) ≈ 3.162");
+  await expect(page.locator(".vector-parallelogram")).toHaveCount(1);
+  await shot(page, info, "complex");
+  for (const [button, answer, x, y] of [
+    ["加法", "2 + 3i", 2, 3],
+    ["减法", "4 − i", 4, -1],
+    ["乘法", "−5 + 5i", -5, 5],
+    ["除法", "−1/5 − 7i/5", -0.2, -1.4],
+  ]) {
+    await press(button);
+    await expect(read("answer")).toHaveText(answer);
+    const tip = await page.locator(".complex-plot svg").evaluate((svg) => {
+      const p = svg.querySelector('[data-handle="a"] circle');
+      const q = svg.querySelector('[data-handle="b"] circle');
+      const { width, height } = svg.viewBox.baseVal;
+      const sx = (p.cx.baseVal.value - width / 2) / 3;
+      const sy = (height / 2 - q.cy.baseVal.value) / 2;
+      const end = svg.querySelector('[data-vector="c"] .arrow-head').points[0];
+      return {
+        sx,
+        sy,
+        x: (end.x - width / 2) / sx,
+        y: (height / 2 - end.y) / sy,
+      };
+    });
+    expect(tip.sx).toBeCloseTo(tip.sy, 4);
+    expect(tip.x).toBeCloseTo(x, 5);
+    expect(tip.y).toBeCloseTo(y, 5);
+    await expect(page.locator('[data-vector="difference"]')).toHaveCount(
+      button === "减法" ? 1 : 0,
+    );
+    if (button === "乘法" || button === "除法") {
+      await expect(page.locator(".complex-arc")).toHaveCount(1);
+      await expect(read("geometry")).toContainText(
+        button === "乘法" ? "逆时针" : "顺时针",
+      );
+    }
+  }
+  await fit(page);
+});
+
+test("复数 · 四象限、实轴、纯虚数、零与相等的两个条件", async ({
+  page,
+}, info) => {
+  await page.goto("./#complex");
+  const { press, read, detail, set } = complexActions(page, info);
+  for (const [x, y, label] of [
+    [1, 1, "第一象限 · 虚数（非纯虚）"],
+    [-1, 1, "第二象限 · 虚数（非纯虚）"],
+    [-1, -1, "第三象限 · 虚数（非纯虚）"],
+    [1, -1, "第四象限 · 虚数（非纯虚）"],
+    [0, -0.000001, "负虚轴 · 纯虚数（虚数）"],
+    [-2, 0, "负实轴 · 实数"],
+    [0, 0, "原点 · 零（实数）"],
+  ]) {
+    await set("ab", [x, y]);
+    await expect(detail("kind")).toHaveText(label);
+  }
+  await expect(detail("algebra")).toHaveText("z₁ = 0");
+  await expect(page.locator("[data-vector=a] .zero-vector")).toHaveCount(1);
+  await press("相等");
+  await expect(read("equality")).toHaveText(
+    "实部相等，虚部相等，所以 z₁ = z₂。",
+  );
+  await expect(read("answer")).toHaveText("0");
+  await set("d", [-2.000001]);
+  await expect(read("equality")).toContainText("实部相等，虚部不等");
+  await expect(read("answer")).toHaveText("0.000001i");
+  await set("cd", [-3, -2]);
+  await expect(read("equality")).toContainText("实部不等，虚部相等");
+  await press("纯虚数");
+  await expect(detail("kind")).toHaveText("正虚轴 · 纯虚数（虚数）");
+  await expect(detail("kind", "b")).toHaveText("正实轴 · 实数");
+  await expect(read("answer")).toHaveText("−3i");
+  await fit(page);
+});
+
+test("复数 · 共轭对称在真实坐标上成立，交换原数并核对自乘积", async ({
+  page,
+}, info) => {
+  await page.goto("./#complex");
+  const { press, read, detail, set } = complexActions(page, info);
+  await press("共轭");
+  for (const [key, label, result] of [
+    ["a", "z₁", "3 − i"],
+    ["b", "z₂", "−1 − 2i"],
+  ]) {
+    await press("选择复数 " + label);
+    await expect(read("answer")).toHaveText(result);
+    await expect(page.locator(".complex-mirror")).toHaveCount(1);
+    const [dx, dy] = await page
+      .locator(".complex-plot svg")
+      .evaluate((svg, k) => {
+        const u = svg.querySelector('[data-handle="' + k + '"] circle');
+        const h = svg.querySelector("[data-vector=c] .arrow-head").points[0];
+        return [
+          u.cx.baseVal.value - h.x,
+          u.cy.baseVal.value + h.y - svg.viewBox.baseVal.height,
+        ];
+      }, key);
+    expect(dx).toBeCloseTo(0, 4);
+    expect(dy).toBeCloseTo(0, 4);
+  }
+  await set("ab", [3, -4]);
+  await expect(detail("modulus")).toHaveText("|z₁| = √(25) = 5");
+  await expect(detail("conjugate")).toContainText("3 + 4i");
+  await expect(detail("identity")).toContainText("|z₁|² = 25");
+  await press("共轭对");
+  await expect(read("answer")).toHaveText("25");
+  await set("b", [0]);
+  await press("共轭");
+  await expect(read("geometry")).toContainText("重合");
+  await expect(page.locator(".complex-mirror")).toHaveCount(0);
+});
+
+test("复数 · 除法实数化、精确分数、零除数与恢复", async ({ page }, info) => {
+  await page.goto("./#complex");
+  const { press, read, set } = complexActions(page, info);
+  await press("除法例题");
+  const steps = page.locator(".cx-proof li");
+  await expect(steps.nth(0)).toContainText("同乘 1 + i");
+  await expect(steps.nth(1)).toContainText("分母 1² + (−1)² = 2");
+  await expect(steps.nth(2)).toContainText("分子 (3 + 2i)(1 + i) = 1 + 5i");
+  await expect(read("answer")).toHaveText("1/2 + 5i/2");
+  await expect(read("point")).toContainText("(0.5, 2.5)");
+  await press("零除数");
+  await expect(read("result")).toHaveText("商无定义");
+  await expect(read("summary")).toContainText("除数为零");
+  await expect(
+    page.locator("[data-vector=c],.complex-arc,.complex-result-point"),
+  ).toHaveCount(0);
+  await set("ab", [0, 0]);
+  await expect(read("answer")).toHaveText("无定义");
+  await expect(page.locator(".complex-panel")).not.toContainText(
+    /NaN|Infinity|undefined/,
+  );
+  await set("c", [3]);
+  await expect(read("answer")).toHaveText("0");
+  await expect(page.locator("[data-vector=c] .zero-vector")).toHaveCount(1);
+  await set("b", [-1]);
+  await expect(read("answer")).toHaveText("−i/3");
+  await press("重置");
+  await expect(read("result")).toHaveText("z₁ + z₂ = 2 + 3i");
+});
+
+test("复数 · 极小除数、原数视野、十二位小数相消与长分数", async ({
+  page,
+}, info) => {
+  await page.goto("./#complex");
+  const { press, read, set, field } = complexActions(page, info);
+  await press("除法");
+  await set("abcd", [100, -100, 0.000001, 0]);
+  await expect(read("answer")).toHaveText("100000000 − 100000000i");
+  await expect(page.locator("[data-vector=c] .arrow-head")).toHaveCount(1);
+  await press("只看原数");
+  await expect(read("answer")).toHaveText("100000000 − 100000000i");
+  await expect(page.locator("[data-vector=c]")).toHaveCount(0);
+  await expect(page.locator(".component-lines")).toHaveCount(1);
+  await positionBoard(page);
+  const a = await vectorPoint(page, "a"),
+    o = await vectorPoint(page, "origin");
+  expect(Math.hypot(a.x - o.x, a.y - o.y)).toBeGreaterThan(30);
+  await press("运算图");
+  await expect(page.locator("[data-vector=c]")).toHaveCount(1);
+  await set("abcd", [100, 99.999999, 99.999999, 99.999998]);
+  await expect(read("answer")).toHaveText(
+    "19999999600000002/19999999400000005 + i/19999999400000005",
+  );
+  await expect(read("summary")).toContainText("第一象限");
+  await set("cd", [99.999998, 99.999999]);
+  await press("乘法");
+  await expect(read("answer")).toHaveText(/^−0\.000000000001 \+ /);
+  await expect(read("summary")).toContainText("第二象限");
+  await expect(field("d")).toHaveValue("99.999999");
+  await fit(page);
+});
+
+test("复数 · 乘 i、幂次循环、指数边界、连播与切换清理", async ({
+  page,
+}, info) => {
+  await page.goto("./#complex");
+  const { press, read, field } = complexActions(page, info);
+  await press("乘 i");
+  await expect(read("answer")).toHaveText("−1 + 3i");
+  await expect(read("geometry")).toContainText("逆时针转90°");
+  await press("乘 iⁿ");
+  await checkPanelAccess(
+    page,
+    info,
+    ".cx-ops button,.cx-power input,.cx-stepper button",
+  );
+  const slider = page.getByRole("slider", { name: "虚数单位的指数滑块" });
+  await expect(page.getByRole("slider")).toHaveCount(1);
+  await slider.fill("0");
+  await expect(page.locator(".cx-prev")).toBeDisabled();
+  for (const [index, value] of [
+    "3 + i",
+    "−1 + 3i",
+    "−3 − i",
+    "1 − 3i",
+    "3 + i",
+  ].entries()) {
+    if (index) await press("指数加一");
+    await expect(read("answer")).toHaveText(value);
+    await expect(page.locator(".cycle-active")).toHaveAttribute(
+      "data-residue",
+      String(index % 4),
+    );
+  }
+  await press("指数减一");
+  await expect(field("n")).toHaveValue("3");
+  await press("2027");
+  await expect(read("powerValue")).toHaveText("i²⁰²⁷ = −i");
+  await expect(read("answer")).toHaveText("1 − 3i");
+  await expect(read("geometry")).toContainText("270°");
+  await expect(slider).toHaveValue("2027");
+  await shot(page, info, "complex-power");
+  for (const invalid of ["-1", "0.5", "1000000", "4e2"]) {
+    await field("n").fill(invalid);
+    await expect(field("n")).toHaveAttribute("aria-invalid", "true");
+    await expect(read("answer")).toHaveText("1 − 3i");
+  }
+  await field("n").press("Escape");
+  await expect(field("n")).toHaveValue("2027");
+  await field("n").fill("999999");
+  await expect(page.locator(".cx-next")).toBeDisabled();
+  await expect(page.locator(".cx-play")).toBeDisabled();
+  await field("n").fill("0");
+  await press("连播");
+  await expect(field("n")).not.toHaveValue("0");
+  await press("暂停");
+  await expect(page.locator(".cx-play")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await press("连播");
+  await press("加法");
+  await expect(page.locator(".cx-play")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await press("重置");
+  await press("乘 iⁿ");
+  await expect(field("n")).toHaveValue("1");
+  await expect(read("answer")).toHaveText("−1 + 3i");
+  await fit(page);
+});
+test("复数 · 精确输入、滑块和变号联动，无效输入保留上次有效值", async ({
+  page,
+}, info) => {
+  await page.goto("./#complex");
+  const { press, read, detail, field } = complexActions(page, info);
+  const range = page.getByRole("slider", { name: "第一个复数的虚部滑块" });
+  await expect(page.getByRole("slider")).toHaveCount(4);
+  await range.fill("-2.5");
+  await expect(field("b")).toHaveValue("-2.5");
+  await expect(read("answer")).toHaveText("2 − 0.5i");
+  await press("第一个复数的虚部变号");
+  await expect(range).toHaveValue("2.5");
+  await field("b").fill("−12,345678");
+  await expect(range).toHaveAttribute("max", "13");
+  await expect(range).toHaveValue("-12.345678");
+  await expect(detail("algebra")).toHaveText("z₁ = 3 − 12.345678i");
+  const svg = page.locator(".complex-plot svg");
+  const previous = await svg.innerHTML();
+  for (const v of ["-", "101", "1.0000001", "<img>", "1e-4", ""]) {
+    await field("a").fill(v);
+    await expect(field("a")).toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator(".cx-coords .error")).toContainText(
+      "图像保留上次有效值",
+    );
+    expect(await svg.innerHTML()).toBe(previous);
+  }
+  await field("a").press("Escape");
+  await expect(page.locator(".cx-coords .error")).toBeEmpty();
+  await expect(field("a")).toHaveValue("3");
+  await press("重置");
+  await expect(range).toHaveValue("1");
+  await expect(range).toHaveAttribute("max", "10");
+  await fit(page);
+});
+
+test("复数 · 两点触摸拖动、重合点选择及拖过零除数", async ({ page }, info) => {
+  await page.goto("./#complex");
+  const { press, read, field, move } = complexActions(page, info);
+  await move("a", -22, 16);
+  await expect(field("a")).not.toHaveValue("3");
+  await expect(field("b")).not.toHaveValue("1");
+  await expect(field("c")).toHaveValue("-1");
+  await expect(read("answer")).not.toHaveText("2 + 3i");
+  await press("相等");
+  await press("选择复数 z₂");
+  await move("b", -24, -17);
+  await expect(field("a")).toHaveValue("3");
+  await expect(field("b")).toHaveValue("-2");
+  await expect(field("c")).not.toHaveValue("3");
+  await expect(read("equality")).toContainText("≠");
+  await press("除法");
+  await positionBoard(page);
+  const b = await vectorPoint(page, "b"),
+    o = await vectorPoint(page, "origin");
+  await move("b", o.x - b.x, o.y - b.y);
+  await expect(read("answer")).toHaveText("无定义");
+  await expect(field("c")).toHaveValue("0");
+  await expect(field("d")).toHaveValue("0");
+  await move("b", -20, -20);
+  await expect(read("answer")).not.toHaveText("无定义");
+  await expect(page.locator("[data-vector=c]")).toHaveCount(1);
+  await press("乘 iⁿ");
+  const result = await read("result").textContent();
+  await move("a", -19, -16);
+  await expect(read("result")).not.toHaveText(result);
+  await expect(page.locator(".v-pick .v-a")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("复数 · 深浅主题与横竖屏来回切换保留输入和运算", async ({
+  page,
+}, info) => {
+  await page.goto("./#complex");
+  const { press, read, set, field } = complexActions(page, info);
+  await press("除法");
+  await set("abcd", [-99.123456, -99.999999, -99.987654, -98.765433]);
+  const expected = await read("answer").textContent();
+  const { width, height } = page.viewportSize();
+  const sizes =
+    width < height
+      ? [
+          [height, width, "dark"],
+          [320, 640, "light"],
+          [width, height, "dark"],
+        ]
+      : [
+          [width, height, "dark"],
+          [1024, 768, "light"],
+        ];
+  for (const [w, h, theme] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ colorScheme: theme });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    await positionBoard(page);
+    await expect(field("c")).toHaveValue("-99.987654");
+    await expect(read("answer")).toHaveText(expected);
+    const dims = await page.locator(".complex-plot").evaluate((el) => {
+      const box = el.querySelector("svg").viewBox.baseVal;
+      return [box.width, box.height, el.clientWidth, el.clientHeight];
+    });
+    expect(Math.abs(dims[0] - dims[2])).toBeLessThanOrEqual(2);
+    expect(Math.abs(dims[1] - dims[3])).toBeLessThanOrEqual(1);
+    await expect(page.locator(".cx-ops button[aria-pressed=true]")).toHaveText(
+      "除法",
+    );
+    await fit(page);
+  }
+});
+
+test("复数 · 第五章第四节、模型工厂、例题与方法库、自由实验室", async ({
+  page,
+}, info) => {
+  const title = "复数与复平面实验室";
+  const { press, read } = complexActions(page, info);
+  await page.goto("./#catalog");
+  const chapter = page.locator("summary.chapter").filter({ hasText: "第五章" });
+  await expect(chapter).toContainText("3 个实验");
+  await action(chapter, info);
+  const link = page.locator('.links a[href="#complex"]');
+  await expect(link).toHaveText("第四节 · " + title);
+  await action(link, info);
+  await expect(page.locator("h1")).toHaveText(title);
+  await expect(page.locator(".lesson")).toHaveCount(4);
+  const notes = page.locator(".set-guide details");
+  await expect(notes).toHaveCount(8);
+  for (const [i, phrase] of [
+    "零不属于纯虚数",
+    "bc − ad",
+    "逆时针转 90°",
+    "n ≠ −1",
+    "1/2 + 5i/2",
+    "√17",
+    "506 + 3",
+    "0 ÷ 0",
+  ].entries()) {
+    await action(notes.nth(i).locator("summary"), info);
+    await expect(
+      notes.nth(i).locator("p").filter({ hasText: phrase }).first(),
+    ).toBeVisible();
+  }
+  await page.goto("./#models");
+  await expect(page.locator('.card[href="#complex"] small')).toHaveText(
+    "第五章 · 第四节",
+  );
+  await page.goto("./#methods");
+  const methods = page
+    .locator(".lesson")
+    .filter({ has: page.locator('a[href="#complex"]') });
+  await expect(methods).toHaveCount(4);
+  for (const [i, phrase] of ["m = 5", "1 + 5i", "√17", "1 − 3i"].entries()) {
+    await action(methods.nth(i).locator("summary"), info);
+    await expect(
+      methods.nth(i).locator("li").filter({ hasText: phrase }).first(),
+    ).toBeVisible();
+  }
+  await action(methods.last().locator("a"), info);
+  await expect(page.locator(".complex-board")).toBeVisible();
+  await page.goto("./#lab");
+  await press(title);
+  await press("乘 iⁿ");
+  await press("连播");
+  await press("平面向量数量积、夹角与投影实验室");
+  await expect(page.locator(".complex-board")).toHaveCount(0);
+  await press(title);
+  await expect(read("answer")).toHaveText("2 + 3i");
+  await expect(page.locator(".cx-play")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await fit(page);
+});
