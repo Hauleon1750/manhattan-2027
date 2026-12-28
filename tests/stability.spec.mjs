@@ -16,7 +16,7 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail, .cx-editors, .cx-power, .cx-dial, .cx-cycle, .cx-stepper, .cx-detail, .cx-ops, .cx-samples",
         ),
       ];
       const readouts = root.querySelectorAll(
@@ -78,7 +78,7 @@ async function input(page, selector, values) {
   }, values);
 }
 
-async function drag(page, slider) {
+async function drag(page, slider, extraStops = []) {
   await slider.evaluate((el) => {
     const top = el.getBoundingClientRect().top;
     scrollBy(0, top - innerHeight * (innerWidth < innerHeight ? 0.72 : 0.5));
@@ -88,13 +88,13 @@ async function drag(page, slider) {
   const bounds = await slider.evaluate((el) => [el.min, el.max, el.step]);
   const states = new Set();
   const paths = new Set();
-  return measure(page, async () => {
+  const stats = await measure(page, async () => {
     await page.mouse.move(...point(0.08));
     await page.mouse.down();
     try {
       for (const fraction of [
         0.15, 0.24, 0.32, 0.42, 0.5, 0.64, 0.78, 0.92, 0.8, 0.65, 0.5, 0.35,
-        0.2, 0.08,
+        0.2, 0.08, ...extraStops,
       ]) {
         await page.mouse.move(...point(fraction));
         const step = await slider.evaluate(async (el) => {
@@ -115,6 +115,7 @@ async function drag(page, slider) {
     expect(states.size).toBeGreaterThan(6);
     expect(paths.size).toBeGreaterThan(3);
   });
+  return { ...stats, values: Array.from(states, Number), plots: paths.size };
 }
 
 async function layouts(page, route, run) {
@@ -1068,6 +1069,176 @@ test("数量积 · 双端点触摸拖动、分离重叠点、零投影及切换�
       await move("b", 23, 15);
       await expect(page.locator(".dot-coords")).toBeVisible();
       await expect(read("check")).toContainText("一致");
+      await press(".reset");
+    }),
+  ]);
+});
+
+async function complexLayouts(page, run) {
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const press = (selector) =>
+    page.locator(selector).evaluate(async (el) => {
+      el.click();
+      await new Promise(requestAnimationFrame);
+    });
+  const mode = (i) => press(".cx-ops button:nth-child(" + i + ")");
+  const sample = (i) => press(".cx-samples button:nth-child(" + i + ")");
+  const coords = (values) => input(page, ".cx-coords input[type=text]", values);
+  const power = (n) => input(page, "#num-n", [n]);
+  const read = (key) => page.locator('[data-cx="' + key + '"]');
+  await layouts(page, "complex", async () => {
+    await positionBoard(page);
+    return run({ press, mode, sample, coords, power, read });
+  });
+  expect(errors).toEqual([]);
+}
+
+test("复数 · 四个坐标滑块往返、跨零、符号改变、精确长分数逐帧稳定", async ({
+  page,
+}) => {
+  await complexLayouts(page, async ({ press, mode, coords, read }) => {
+    const sliders = page.getByRole("slider");
+    await expect(sliders).toHaveCount(4);
+    const results = [];
+    for (const i of [0, 1, 2, 3]) {
+      await press(".reset");
+      await mode(i + 1);
+      if (i === 2)
+        await coords([-99.123456, -99.999999, -99.987654, -98.765433]);
+      if (i === 3) await coords([3, 1, 0, 2]);
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    results.push(
+      await measure(page, async () => {
+        for (const i of [1, 2, 3, 4])
+          await press(".cx-coords .coeff:nth-child(" + i + ") button");
+        for (const z of [
+          [0, 0, 0, 0],
+          [0, -1, 0, 1],
+          [-100, 100, 0.000001, -0.000001],
+          [-0.000099, -0.000099, -0.000099, -0.000099],
+          [-0.012345, -0.012345, -0.012345, -0.012345],
+          [-99.123456, -99.999999, -99.987654, -98.765433],
+          [-99.999999, 99.999997, 99.999991, 99.999989],
+          [100, 99.999999, 99.999999, 99.999998],
+        ]) {
+          await coords(z);
+          for (const i of [1, 2, 3, 5, 4]) await mode(i);
+        }
+        await expect(read("answer")).toHaveText(
+          "19999999600000002/19999999400000005 + i/19999999400000005",
+        );
+        await coords([100, 99.999999, 99.999998, 99.999999]);
+        await mode(3);
+        await expect(read("answer")).toHaveText(/^−0\.000000000001 \+ /);
+        await coords(["-", 101, "x", "0.0000001"]);
+        await expect(page.locator(".cx-coords .error")).toContainText(
+          "实₁、虚₁、实₂、虚₂ 输入无效",
+        );
+        await press(".reset");
+        await expect(read("answer")).toHaveText("2 + 3i");
+      }),
+    );
+    return results;
+  });
+});
+
+test("复数 · 幂次与坐标面板切换、周期、零除数和连播前后逐帧稳定", async ({
+  page,
+}) => {
+  await complexLayouts(
+    page,
+    async ({ press, mode, sample, coords, power, read }) => {
+      await mode(6);
+      // On narrow tracks the shared sweep can skip every n ≡ 3 (mod 4).
+      // Continue the same drag at half-tick spacing across the full range.
+      const sweep = await drag(
+        page,
+        page.locator(".cx-power input[type=range]"),
+        Array.from({ length: 25 }, (_, i) => i / 24),
+      );
+      expect(sweep.values.sort((a, b) => a - b)).toEqual(
+        Array.from({ length: 13 }, (_, i) => i),
+      );
+      expect(sweep.plots).toBe(4);
+      const results = [sweep];
+      results.push(
+        await measure(page, async () => {
+          await mode(1);
+          await coords([-0.000099, -0.000099, 99.123456, -99.999999]);
+          await mode(6);
+          for (const n of [0, 1, 2, 3, 4, 2027, 999999]) {
+            await power(n);
+            await expect(page.locator(".cycle-active")).toHaveAttribute(
+              "data-residue",
+              String(n % 4),
+            );
+          }
+          await press(".v-pick .v-b");
+          await expect(read("answer")).toHaveText("−99.999999 − 99.123456i");
+          for (const value of ["-1", "2.1", "1000000"]) await power(value);
+          await expect(page.locator(".cx-power .error")).toContainText(
+            "指数限",
+          );
+          await power(0);
+          await press(".cx-play");
+          await expect(page.locator("#num-n")).not.toHaveValue("0");
+          await press(".cx-play");
+          await expect(page.locator(".cx-play")).toHaveText("连播");
+          await press(".cx-year");
+          await expect(read("powerValue")).toHaveText("i²⁰²⁷ = −i");
+          for (const i of [1, 2, 3, 4, 5]) await sample(i);
+          await expect(read("answer")).toHaveText("无定义");
+          await expect(page.locator("[data-vector=c]")).toHaveCount(0);
+          await sample(6);
+          await expect(read("answer")).toHaveText("1/2 + 5i/2");
+          await press(".v-law button:last-child");
+          await press(".v-law button:first-child");
+          await press(".reset");
+        }),
+      );
+      return results;
+    },
+  );
+});
+
+test("复数 · 触摸拖动、重合点分离、除数进入原点与恢复的逐帧布局", async ({
+  page,
+}, info) => {
+  await complexLayouts(page, async ({ press, mode, sample, read }) => [
+    await measure(page, async () => {
+      const point = (k) => vectorPoint(page, k);
+      const move = async (k, x, y) =>
+        moveVertex(page, await point(k), x, y, info.project.name === "android");
+      for (const [key, x, y] of [
+        ["a", -28, 14],
+        ["b", 21, 19],
+        ["a", 24, -12],
+      ]) {
+        const pair = page.locator(".v-pick .v-" + key + " b");
+        const before = await pair.textContent();
+        await move(key, x, y);
+        await expect(pair).not.toHaveText(before);
+      }
+      await sample(1);
+      await press(".v-pick .v-b");
+      await move("b", -22, -17);
+      await expect(page.locator("#num-a")).toHaveValue("3");
+      await expect(page.locator("#num-c")).not.toHaveValue("3");
+      await mode(4);
+      const b = await point("b"),
+        o = await point("origin");
+      await move("b", o.x - b.x, o.y - b.y);
+      await expect(read("result")).toHaveText("商无定义");
+      await move("b", -22, -16);
+      await expect(read("answer")).not.toHaveText("无定义");
+      await mode(5);
+      await move("a", -17, 12);
+      await expect(page.locator(".complex-mirror")).toHaveCount(1);
+      await mode(6);
+      await move("b", 20, 11);
+      await expect(read("expression")).toContainText("z₂");
       await press(".reset");
     }),
   ]);
