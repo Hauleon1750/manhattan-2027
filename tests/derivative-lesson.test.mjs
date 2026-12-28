@@ -11,6 +11,10 @@ test("导数读数 · 点斜式化简保留负号、常数项与水平切线", (
   assert.equal(read("cube", 0, 1).equation, "y = 0");
   assert.equal(read("absolute", -2, 2).equation, "y = −x");
   assert.equal(read("reciprocal", -3, 0.5).equation, "y = −x/9 − 2/3");
+  assert.equal(
+    read("reciprocal", -3.999999, 1).equation,
+    "y = (−7.999998 − x)/(−3.999999)²",
+  );
   assert.equal(read("log", 1, -1).equation, "y = x − 1");
   assert.equal(read("sin", 0, 0).equation, "y = x");
   assert.equal(read("exp", 0, 0.5).equation, "y = x + 1");

@@ -52,6 +52,10 @@ function tangent(m: DerivativeState) {
   if (m.corner) return "原点处没有唯一切线";
   if (k && b) {
     if (k.num === 0n) return "y = " + exactText(b);
+    // A long rational slope is shorter in the equivalent form
+    // (2x₀ − x)/x₀²; keep the square and its sign explicit.
+    if (m.id === "reciprocal" && k.den > 1000000n)
+      return "y = (" + numberText(2 * m.x) + " − x)/" + factor(m.x) + "²";
     const parts = exactText(k).replace("−", "").split("/");
     const line =
       (k.num < 0n ? "−" : "") +

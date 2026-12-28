@@ -3519,3 +3519,325 @@ dd {
     grid-template-columns: minmax(0, 1fr) 133px;
   }
 }
+/* 导数图板。曲线、割线和切线同时用颜色、线型与文字标明。 */
+.dt-board,
+.dt-panel {
+  --dt-face: Georgia, "Times New Roman", "Liberation Serif", var(--serif);
+}
+.dt-board .toolbar {
+  justify-content: space-between;
+}
+.dt-board .dt-formula {
+  color: var(--blue);
+  font: italic bold 1.4rem var(--dt-face);
+}
+.dt-plot {
+  height: clamp(184px, 68cqi, 368px);
+  margin: 6px 0;
+}
+.dt-plot svg {
+  height: 100%;
+  max-height: none;
+  overflow: hidden;
+  user-select: none;
+}
+.dt-hit {
+  cursor: grab;
+  touch-action: none;
+}
+.dt-hit:active {
+  cursor: grabbing;
+}
+.dt-plot :is([data-probe], .dt-change) text {
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+  font: italic bold 1rem var(--dt-face);
+  pointer-events: none;
+}
+.dt-plot .dt-change text {
+  font-size: 0.87rem;
+}
+.dt-slopes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--rust);
+}
+.dt-slopes > div + div {
+  border-left: 1px solid var(--border);
+  color: var(--green);
+}
+.dt-slopes span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 1.35rem;
+  vertical-align: middle;
+  border-top: 2px dashed;
+  margin-right: 6px;
+}
+.dt-slopes > div + div span:first-child::before {
+  border-top-style: solid;
+}
+.dt-slopes .readout {
+  font-family: var(--dt-face);
+  font-weight: bold;
+  font-size: 1.19rem;
+}
+.dt-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  color: var(--green);
+  background: var(--sand);
+  border-radius: 6px;
+  margin-top: 5px;
+  padding: 0 9px;
+}
+.dt-line b {
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.dt-line .readout {
+  --lines: 2;
+  text-align: center;
+  font-family: var(--dt-face);
+  font-weight: bold;
+  font-size: 1.04rem;
+}
+.dt-presets .segments,
+.dt-approach {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.dt-presets button {
+  font: italic 1.13rem var(--dt-face);
+}
+.dt-panel .coeff {
+  grid-template-columns: 1.8rem minmax(44px, 1fr) 44px 6.5rem;
+  margin: 8px 0;
+  accent-color: var(--green);
+}
+.dt-panel .coeff label {
+  color: var(--green);
+  font: italic bold 1.2rem var(--dt-face);
+}
+.dt-panel .coeff + .coeff {
+  accent-color: var(--rust);
+}
+.dt-panel .coeff + .coeff label {
+  color: var(--rust);
+}
+.dt-panel .coeff input[type="text"] {
+  font-family: Arial, "Liberation Sans", sans-serif;
+}
+.dt-approach {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.dt-approach button {
+  padding: 0 1px;
+  font-size: 0.94rem;
+}
+.dt-approach button[data-side] {
+  color: var(--rust);
+}
+.dt-approach button[aria-pressed="true"] {
+  background: var(--sand);
+  border-color: var(--rust);
+  font-weight: bold;
+}
+.dt-approach button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.dt-panel .coeff-note {
+  margin-top: 6px;
+}
+.dt-panel .coeff-note .readout {
+  --lines: 3;
+  font-family: inherit;
+}
+.dt-part {
+  padding-top: 14px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.dt-panel h2 {
+  font-size: 1.18rem;
+  margin-bottom: 8px;
+}
+.dt-panel h3 {
+  font-size: 1rem;
+  margin: 10px 0 4px;
+  color: var(--accent);
+}
+.dt-data > div {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 0.9fr) minmax(0, 1.55fr);
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 6px;
+  padding: 6px;
+  border-radius: 6px;
+  background: var(--bg);
+  font-family: var(--dt-face);
+}
+.dt-data .dt-p {
+  color: var(--green);
+}
+.dt-data .dt-q {
+  color: var(--rust);
+}
+.dt-data b {
+  font-size: 1.2rem;
+  font-style: italic;
+  text-align: center;
+}
+.dt-data .readout {
+  /* Allow long exact digits to share the first line with = or ≈. */
+  word-break: break-all;
+  font: 1rem/1.35 var(--dt-face);
+  --lines: 2;
+  align-content: start;
+}
+.dt-panel .hint {
+  color: var(--muted);
+}
+.dt-steps .readout,
+.dt-table .readout {
+  font-family: var(--dt-face);
+  --lines: 2;
+}
+.dt-steps [data-dt="quotient"] {
+  align-content: end;
+}
+.dt-ratio {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 5px;
+  align-items: center;
+  font-weight: bold;
+  color: var(--rust);
+  font-family: var(--dt-face);
+}
+.dt-steps [data-dt="reason"],
+.dt-part [data-dt="limit"] {
+  --lines: 3;
+  font-size: 0.94rem;
+  font-family: inherit;
+  color: var(--muted);
+}
+.dt-steps [data-dt="rule"],
+.dt-steps [data-dt="at"] {
+  --lines: 1;
+}
+.dt-steps [data-dt="line"] {
+  font-weight: bold;
+  color: var(--green);
+}
+.dt-table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  text-align: center;
+  margin: 8px 0 0;
+}
+.dt-table th {
+  color: var(--accent);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding-block: 4px;
+}
+.dt-table th:first-child {
+  width: 25%;
+  font-family: var(--dt-face);
+}
+.dt-table .readout {
+  font-size: 0.96rem;
+}
+.dt-table th,
+.dt-table td {
+  border-bottom: 1px solid var(--border);
+}
+.dt-part .set-guide {
+  margin-top: 10px;
+}
+@container (width < 23rem) {
+  .dt-panel .coeff {
+    gap: 6px;
+  }
+  .dt-slopes .readout {
+    font-size: 1.06rem;
+  }
+  .dt-steps [data-dt="reason"],
+  .dt-part [data-dt="limit"] {
+    --lines: 4;
+  }
+  .dt-steps [data-dt="at"] {
+    --lines: 2;
+  }
+  .dt-data > div {
+    font-size: 0.94rem;
+    grid-template-columns: 1.2rem minmax(0, 0.95fr) minmax(0, 1.5fr);
+  }
+  .dt-data .readout {
+    font-size: 0.92rem;
+  }
+  .dt-line .readout {
+    font-size: 0.98rem;
+  }
+}
+@container (width < 19rem) {
+  .dt-panel .coeff {
+    gap: 4px;
+    grid-template-columns: 1.45rem minmax(44px, 1fr) 44px 6.25rem;
+  }
+  .dt-line {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+  .dt-line .readout,
+  .dt-table .readout {
+    font-size: 0.89rem;
+  }
+  .dt-steps [data-dt="line"] {
+    --lines: 3;
+  }
+  .dt-board .dt-formula {
+    font-size: 1.2rem;
+  }
+  .dt-panel .coeff-note .readout {
+    --lines: 4;
+  }
+}
+@media (max-width: 620px) {
+  .tabs > button:nth-child(13):last-child {
+    grid-column: 1/-1;
+  }
+  .crumb + h1:has(+ .experiment .dt-board) {
+    font-size: min(1.65rem, 7.3vw);
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .dt-plot {
+    height: clamp(145px, calc(55vh - 222px), 250px);
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .dt-board {
+    position: sticky;
+    top: 4px;
+  }
+  .dt-plot {
+    height: clamp(110px, calc(100vh - 202px), 245px);
+    margin: 2px 0;
+  }
+  .dt-line {
+    margin-top: 3px;
+  }
+}
