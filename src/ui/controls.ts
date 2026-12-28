@@ -9,18 +9,28 @@ export interface Model {
   preview: () => string;
   mount: Mount;
 }
-export function watchPlot(node: HTMLElement, draw: (width: number) => string) {
+export function watchPlot(
+  node: HTMLElement,
+  draw: (width: number) => string,
+  fixedFrame = false,
+) {
   let previousWidth = -1;
+  let previousHeight = -1;
   let resizeFrame = 0;
   const render = () => {
     cancelAnimationFrame(resizeFrame);
     previousWidth = node.clientWidth;
+    // Only opt in when CSS sizes the frame independently of the SVG.
+    if (fixedFrame) previousHeight = node.clientHeight;
     node.innerHTML = draw(Math.max(260, previousWidth));
   };
   const observer = new ResizeObserver(() => {
     // Replacing an SVG can change the observed height. Keep that write
     // outside the resize notification cycle, even with two plots on screen.
-    if (node.clientWidth !== previousWidth) {
+    if (
+      node.clientWidth !== previousWidth ||
+      (fixedFrame && node.clientHeight !== previousHeight)
+    ) {
       cancelAnimationFrame(resizeFrame);
       resizeFrame = requestAnimationFrame(render);
     }

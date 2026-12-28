@@ -124,6 +124,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "triangle",
     "vectors",
     "dot-product",
+    "complex",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -141,6 +142,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "triangle",
         "vectors",
         "dot-product",
+        "complex",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -608,6 +610,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "triangle",
       "vectors",
       "dot-product",
+      "complex",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -626,6 +629,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           triangle: "正弦定理与余弦定理实验室",
           vectors: "平面向量基础与线性运算实验室",
           "dot-product": "平面向量数量积、夹角与投影实验室",
+          complex: "复数与复平面实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -903,7 +907,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.3.1");
+  await expect(page.locator("footer span")).toHaveText("V0.3.2");
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -1353,7 +1357,7 @@ test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标�
   page,
 }, info) => {
   await action(page.locator('.card[href="#trig"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.3.1");
+  await expect(page.locator("footer span")).toHaveText("V0.3.2");
   await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
   await checkPanelAccess(page, info);
   const angle = page.getByRole("textbox"),
@@ -2935,7 +2939,7 @@ function dotActions(page, info) {
 test("数量积 · 首页入口、坐标与几何验算、负投影及交换投影方向", async ({ page }, info) => {
   await action(page.locator('.card[href="#dot-product"]'), info);
   const { read, press } = dotActions(page, info);
-  await expect(page.locator("footer span")).toHaveText("V0.3.1");
+  await expect(page.locator("footer span")).toHaveText("V0.3.2");
   await expect(page.locator(".crumb")).toContainText("第五章 · 第三节");
   await checkPanelAccess(page, info, ".dot-mode button,.dot-coords input,.dot-coords button");
   await expect(read("result")).toHaveText("= −8");
@@ -3183,7 +3187,7 @@ test("数量积 · 第五章第三节、模型工厂、三道例题、方法库�
   const { read, press } = dotActions(page, info);
   await page.goto("./#catalog");
   const chapter = page.locator("summary.chapter").filter({ hasText: "第五章" });
-  await expect(chapter).toContainText("2 个实验");
+  await expect(chapter).toContainText("3 个实验");
   await action(chapter, info);
   const entry = page.locator('.links a[href="#dot-product"]');
   await expect(entry).toHaveText("第三节 · " + title);

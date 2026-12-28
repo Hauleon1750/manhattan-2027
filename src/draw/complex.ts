@@ -114,6 +114,7 @@ export function complexSketch(
   const scene: VectorSketch = {
     state: { a, b, c: inputsOnly ? null : c, mode: "complex" },
     axisNames: ["实轴", "虚轴"],
+    avoidArrowLabels: true,
     arrows: [],
     corners: [],
     name: "等比例复平面，蓝色为 z₁，绿色为 z₂。" + name + "。",

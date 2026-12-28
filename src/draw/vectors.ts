@@ -82,10 +82,15 @@ export interface VectorSketch {
   law?: Law;
   name?: string;
   axisNames?: [string, string];
+  avoidArrowLabels?: boolean;
   guides?: (plane: VectorPlane) => string;
 }
 
-export function vectorPlane(width: number, height: number, scene: Pick<VectorSketch, "arrows">) {
+export function vectorPlane(
+  width: number,
+  height: number,
+  scene: Pick<VectorSketch, "arrows">,
+) {
   const points = scene.arrows.flatMap((a) => [a.start, a.end]);
   // Zoom both axes together when the entire construction is very small.
   // An all-zero drawing retains the normal coordinate window for dragging.
@@ -285,7 +290,27 @@ export function vectorGraph(
         (focus === key ? 1.9 : 1.3) +
         '"/></g>';
     }
+    // For dense constructions, prefer labels outside all arrow shafts.
+    const shafts = scene.avoidArrowLabels
+      ? arrows.map(({ start, end }) => {
+          const p = project(start),
+            q = project(end);
+          const dx = q.x - p.x,
+            dy = q.y - p.y;
+          return { p, dx, dy, length2: dx * dx + dy * dy };
+        })
+      : [];
+    const onArrow = (q: Vec, half: number) =>
+      shafts.some(({ p, dx, dy, length2 }) => {
+        const x = q.x - p.x,
+          y = q.y - p.y;
+        const t = length2
+          ? Math.max(0, Math.min(1, (x * dx + y * dy) / length2))
+          : 0;
+        return Math.abs(x - t * dx) < half + 3 && Math.abs(y - t * dy) < 10;
+      });
     function tag(text: string, end: Vec, angle: number, col: string) {
+      let fallback: Vec | undefined;
       const half = text.length > 1 ? 13 : 7;
       for (const r of [17, 26, 34])
         for (const angleOffset of [
@@ -303,10 +328,15 @@ export function vectorGraph(
             end.y + Math.sin(angle + angleOffset) * r,
           );
           if (free(p, half)) {
+            if (onArrow(p, half)) {
+              fallback ??= p;
+              continue;
+            }
             write(p, text, col, 16, half);
             return;
           }
         }
+      if (fallback) write(fallback, text, col, 16, half);
     }
     for (const a of [...arrows].reverse()) {
       if (!a.tag) continue;
@@ -328,12 +358,14 @@ export function vectorGraph(
     texts = '<g class="vector-labels">' + texts + "</g>";
     for (const { p, n } of gridTicks) {
       const half = 3.5 * String(n).length;
-      if (free(p, half))
+      if (free(p, half) && !onArrow(p, half))
         write(p, String(n).replaceAll("-", "−"), axis, 12, half);
     }
   }
-  const name = scene.name ?? (state.c
-    ? "平面向量图，蓝色 a、绿色 b、棕色 c，横纵轴等比例"
-    : "平面向量图，零向量无法单位化");
+  const name =
+    scene.name ??
+    (state.c
+      ? "平面向量图，蓝色 a、绿色 b、棕色 c，横纵轴等比例"
+      : "平面向量图，零向量无法单位化");
   return svg(w, h, lines + inks + '<g class="ticks">' + texts + "</g>", name);
 }

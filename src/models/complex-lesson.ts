@@ -47,7 +47,7 @@ function detail(z: Vec, info: ComplexState["first"], key: string) {
   const exact = complexText(z);
   const brief = complexText(z, true);
   return {
-    brief: (exact === brief ? "" : "≈ ") + brief,
+    brief: (exact === brief ? "= " : "≈ ") + brief,
     pair: pairText(z, true),
     algebra: key + " = " + exact,
     coords: pairText(z),
