@@ -69,9 +69,10 @@ export function sectionValid(v: number, index: number) {
   const bound = index === 0 ? 10 : 4;
   return decimal(v, -bound, bound);
 }
+export const maxCutAngle = (Math.atan(4) * 180) / Math.PI;
 export function slopeFromAngle(theta: number) {
-  if (!Number.isFinite(theta) || Math.abs(theta) > 75)
-    throw new RangeError("倾角调节限 −75° 到 75°。");
+  if (!Number.isFinite(theta) || Math.abs(theta) > maxCutAngle)
+    throw new RangeError("倾角的正切值须在 −4 到 4 之间。");
   return fixed(Math.tan((theta * Math.PI) / 180)) / scale || 0;
 }
 export function cutPlane(h: number, u: number, v: number, axis: Axis = "z") {
