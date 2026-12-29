@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import {
   vertices,
@@ -6,6 +7,7 @@ import {
   vectorPoint,
   derivativePoint,
 } from "./geometry-actions.mjs";
+const version = "V" + JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")).version;
 const errors = new WeakMap();
 test.beforeEach(async ({ page }) => {
   const list = [];
@@ -122,6 +124,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "properties",
     "derivative",
     "extrema",
+    "applications",
     "trig",
     "sine",
     "triangle",
@@ -142,6 +145,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "properties",
         "derivative",
         "extrema",
+        "applications",
         "trig",
         "sine",
         "triangle",
@@ -612,6 +616,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "properties",
       "derivative",
       "extrema",
+      "applications",
       "trig",
       "sine",
       "triangle",
@@ -633,6 +638,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           properties: "函数性质实验室",
           derivative: "导数与动态切线实验室",
           extrema: "导数与函数的单调性、极值及最值实验室",
+          applications: "导数综合应用实验室",
           trig: "三角函数与动态单位圆实验室",
           sine: "正弦型函数图像变换实验室",
           triangle: "正弦定理与余弦定理实验室",
@@ -916,7 +922,7 @@ test("指数与对数 · 同屏对照、单独显示、渐近线和性质随底�
   const exp = page.locator(".plot .exp-curve");
   const log = page.locator(".plot .log-curve");
   const separation = page.locator(".plot .mirror-line");
-  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await expect(page.locator("footer span")).toHaveText(version);
   await expect(field).toHaveValue("2");
   await expect(slider).toHaveValue("2");
   await expect(page.locator(".pair")).toHaveText("(1, 2) ↔ (2, 1)");
@@ -1366,7 +1372,7 @@ test("单位圆 · 首页入口、特殊角、变号和整周移动联动坐标�
   page,
 }, info) => {
   await action(page.locator('.card[href="#trig"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await expect(page.locator("footer span")).toHaveText(version);
   await expect(page.locator("h1")).toHaveText("三角函数与动态单位圆实验室");
   await checkPanelAccess(page, info);
   const angle = page.getByRole("textbox"),
@@ -2948,7 +2954,7 @@ function dotActions(page, info) {
 test("数量积 · 首页入口、坐标与几何验算、负投影及交换投影方向", async ({ page }, info) => {
   await action(page.locator('.card[href="#dot-product"]'), info);
   const { read, press } = dotActions(page, info);
-  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await expect(page.locator("footer span")).toHaveText(version);
   await expect(page.locator(".crumb")).toContainText("第五章 · 第三节");
   await checkPanelAccess(page, info, ".dot-mode button,.dot-coords input,.dot-coords button");
   await expect(read("result")).toHaveText("= −8");
@@ -3261,7 +3267,7 @@ test("复数 · 首页入口、两轴比例、四则运算和真实箭头坐标"
   await action(page.locator('.card[href="#complex"]'), info);
   const { press, read, detail } = complexActions(page, info);
   await expect(page.locator(".crumb")).toContainText("第五章 · 第四节");
-  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await expect(page.locator("footer span")).toHaveText(version);
   await expect(page.locator(".complex-plot svg")).toHaveAccessibleName(
     /等比例复平面/,
   );
@@ -3717,7 +3723,7 @@ test("导数 · 两点、增量、割线与切线联动，直线重合和三次�
   page,
 }, info) => {
   await action(page.locator('.card[href="#derivative"]'), info);
-  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await expect(page.locator("footer span")).toHaveText(version);
   await expect(page.locator("h1")).toHaveText(derivativeTitle);
   await expect(page.locator(".crumb")).toContainText("第三章 · 第一节");
   await checkPanelAccess(page, info);
@@ -4213,14 +4219,14 @@ test("导数应用 · 知识目录、模型工厂、方法库与自由实验室�
   const chapter = page
     .locator("details")
     .filter({ has: page.locator('a[href="#extrema"]') });
-  await expect(chapter.locator("summary")).toContainText("2 个实验");
+  await expect(chapter.locator("summary")).toContainText("3 个实验");
   await action(chapter.locator("summary"), info);
   await action(chapter.locator('a[href="#extrema"]'), info);
   await expect(page.locator("h1")).toHaveText(extremaTitle);
   await expect(page.locator(".crumb")).toContainText("第三章 · 第二节");
   await expect(page.locator(".lesson")).toHaveCount(3);
   await expect(page.locator(".ex-part .set-guide summary")).toHaveCount(4);
-  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await expect(page.locator("footer span")).toHaveText(version);
   await page.goto("./#models");
   const card = page.locator('.card[href="#extrema"]');
   await expect(card.locator(".ex-layer")).toHaveCount(2);

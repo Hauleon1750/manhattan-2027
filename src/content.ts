@@ -1,3 +1,5 @@
+import { applicationsExamples } from "./lessons/applications.ts";
+
 export const chapters = [
   "集合与常用逻辑用语、不等式",
   "函数",
@@ -717,6 +719,7 @@ export const methods = [
   },
   ...derivativeExamples,
   ...extremaExamples,
+  ...applicationsExamples,
   {
     title: "用单位圆求任意角的三角函数值",
     model: "trig",
