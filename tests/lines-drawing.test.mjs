@@ -185,3 +185,36 @@ test("直线与圆绘图 · 无实圆、零半径和重合点不画虚假几何�
   assert.match(f.svg, /data-point="X"/);
   assert.match(f.svg, /data-point="Y"/);
 });
+
+test("直线与圆绘图 · 倾斜角从水平正向逆时针量取，翻转两点不改变方向", () => {
+  for (const [ab, angle] of [
+    [[-2, -2, 1, 1], 45],
+    [[0, 0, 0, -3], 90],
+    [[2, -2, -2, 2], 135],
+    [[-2, 2, 2, -2], 135],
+  ]) {
+    const { svg, plane } = plotted("lines", { ab });
+    const A = plane.project(v(ab[0], ab[1]));
+    const path = svg.match(/data-guide="inclination"><path d="([^"]+)"/);
+    assert.ok(path);
+    const numbers = path[1]
+      .match(/-?\d+(?:\.\d+)?(?:e[+-]?\d+)?/gi)
+      .map(Number);
+    const [sx, sy, rx, ry, , large, sweep, x, y] = numbers;
+    near(sx, A.x + rx);
+    near(sy, A.y);
+    near(rx, ry);
+    assert.equal(large, 0);
+    assert.equal(sweep, 0);
+    near((Math.atan2(A.y - y, x - A.x) * 180) / Math.PI, angle);
+    near(Math.hypot(x - A.x, y - A.y), rx);
+  }
+  for (const ab of [
+    [1, 0, 3, 0],
+    [1, -2, 1, -2],
+  ])
+    assert.doesNotMatch(
+      plotted("lines", { ab }).svg,
+      /data-guide="inclination"/,
+    );
+});

@@ -74,6 +74,8 @@ test("直线与圆 · 竖直、垂直、平行、重合和全景远交点", asyn
   await sample(page, "竖直线").click();
   await expect(status(page)).toContainText("垂直");
   await expect(formula(page, 1)).toHaveText("斜率不存在，α = 90°");
+  await expect(read(page, "metric")).toHaveText("AB 倾斜角 α = 90°");
+  await expect(page.locator('[data-guide="inclination"] path')).toBeVisible();
   await expect(read(page, "distance")).toHaveText("M 到 AB ≈ 5");
   await expect(read(page, "x")).toHaveText("≈ (−2, 1)");
   await update(page, { Mx: 3, My: 1, Nx: 3, Ny: 4 });
@@ -118,6 +120,7 @@ test("直线与圆 · 配方右端、无实圆、退化点、相切、弦长与�
     }, raw);
   };
   await expect(status(page)).toContainText("无实圆");
+  await expect(page.locator(".lc-hint")).toContainText("将右端改为正数");
   await expect(page.locator(".lc-plot [data-circle]")).toHaveCount(0);
   await expect(circleUnit(page, "c", 0)).toBeDisabled();
   const pickerGeometry = () =>
@@ -128,6 +131,7 @@ test("直线与圆 · 配方右端、无实圆、退化点、相切、弦长与�
   await expect(page.locator('[data-lc-pick="R"]')).toBeDisabled();
   await field(page, "r").fill("0");
   await expect(status(page)).toContainText("退化为点");
+  await expect(page.locator(".lc-hint")).toContainText("选 R 拖离中心");
   expect(await pickerGeometry()).toEqual(noCircle);
   await expect(page.locator('[data-lc-pick="R"]')).toBeEnabled();
   await field(page, "r").fill("9");

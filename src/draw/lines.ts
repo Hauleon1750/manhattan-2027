@@ -220,6 +220,45 @@ export function linesGraph(
   if (mode === "lines" || mode === "lineCircle") fromLine("AB", a, l, blue);
   if (state.mode === "lines") {
     fromLine("MN", m, k, green, "8 3");
+    if (guides && l?.angle && visible(f, a, 21)) {
+      // The positive horizontal ray at A is the same for either order
+      // of the endpoints. In screen coordinates y increases downwards.
+      const p = project(a),
+        angle = (l.angle * Math.PI) / 180,
+        r = 16;
+      const end = v(p.x + r * Math.cos(angle), p.y - r * Math.sin(angle));
+      const arc =
+        "M" +
+        (p.x + r) +
+        " " +
+        p.y +
+        " A" +
+        r +
+        " " +
+        r +
+        " 0 0 0 " +
+        end.x +
+        " " +
+        end.y;
+      assist += group(
+        "guide",
+        "inclination",
+        '<path d="' +
+          arc +
+          '" stroke="' +
+          blue +
+          '" stroke-width="2"/>' +
+          line(p.x, p.y, p.x + 20, p.y, blue, 1.4, "3 2"),
+      );
+      avoid.push(
+        (x, y, h) =>
+          Math.hypot(
+            Math.max(0, Math.abs(x - p.x) - h),
+            Math.max(0, Math.abs(y - p.y) - 10),
+          ) <
+          r + 2,
+      );
+    }
     if (guides && state.projection)
       projectTo("distance", m, state.projection.foot, a, state.b);
   }

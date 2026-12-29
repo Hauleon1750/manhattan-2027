@@ -119,16 +119,20 @@ function slopeForm(l: Line) {
     (b.num ? sign(b.num) + fractionText(b).replace("−", "") : "")
   );
 }
-function direction(l: Line) {
-  const angle = !l.b
+function inclination(l: Line) {
+  return !l.b
     ? "= 90°"
     : !l.a
       ? "= 0°"
       : l.a === abs(l.b)
         ? "= " + (l.b < 0n ? 45 : 135) + "°"
         : "≈ " + rounded(l.angle) + "°";
+}
+function direction(l: Line) {
   return (
-    (l.slope ? "k = " + fractionText(l.slope) : "斜率不存在") + "，α " + angle
+    (l.slope ? "k = " + fractionText(l.slope) : "斜率不存在") +
+    "，α " +
+    inclination(l)
   );
 }
 function lineRows(l: Line | null, a: Vec, b: Vec): Row[] {
@@ -261,7 +265,7 @@ export function readLines(s: LinesState) {
     foot = s.projection?.foot ?? null;
     distance = "M 到 AB " + approx(s.projection?.distance ?? null);
     measure = "两线距离 " + approx(s.result.distance);
-    metric = kind === "parallel" ? measure : distance;
+    metric = l ? "AB 倾斜角 α " + inclination(l) : distance;
     proof =
       kind === "invalid"
         ? [

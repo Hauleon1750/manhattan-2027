@@ -1,5 +1,10 @@
 import { linesExamples, linesNotes } from "../lessons/lines.ts";
-import { initialLines, type LineMode, type LinesInput } from "../math/lines.ts";
+import {
+  initialLines,
+  type LineMode,
+  type LinesInput,
+  type LinesState,
+} from "../math/lines.ts";
 import { icon } from "./icons.ts";
 import { segments } from "./controls.ts";
 import { parameterInputs } from "./parameters.ts";
@@ -43,13 +48,22 @@ const directions: { [key in LineMode]: string } = {
   lineCircle:
     "拖 A、B 改变直线。拖 C 移动圆心，拖 R 调半径。棕色 X、Y 表示公共点，H 是垂足。",
   lines:
-    "拖 A、B 和 M、N 改变两条直线。H 是 M 在 AB 上的垂足。两点重合时先点图下字母再拖。",
+    "拖 A、B 与 M、N 改变直线。开启辅助线看 A 处倾斜角与 M 在 AB 上的垂足 H。",
   circles:
     "拖 C、D 移圆心，拖 R、S 改半径。X、Y 是公共点，H 是公共弦中点。重叠时先点字母。",
   tangent:
     "拖 A 改变给定点，拖 C、R 改变圆。观察 A 在圆外、圆上、圆内时，切线条数怎样变化。",
 };
-export function lineHint(mode: LineMode, limited: boolean) {
+export function lineHint({ mode, c, d }: LinesState, limited: boolean) {
+  const shapes = mode === "lines" ? [] : mode === "circles" ? [c, d] : [c];
+  if (shapes.some((t) => t.q < 0n))
+    return "配方右端为负时，只标配方中心。将右端改为正数后，即可拖动对应的半径点。";
+  if (shapes.some((t) => t.q === 0n))
+    return (
+      "半径为零，圆退化成一个点。选 " +
+      (c.q === 0n ? "R" : "S") +
+      " 拖离中心，或输入正半径恢复实圆。"
+    );
   return limited
     ? "交点在远处。点“全景”查看交点，再次点按回到近处编辑原始点。"
     : directions[mode];

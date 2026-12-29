@@ -220,7 +220,7 @@ export const lines: Model = {
         editors.ab.querySelector("h2")!,
         mode === "tangent" ? "给定点 A" : "直线 AB",
       );
-      write(find(".lc-hint"), lineHint(mode, scene.limited));
+      write(find(".lc-hint"), lineHint(state, scene.limited));
       circleFields("c");
       circleFields("d");
       plot.render();
