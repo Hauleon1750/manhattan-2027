@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.4.1 · main · `c172985a8d2963383126338a76a8870dc27766f8`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52578871358](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52578871358) 成功。
-- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `de096673c99cb630eca611c779026a7f07ebfee7`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
-- 首轮全量通过 226 项单元、352 项浏览器，记录 21,879 帧，最大位移 0 CSS px。独立按值域核对 11,060 组判定和七道例题，语义正确。审图后将已取到的极值改为实心、标记投影重叠的不同交点，并按八位小数显示极小近似根。三项新增测试先复现缺陷，修正后导数综合应用 20/20 项专项单元通过。下一步在最终构建复核浏览器、逐帧及全站用例，随后申请合并。尚未发布。
+- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `2f992908e9bb11697106868f52c2327782f52b6d`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
+- 修订版通过 229/229 项单元、类型检查和生产构建，WebKit 118/118 项通过，6,448 帧最大位移 0 CSS px，正执行 Chromium 手机与桌面回归。已核实其余八个实验室的独立开发分支。九个新实验室共准备 77 道例题，各自手算或独立复核的样本数另计，不并入自动化通过数量。下一步确认完整回归后创建 V0.4.2 PR。所有后续分支继续等待前一版本正式上线。
 
 ## 接续顺序
 
@@ -30,11 +30,12 @@
 | --- | --- | --- |
 | 0.5.0 | `dev/sequence-basics` | [`def6d2c686cedf6045191cc758a07b677eec16ca`](https://github.com/Hauleon1750/manhattan-2027/blob/def6d2c686cedf6045191cc758a07b677eec16ca/DEVELOPMENT_PROGRESS.md) |
 | 0.5.1 | `dev/sequence-methods` | [`b3d78be995fbc15e952805096bc37491cdd195e3`](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md) |
-| 0.6.0 | `dev/solid-geometry` | [`2577156602de0ac86a11592c32335ba8dd55e13e`](https://github.com/Hauleon1750/manhattan-2027/blob/2577156602de0ac86a11592c32335ba8dd55e13e/DEVELOPMENT_PROGRESS.md) |
-| 0.6.1 | `dev/spatial-sections` | [`6a70fd825ae0474ba69439f7d434478f65119b7e`](https://github.com/Hauleon1750/manhattan-2027/blob/6a70fd825ae0474ba69439f7d434478f65119b7e/DEVELOPMENT_PROGRESS.md) |
-| 0.6.2 | `dev/space-vectors` | [`95e33f3a94efb9453b9bed1b748117ac70a18e81`](https://github.com/Hauleon1750/manhattan-2027/blob/95e33f3a94efb9453b9bed1b748117ac70a18e81/DEVELOPMENT_PROGRESS.md) |
-| 0.7.0 | `dev/lines-circles` | [`eba18654089c6ecbca93227932440585f91870e8`](https://github.com/Hauleon1750/manhattan-2027/blob/eba18654089c6ecbca93227932440585f91870e8/DEVELOPMENT_PROGRESS.md) |
-| 0.7.1 | `dev/ellipse-hyperbola` | [`84e55caa2e77dac7102b45e27e5cd2c15ca85ae3`](https://github.com/Hauleon1750/manhattan-2027/blob/84e55caa2e77dac7102b45e27e5cd2c15ca85ae3/DEVELOPMENT_PROGRESS.md) |
+| 0.6.0 | `dev/solid-geometry` | [`cd026d66548165ca977e577dbaa14c06b0dfc7dc`](https://github.com/Hauleon1750/manhattan-2027/blob/cd026d66548165ca977e577dbaa14c06b0dfc7dc/DEVELOPMENT_PROGRESS.md) |
+| 0.6.1 | `dev/spatial-sections` | [`7693a183406355c8f81ffa532ece668012433c90`](https://github.com/Hauleon1750/manhattan-2027/blob/7693a183406355c8f81ffa532ece668012433c90/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`b90267d59cb621d8dadb4ff8349cdd5a37f353ca`](https://github.com/Hauleon1750/manhattan-2027/blob/b90267d59cb621d8dadb4ff8349cdd5a37f353ca/DEVELOPMENT_PROGRESS.md) |
+| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -55,3 +56,5 @@
 - **0.4.2 · 核对七个独立开发分支并记录 V0.4.2 全站 WebKit 验收**（上一开发提交 `436e91463323046094f65caed22572452063ea72`）WebKit 手机模拟的 118 项全站交互与布局测试完成。核对并记录已存在的 7 个并行分支，详见上表。下一步等待本次全量检查的 Chromium 部分，再提交 PR。
 
 - **0.4.2 · 区分极值与缺口，标清极近的两个交点并保留八位小数标识**（上一开发提交 `de096673c99cb630eca611c779026a7f07ebfee7`）首轮全量通过 226 项单元、352 项浏览器，记录 21,879 帧，最大位移 0 CSS px。独立按值域核对 11,060 组判定和七道例题，语义正确。审图后将已取到的极值改为实心、标记投影重叠的不同交点，并按八位小数显示极小近似根。三项新增测试先复现缺陷，修正后导数综合应用 20/20 项专项单元通过。下一步在最终构建复核浏览器、逐帧及全站用例，随后申请合并。尚未发布。
+
+- **0.4.2 · 记录修订版 WebKit 验收并核对八个后续实验室的远端检查点**（上一开发提交 `2f992908e9bb11697106868f52c2327782f52b6d`）修订版通过 229/229 项单元、类型检查和生产构建，WebKit 118/118 项通过，6,448 帧最大位移 0 CSS px，正执行 Chromium 手机与桌面回归。已核实其余八个实验室的独立开发分支。九个新实验室共准备 77 道例题，各自手算或独立复核的样本数另计，不并入自动化通过数量。下一步确认完整回归后创建 V0.4.2 PR。所有后续分支继续等待前一版本正式上线。
