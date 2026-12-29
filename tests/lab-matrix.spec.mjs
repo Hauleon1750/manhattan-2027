@@ -46,6 +46,34 @@ const cases = {
       ["#num-a", "-5.999999"],
     ],
   },
+  sequences: {
+    range: ".seq-fields .coeff:first-child input[type=range]",
+    controls: ".seq-fields",
+    formula: ".seq-board h2",
+    watch:
+      ".seq-board, .seq-player, .seq-panel .readout, .seq-board .readout, .seq-kind, .seq-view, .seq-class, .seq-result, .seq-list, .seq-inverse",
+    actions: [
+      ["#seq-first", "−100000000/1000000"],
+      ["#seq-target", "−1000000000000/1000000"],
+      ["#seq-first", "−99999999/1000000"],
+      ["#seq-step", "−0.999999"],
+      ["#seq-count", "32"],
+      ["#seq-target", "-99999999/1000000"],
+      [".seq-kind button:last-child"],
+      [".seq-view button:last-child"],
+      ["#seq-step", "1"],
+      ["#seq-step", "-1"],
+      ["#seq-step", "0"],
+      ["#seq-first", "0"],
+      ["#seq-first", "-1/3"],
+      ["#seq-step", "1/3"],
+      ["#seq-count", "1"],
+      ["#seq-count", "32"],
+      ["#seq-step", "-99.999999"],
+      ["#seq-step", "1/0"],
+      ["#seq-step", "-1/3"],
+    ],
+  },
 };
 
 test.use({ deviceScaleFactor: 1 });

@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.4.1 · main · `c172985a8d2963383126338a76a8870dc27766f8`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52578871358](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52578871358) 成功。
-- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `a07e4a6431027b6f706fce229211d97389ccce8e`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
-- 本地全量验收通过。229/229 项单元、类型检查和生产构建通过，352/352 项浏览器测试通过。稳定性日志共 21774 帧，最大位移 0 CSS px。其中新增实验室矩阵的 22 组双引擎视口共 921 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立按值域和严格不等式复核 11,060 种情形及七道例题，判词、交点数量与分类一致。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+- 最新正式版 V0.4.2 · main · `80e78026e95374724f72bf4a4a8eab7d3aaab48a`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943) 成功。
+- 当前开发 V0.5.0 · `dev/sequence-basics`。本次记录前的提交 `467d26ea8065bb0bc4c7ad273e3b02f6aa715c6a`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-basics` 交叉核对。
+- 本地全量验收通过。249/249 项单元、类型检查和生产构建通过，375/375 项浏览器测试通过。稳定性日志共 20540 帧，最大位移 0 CSS px。其中新增实验室矩阵的 44 组双引擎视口共 1827 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。手算七道例题。独立分数复算覆盖 346 组条件、8,266 行项值与前缀和、2,076 组反求。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 ## 接续顺序
 
@@ -22,17 +22,24 @@
 
 各版本使用独立分支。数列、立体几何和解析几何可分别在 dev/sequence-basics、dev/solid-geometry 和 dev/lines-circles 隔离准备。合并前同步已发布主线，按上述顺序执行全量验收、PR 检查、合并、部署与线上核验。阶段记录中的测试数字只对应实际运行范围，浏览器设备模拟不代表实体机。
 
+## 已发布版本验收记录
+
+各行只计一次正式构建的单元与浏览器用例，线上手机回归单列。所有手机结果均为浏览器模拟。
+
+| 版本 | 正式提交 | PR 与检查 | 单元 | 浏览器 | 本地逐帧记录与最大位移 | 发布与线上回归 |
+| --- | --- | --- | ---: | ---: | --- | --- |
+| 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
+
 ## 待集成的并行分支
 
 以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.5.0 | `dev/sequence-basics` | [`def6d2c686cedf6045191cc758a07b677eec16ca`](https://github.com/Hauleon1750/manhattan-2027/blob/def6d2c686cedf6045191cc758a07b677eec16ca/DEVELOPMENT_PROGRESS.md) |
 | 0.5.1 | `dev/sequence-methods` | [`b3d78be995fbc15e952805096bc37491cdd195e3`](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md) |
-| 0.6.0 | `dev/solid-geometry` | [`d274ddeee66b6e2a9496e5602c9445889f19c3a8`](https://github.com/Hauleon1750/manhattan-2027/blob/d274ddeee66b6e2a9496e5602c9445889f19c3a8/DEVELOPMENT_PROGRESS.md) |
-| 0.6.1 | `dev/spatial-sections` | [`7693a183406355c8f81ffa532ece668012433c90`](https://github.com/Hauleon1750/manhattan-2027/blob/7693a183406355c8f81ffa532ece668012433c90/DEVELOPMENT_PROGRESS.md) |
-| 0.6.2 | `dev/space-vectors` | [`c89a8ae3d3d44184d78b977284326cdadbaa9b18`](https://github.com/Hauleon1750/manhattan-2027/blob/c89a8ae3d3d44184d78b977284326cdadbaa9b18/DEVELOPMENT_PROGRESS.md) |
+| 0.6.0 | `dev/solid-geometry` | [`e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md) |
+| 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
 | 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
 | 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
 | 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
@@ -60,3 +67,14 @@
 - **0.4.2 · 记录修订版 WebKit 验收并核对八个后续实验室的远端检查点**（上一开发提交 `2f992908e9bb11697106868f52c2327782f52b6d`）修订版通过 229/229 项单元、类型检查和生产构建，WebKit 118/118 项通过，6,448 帧最大位移 0 CSS px，正执行 Chromium 手机与桌面回归。已核实其余八个实验室的独立开发分支。九个新实验室共准备 77 道例题，各自手算或独立复核的样本数另计，不并入自动化通过数量。下一步确认完整回归后创建 V0.4.2 PR。所有后续分支继续等待前一版本正式上线。
 
 - **0.4.2 · 记录 V0.4.2 本地全量验收和逐帧数据**（上一开发提交 `a07e4a6431027b6f706fce229211d97389ccce8e`）本地全量验收通过。229/229 项单元、类型检查和生产构建通过，352/352 项浏览器测试通过。稳定性日志共 21774 帧，最大位移 0 CSS px。其中新增实验室矩阵的 22 组双引擎视口共 921 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立按值域和严格不等式复核 11,060 种情形及七道例题，判词、交点数量与分类一致。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+
+
+### V0.5.0 · 数列基础与动态数列实验室
+
+- 接续 `dev/sequence-basics` 的专项开发提交 `def6d2c686cedf6045191cc758a07b677eec16ca`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/def6d2c686cedf6045191cc758a07b677eec16ca/DEVELOPMENT_PROGRESS.md)。
+
+- **0.5.0 · 为持续增长的全量浏览器测试保留足够的工作流时间**（上一开发提交 `4e9e914a8b3dce5a88a7d86a5b1f2f21df08b1aa`）V0.4.2 正式工作流的测试任务用时 782 秒。后续版本逐个叠加全部浏览器用例，将验收任务运行时限从 15 分钟调整到 45 分钟。测试、权限、部署、回滚步骤和 Pages 设置均未改动。V0.5.0 仍在开发，接下来核对数列的四个学习入口与逐帧记录。
+
+- **0.5.0 · 接入数列基础与动态数列实验室及逐帧验收，更新 V0.5.0 文档**（上一开发提交 `ab8982026c5693874830c2a5ff64d6be4cba6e2a`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 7/7 项通过，新图板双引擎 22 组视口共 910 帧，所有监测项意外变化均为 0 CSS px。首项和步长保留精确分数，支持反求与正负双解。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.5.0 · 记录 V0.5.0 本地全量验收和逐帧数据**（上一开发提交 `467d26ea8065bb0bc4c7ad273e3b02f6aa715c6a`）本地全量验收通过。249/249 项单元、类型检查和生产构建通过，375/375 项浏览器测试通过。稳定性日志共 20540 帧，最大位移 0 CSS px。其中新增实验室矩阵的 44 组双引擎视口共 1827 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。手算七道例题。独立分数复算覆盖 346 组条件、8,266 行项值与前缀和、2,076 组反求。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
