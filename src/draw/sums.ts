@@ -94,15 +94,46 @@ function tile(f: SumFrame, c: Cell) {
   return `<g data-cell="${c.row}-${c.column}" data-row="${c.row}" data-column="${c.column}" data-tone="${c.tone}" data-x="${x}" data-y="${y}">${box}${label(x, y + size * 0.33, c.label, color, size)}${strike}</g>`;
 }
 
+const cues = {
+  group: ["收集含 p 的一次项", "再收集同底数的幂"],
+  telescope: ["写出每项拆分后的负项", "保留没有搭档的边界项"],
+  shift: ["整行乘 q，接着右移一列", "同列用上行减下行"],
+  reverse: ["把上行按相反顺序重写", "检查各列的和是否相同"],
+  add: ["写出每一步减去的前项", "对照每一步增加的量"],
+  multiply: ["写出每一步所用的分母", "观察连乘后得到哪一项"],
+  construct: ["能否消去递推里的常数？", "再写回原数列的通项"],
+  recover: ["减去前面的累计和", "每一列留下一个单项"],
+};
 function ledger(f: SumFrame, p: Proof) {
   let out = "";
   for (let row = 0; row < 3; row++) {
     const cells = f.cells.filter(
       (c) => c.row === row && c.column >= f.first && c.column <= f.last,
     );
-    if (!cells.length) continue;
     const y = 4 + (row + 0.5) * f.rowHeight;
     out += label(22, y + 4, p.labels[row], "var(--muted)", 12);
+    if (!cells.length) {
+      const note =
+        p.labels[0] === "初值" ? ["无须递推", "直接取首项"] : cues[p.method];
+      out += line(
+        f.left,
+        y + f.rowHeight / 2 - 2,
+        f.width - 4,
+        y + f.rowHeight / 2 - 2,
+        "var(--border)",
+        1,
+        "3 3",
+      );
+      if (row > 0)
+        out += label(
+          (f.left + f.width) / 2,
+          y + 4,
+          note[row - 1],
+          "var(--muted)",
+          12,
+        );
+      continue;
+    }
     const shift = row === 1 && f.phase === "align" ? ' class="sum-shift"' : "";
     out += "<g" + shift + ">" + cells.map((c) => tile(f, c)).join("") + "</g>";
   }
