@@ -1,3 +1,4 @@
+import { commitSpaceFrame } from "../ui/space-frame.ts";
 import { plotSolid } from "../draw/solids.ts";
 import { solidsExamples } from "../lessons/solids.ts";
 import { camera3, type View3 } from "../math/space.ts";
@@ -108,6 +109,7 @@ export function mountSolids(root: HTMLElement, example?: string) {
       });
     },
     true,
+    commitSpaceFrame,
   );
 
   function playbackUI() {

@@ -594,3 +594,85 @@ test("立体几何 · 自由实验室重复进出，释放观察器、手势、�
       "，4 次挂载，待绘制帧、观察器及手势和全局监听均归零",
   );
 });
+
+test("立体几何 · 保留图板根节点，逐次比对模型、配球、展开和图层的完整图元", async ({
+  page,
+}) => {
+  await ready(page);
+  const result = await page.locator(".experiment").evaluate(async (root) => {
+    const plot = root.querySelector(".sl-plot");
+    const initial = plot.firstElementChild;
+    const native = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      "innerHTML",
+    );
+    let source = "",
+      checks = 0,
+      issue = "";
+    // Observe only markup emitted by the live renderer. Parse a second
+    // copy off-screen to verify every tag, attribute and text node.
+    Object.defineProperty(Element.prototype, "innerHTML", {
+      ...native,
+      set(value) {
+        if (typeof value === "string" && value.startsWith("<svg "))
+          source = value;
+        native.set.call(this, value);
+      },
+    });
+    const reference = document.createElement("template");
+    function compare(step) {
+      if (!source) throw Error("未捕获当前图形 " + step);
+      native.set.call(reference, source);
+      if (
+        !plot.firstElementChild.isEqualNode(reference.content.firstElementChild)
+      )
+        issue ||= step;
+      checks++;
+      source = "";
+    }
+    const buttons = (selector) =>
+      Array.from(root.querySelectorAll(selector + " button"));
+    try {
+      for (const [i, b] of buttons(".sl-choices").entries()) {
+        b.click();
+        compare("切换模型 " + i);
+        buttons(".sl-projection")[i % 2].click();
+        compare("切换投影 " + i);
+        for (const index of [1, 2]) {
+          buttons(".sl-relations")[index].click();
+          compare("配球 " + i + " " + index);
+        }
+        if (i !== 8) {
+          const progress = root.querySelector('[aria-label="展开进度"]');
+          for (const n of [31, 100, 0]) {
+            progress.value = String(n);
+            progress.dispatchEvent(new Event("input", { bubbles: true }));
+            compare("展开 " + i + " " + n);
+          }
+        }
+        for (const layer of buttons(".sl-layers")) {
+          layer.click();
+          compare("图层 " + i + " " + layer.textContent);
+        }
+      }
+      root.querySelector(".reset").click();
+      compare("重置");
+      const edge = plot.querySelector('[data-sp="visible"]');
+      plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      await new Promise(requestAnimationFrame);
+      compare("旋转");
+      return {
+        issue,
+        checks,
+        sameRoot: initial === plot.firstElementChild,
+        sameEdge: edge === plot.querySelector('[data-sp="visible"]'),
+      };
+    } finally {
+      Object.defineProperty(Element.prototype, "innerHTML", native);
+    }
+  });
+  expect(result.issue).toBe("");
+  expect(result.checks).toBe(89);
+  expect(result.sameRoot).toBe(true);
+  expect(result.sameEdge).toBe(true);
+});
