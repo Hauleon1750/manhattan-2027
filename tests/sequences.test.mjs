@@ -10,15 +10,15 @@ import {
   inverse,
 } from "../src/math/sequences.ts";
 
-const value = (s) => {
-  const a = parseTerm(String(s));
+const value = (s, field) => {
+  const a = parseTerm(String(s), field);
   assert.ok(a, String(s));
   return a;
 };
 const run = (kind, first, step, n) =>
   sequence(kind, value(first), value(step), n);
 const solve = (kind, mode, known, target, n) =>
-  inverse(kind, mode, value(known), value(target), n);
+  inverse(kind, mode, value(known), value(target, "target"), n);
 const terms = (s) => s.rows.map((r) => fractionText(r.term));
 const sums = (s) => s.rows.map((r) => fractionText(r.sum));
 const roots = (s) => s.solutions.map((r) => r.expression);
@@ -62,6 +62,8 @@ test("数列输入接受六位小数和整数分数，归一化符号并精确�
 });
 
 test("数列项数必须为正整数，非法参数不能输入计算引擎", () => {
+  assert.equal(parseTerm("1000000", "target").value, 1000000);
+  assert.equal(parseTerm("-1000000.000001", "target"), null);
   assert.equal(parseCount("1"), 1);
   assert.equal(parseCount(String(countLimit)), countLimit);
   for (const raw of [
