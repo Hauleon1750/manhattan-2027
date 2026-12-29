@@ -112,3 +112,14 @@ test("三维绘图 · 正侧俯视与透视，极端尺寸、内外接和所有�
     check(plotSolid(300, 200, s, camera3(), { net: 0.99999 }), 300, 200);
   }
 });
+
+test("三维绘图 · 配球球心与高度中点重合，点名不得与尺寸合写", () => {
+  const s = solveSolid("frustum", [4, 1, 4]);
+  const frame = plotSolid(375, 230, s, camera3(), {
+    pair: spherePartner(s, "inner"),
+    relation: "inner",
+  });
+  assert.match(frame, />S<\/text>/);
+  assert.match(frame, />h<\/text>/);
+  assert.doesNotMatch(frame, /S·h|h·S/);
+});

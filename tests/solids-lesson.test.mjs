@@ -44,8 +44,8 @@ test("立体几何教学 · 全部预设给出表面积和体积的依据，极�
         const data = solidLesson(s, mode);
         assert.match(data.areaRule, /^S = /);
         assert.match(data.volumeRule, /^V = /);
-        assert.equal(data.area, reading(s.area));
-        assert.equal(data.volume, reading(s.volume));
+        assert.equal(data.area.slice(2), reading(s.area).slice(2));
+        assert.equal(data.volume.slice(2), reading(s.volume).slice(2));
         for (const value of Object.values(data)) {
           assert.ok(value.length > 0);
           assert.doesNotMatch(value, /NaN|Infinity|undefined|≈ 0$/);
@@ -56,4 +56,22 @@ test("立体几何教学 · 全部预设给出表面积和体积的依据，极�
     }
   }
   assert.match(solidLesson(solveSolid("sphere", [3]), null).net, /不能/);
+});
+
+test("立体几何教学 · 等号只用于输入网格上的完整十进制结果", () => {
+  const decimal = solidLesson(solveSolid("cube", [1.2]), null);
+  assert.equal(decimal.volume, "= 1.728");
+  assert.equal(decimal.area, "= 8.64");
+  const pyramid = solidLesson(solveSolid("pyramid", [6, 4]), null);
+  assert.equal(pyramid.area, "= 96");
+  assert.equal(pyramid.volume, "= 48");
+  const small = solidLesson(solveSolid("cube", [0.000001]), null);
+  assert.equal(small.volume, "= 1×10⁻¹⁸");
+  const precise = solidLesson(solveSolid("cube", [99.999999]), null);
+  assert.match(precise.volume, /^≈/);
+  assert.match(solidLesson(solveSolid("pyramid", [4, 4]), null).volume, /^≈/);
+  assert.match(
+    solidLesson(solveSolid("cone", [100, 0.000001]), null).net,
+    /略小于 360/,
+  );
 });

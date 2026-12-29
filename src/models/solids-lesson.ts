@@ -21,6 +21,33 @@ function short(n: number) {
 }
 export const reading = (n: number) => "≈ " + short(n);
 
+// Only print '=' when exact arithmetic proves that every digit fits.
+// π or a radical, a recurring decimal, or a longer result keeps '≈'.
+function metric(s: Solid, area: boolean) {
+  const approximate = reading(area ? s.area : s.volume);
+  if (
+    !["cube", "box", "pyramid"].includes(s.id) ||
+    !s.dimensions.every((x) => Math.round(x * 1e6) / 1e6 === x)
+  )
+    return approximate;
+  const [a, b = a, c = a] = s.dimensions.map((x) =>
+    BigInt(Math.round(x * 1e6)),
+  );
+  let numerator: bigint;
+  if (s.id === "pyramid") {
+    if (area) {
+      const twiceSlant = BigInt(Math.round(2e6 * s.slant));
+      if (twiceSlant ** 2n !== 4n * b * b + a * a) return approximate;
+      numerator = a * (a + twiceSlant);
+    } else {
+      if ((a * a * b) % 3n !== 0n) return approximate;
+      numerator = (a * a * b) / 3n;
+    }
+  } else numerator = area ? 2n * (a * b + b * c + a * c) : a * b * c;
+  if (numerator.toString().replace(/0+$/, "").length > 8) return approximate;
+  return "= " + short(Number(numerator) / (area ? 1e12 : 1e18));
+}
+
 const rules = {
   cube: {
     scope:
@@ -170,10 +197,11 @@ export function solidLesson(s: Solid, mode: SphereRelation | null) {
   const data = rules[s.id];
   let net = data.net;
   if (s.id === "frustum" || s.id === "cone") {
+    const angle = (360 * radiusDifference(s.R, s.r)) / s.slant;
     net +=
-      " 圆心角 " +
-      reading((360 * radiusDifference(s.R, s.r)) / s.slant) +
-      "°。";
+      short(angle) === "360"
+        ? " 圆心角略小于 360°。"
+        : " 圆心角 " + reading(angle) + "°。";
   } else if (s.id === "cylinder")
     net += " 矩形长 " + reading(2 * Math.PI * s.R) + "。";
   const auxiliary =
@@ -185,8 +213,8 @@ export function solidLesson(s: Solid, mode: SphereRelation | null) {
     net,
     auxiliary,
     relation: comparison(s, mode),
-    area: reading(s.area),
-    volume: reading(s.volume),
+    area: metric(s, true),
+    volume: metric(s, false),
     first: extras.slice(0, 2).join(" "),
     second: extras.slice(2).join(" ") || "—",
   };

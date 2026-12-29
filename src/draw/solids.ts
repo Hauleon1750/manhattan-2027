@@ -178,7 +178,7 @@ function guides(p: Projector3, s: Solid, marks: Label3[]) {
   if (!s.mesh) return "";
   const { vertices: v } = s.mesh;
   const edge = (a: V3, b: V3, label: string, dashed = false, color = rust) => {
-    marks.push({ point: mean3([a, b]), text: label, color });
+    marks.push({ point: mean3([a, b]), text: label, color, dimension: true });
     return segment3(p, a, b, color, dashed ? 1.7 : 2.55, dashed ? "5 3" : "");
   };
   let result = "";
@@ -351,6 +351,7 @@ export function plotSolid(
         drawing += segment3(p, c, anchor, green, 2.2, "5 3");
         marks.push({
           point: mean3([c, anchor]),
+          dimension: true,
           text: s.id === "sphere" ? "R" : "ρ",
           color: green,
         });

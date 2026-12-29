@@ -183,6 +183,7 @@ export interface Label3 {
   point: V3;
   text: string;
   color?: string;
+  dimension?: boolean;
 }
 const escape = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -191,15 +192,25 @@ interface Tag3 {
   y: number;
   text: string;
   color: string;
+  dimension?: boolean;
 }
 export function labels3(p: Projector3, labels: readonly Label3[]) {
   const tags: Tag3[] = [];
   for (const tag of labels) {
     const { x, y } = p.project(tag.point);
     if (x < 0 || x > p.width || y < 0 || y > p.height) continue;
-    const same = tags.find((k) => Math.hypot(x - k.x, y - k.y) < 3);
+    const same =
+      !tag.dimension &&
+      tags.find((k) => !k.dimension && Math.hypot(x - k.x, y - k.y) < 3);
     if (same) same.text += "·" + tag.text;
-    else tags.push({ x, y, text: tag.text, color: tag.color ?? "var(--ink)" });
+    else
+      tags.push({
+        x,
+        y,
+        text: tag.text,
+        color: tag.color ?? "var(--ink)",
+        dimension: tag.dimension,
+      });
   }
   let text = "",
     leaders = "";
