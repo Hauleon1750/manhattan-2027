@@ -43,6 +43,20 @@ test("直线与圆 · 图板、五种方程、变号、输入撤销与重置", a
   await expect(status(page)).toContainText("相交");
   await expect(formula(page, 6)).toHaveText("3x − 4y − 5 = 0");
   await expect(read(page, "measure")).toContainText("7.745966692");
+  await update(page, {
+    Ax: 99.1,
+    Ay: 99,
+    Bx: 99.099999,
+    By: -100,
+    Cx: 99,
+    Cy: 99,
+    r: 0.1,
+  });
+  await expect(status(page)).toHaveText("相交 · 2 个交点");
+  expect(await read(page, "x").textContent()).not.toEqual(
+    await read(page, "y").textContent(),
+  );
+  await page.locator(".reset").click();
   await field(page, "Ax").fill("−6.123456");
   await expect(page.getByRole("slider", { name: "A 横坐标滑块" })).toHaveValue(
     "-6.123456",

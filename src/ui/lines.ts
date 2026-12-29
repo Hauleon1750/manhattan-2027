@@ -146,7 +146,7 @@ export const linesMarkup = `<section class="board lc-board">
     <h2>坐标与距离</h2>
     <div class="lc-metrics">${read("distance")}${read("measure")}</div>
     <dl class="lc-points">${["x", "y", "foot"].map((key, i) => "<div><dt>" + ["X", "Y", "H"][i] + "</dt><dd>" + read(key) + "</dd></div>").join("")}</dl>
-    <p class="hint">≈ 表示近似值，最多保留十位有效数字。位置关系按原值判断，极近的点在屏幕上可能重叠。</p>
+    <p class="hint">≈ 表示近似值，通常保留至多十位有效数字。交点极近时，坐标最多显示十四位有效数字，仍可能相同。应根据原式判断交点个数，不能根据图上重叠或近似读数判定相切。</p>
   </section>
   <section class="lc-part">
     <h2>方程对照</h2>

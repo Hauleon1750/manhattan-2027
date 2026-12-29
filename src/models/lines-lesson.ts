@@ -33,8 +33,8 @@ export function rounded(n: number, digits = 10) {
 }
 const approx = (n: number | null) =>
   n === null ? "—" : n === 0 ? "= 0" : "≈ " + rounded(n);
-const pair = (p?: Vec | null) =>
-  p ? "≈ (" + rounded(p.x) + ", " + rounded(p.y) + ")" : "—";
+const pair = (p?: Vec | null, digits = 10) =>
+  p ? "≈ (" + rounded(p.x, digits) + ", " + rounded(p.y, digits) + ")" : "—";
 const shifted = (letter: string, n: number) =>
   n
     ? "(" + letter + (n < 0 ? " + " : " − ") + exact(Math.abs(n)) + ")"
@@ -407,13 +407,22 @@ export function readLines(s: LinesState) {
           : "对每个切点 T，以 CT 为法向量，过 A 作直线。用一般式可保留竖直切线。",
       ];
   }
+  // Keep the familiar short readings unless they make two distinct points
+  // look identical. The algebraic intersection count never depends on text.
+  let digits = 10;
+  while (
+    points[1] &&
+    digits < 14 &&
+    pair(points[0], digits) === pair(points[1], digits)
+  )
+    digits++;
   return {
     status,
     metric,
     distance,
     measure,
-    x: pair(points[0]),
-    y: pair(points[1]),
+    x: pair(points[0], digits),
+    y: pair(points[1], digits),
     foot: pair(foot),
     formulas,
     proof,

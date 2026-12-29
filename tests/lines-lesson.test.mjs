@@ -105,3 +105,14 @@ test("直线与圆读数 · 模式边界和坐标极值不出现伪方程、失�
       );
     }
 });
+
+test("接近相切时，弦长很小但大于零，仍应区分两个交点的坐标", () => {
+  const s = read("lineCircle", {
+    ab: [99.1, 99, 99.099999, -100],
+    c: [99, 99, 0.01],
+  });
+  assert.equal(s.status, "相交 · 2 个交点");
+  assert.notEqual(s.x, s.y);
+  assert.ok([s.x, s.y].includes("≈ (99.1, 99)"));
+  assert.match(s.x + s.y, /98\.99999999/);
+});
