@@ -17,11 +17,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail, .cx-editors, .cx-power, .cx-dial, .cx-cycle, .cx-stepper, .cx-detail, .cx-ops, .cx-samples, .dt-board .toolbar, .dt-board button, .dt-panel button, .dt-panel input, .dt-part, .dt-table, .dt-slopes, .dt-approach, .dt-board .readout, .dt-panel .readout, .dt-data > div",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail, .cx-editors, .cx-power, .cx-dial, .cx-cycle, .cx-stepper, .cx-detail, .cx-ops, .cx-samples, .dt-board .toolbar, .dt-board button, .dt-panel button, .dt-panel input, .dt-part, .dt-table, .dt-slopes, .dt-approach, .dt-board .readout, .dt-panel .readout, .dt-data > div, .ex-board .toolbar, .ex-board button, .ex-panel button, .ex-panel input[type=text], .ex-board .readout, .ex-panel .readout, .ex-legend, .ex-values, .ex-facts, .ex-part, .ex-table, .ex-panel .coeff-note",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td, .vector-board button, .vector-panel button, .vector-panel .coeff label, .v-solution, .v-detail, .dt-panel button, .dt-board button, .dt-panel .coeff label",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td, .vector-board button, .vector-panel button, .vector-panel .coeff label, .v-solution, .v-detail, .dt-panel button, .dt-board button, .dt-panel .coeff label, .ex-panel button, .ex-board button, .ex-table th, .ex-table td, .ex-panel .coeff label",
       );
       const positions = () => [
         scrollX,
@@ -1419,6 +1419,141 @@ test("导数 · 曲线双点拖动、重合后分离、左右趋近和暂停恢�
         await expect(page.locator(".dt-secant")).toHaveCount(0);
         await input(page, dtFields, [1, 0.000001]);
         await expect(dtRead(page, "secant")).toHaveText("= 2.000001");
+      }),
+    ];
+  });
+});
+
+const exFields = ".ex-panel .coeff input[type=text]";
+
+test("导数应用 · 四个滑块连续往返，单调区间、候选点数和图板尺寸逐帧稳定", async ({
+  page,
+}) => {
+  await layouts(page, "extrema", async () => {
+    const sliders = page.locator(".ex-panel input[type=range]");
+    await expect(sliders).toHaveCount(4);
+    await dtClick(page, ".ex-presets button", 2);
+    const results = [];
+    for (const i of [0, 1, 2, 3]) {
+      await input(page, exFields, [2, 0, -2, 2]);
+      results.push(await drag(page, sliders.nth(i)));
+    }
+    return results;
+  });
+});
+
+test("导数应用 · 双图拖动、图层切换、精确根与两张表的长式和边界状态逐帧稳定", async ({
+  page,
+}, info) => {
+  await layouts(page, "extrema", async () => {
+    await positionBoard(page);
+    const abscissa = page.locator("#num-x");
+    const choose = (i) => dtClick(page, ".ex-presets button", i);
+    const mode = (i) => dtClick(page, ".ex-views .segments button", i);
+    return [
+      await measure(page, async () => {
+        for (const i of [0, 1]) {
+          const mark = page.locator('.ex-probe[data-row="' + i + '"]');
+          const r = await mark.boundingBox();
+          const old = await abscissa.inputValue();
+          await moveVertex(
+            page,
+            { x: r.x + r.width / 2, y: r.y + r.height / 2 },
+            i ? 33 : -38,
+            i ? -3 : 3,
+            info.project.name === "android",
+          );
+          await expect(abscissa).not.toHaveValue(old);
+        }
+        for (const i of [2, 1, 0]) {
+          await mode(i);
+          await expect(page.locator(".ex-layer")).toHaveCount(i === 0 ? 2 : 1);
+        }
+      }),
+      await measure(page, async () => {
+        for (const [i, sets] of [
+          [
+            0,
+            [
+              [-3.999999, 0.000001, -3.999999, 3.999999],
+              [0.000001, 4, -4, 4],
+              [0, -4, 2, 2],
+            ],
+          ],
+          [
+            1,
+            [
+              [3.999999, -3.999999, -3.999999, 3.999999],
+              [0, 0, -2, 2],
+              [-0.000001, -0.000001, 4, -4],
+            ],
+          ],
+          [
+            2,
+            [
+              [3.999999, -3.999999, -3.999999, 3.999999],
+              [2, 0, -2, 2],
+              [0.000001, 0, -0.001001, -0.000999],
+              [0, 0, 0, 0],
+            ],
+          ],
+          [
+            3,
+            [
+              [-3.999999, 0, -3.999999, 3.999999],
+              [0, 0.000001, 0, 1],
+            ],
+          ],
+          [
+            4,
+            [
+              [-3.999999, 3.999999, -3.999999, 3.999999],
+              [1, 0, 0.000001, -0.000001],
+            ],
+          ],
+          [
+            5,
+            [
+              [0.333333, 0.000001, -3.999999, 3.999999],
+              [3, -0.000001, -4, 0],
+              [1, 1, 0.999999, 1.000001],
+            ],
+          ],
+          [
+            6,
+            [
+              [-3.999999, -0.000001, 3.999999, -3.999999],
+              [0, 0, -4, 4],
+            ],
+          ],
+          [
+            7,
+            [
+              [-3.999999, -3.999999, -3.999999, 3.999999],
+              [3.333333, 3.333333, -3.999999, 3.999999],
+            ],
+          ],
+        ]) {
+          await choose(i);
+          for (const values of sets) {
+            await input(page, exFields, values);
+            await expect(page.locator(".ex-panel .error")).toBeEmpty();
+            if (i === 2 && values[0] === 2) {
+              await expect(
+                page.locator(".ex-signs tbody tr:visible"),
+              ).toHaveCount(7);
+              await expect(
+                page.locator(".ex-comparisons tbody tr:visible"),
+              ).toHaveCount(5);
+            }
+            if (values[0] !== 0) await dtClick(page, ".ex-locate");
+          }
+        }
+        await input(page, exFields, ["-", "4.000001", "-", "-"]);
+        await expect(page.locator(".ex-panel .error")).toContainText(
+          "a、x、u、v 输入无效",
+        );
+        await dtClick(page, ".ex-board .reset");
       }),
     ];
   });
