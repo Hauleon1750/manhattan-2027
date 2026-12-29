@@ -96,7 +96,7 @@ export const extremaMarkup = `<section class="board ex-board">
   </section>
   <section class="ex-part ex-range">
     <h2>二　闭区间最值</h2>
-    <p class="hint">用 u、v 指定两个端点，先取闭区间与定义域的交集。参数均限 ±4，可输入六位小数。</p>
+    <p class="hint readout" id="ex-range-help">用 u、v 指定两个端点，先取闭区间与定义域的交集。参数均限 ±4，可输入六位小数。</p>
     ${parameterInputs(defaults.slice(2), "uv", undefined, parameterRules)}
     <dl class="ex-facts">${fact("指定区间", "range")}${fact("有效范围", "scope")}</dl>
     ${table("comparisons", "最值候选点比较表", ["来源", "x", "f(x)", "比较"], 5)}

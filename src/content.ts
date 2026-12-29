@@ -566,6 +566,7 @@ export const extremaExamples = [
   {
     title: "按参数讨论三次函数的单调性",
     model: "extrema",
+    example: "1",
     family: "cubic",
     values: [1, -1, -2, 2],
     steps: [
@@ -578,6 +579,7 @@ export const extremaExamples = [
   {
     title: "比较五个候选点，写全最值取点",
     model: "extrema",
+    example: "2",
     family: "quartic",
     values: [2, 0, -2, 2],
     steps: [
@@ -590,6 +592,7 @@ export const extremaExamples = [
   {
     title: "先查对数定义域，再比较端点与驻点",
     model: "extrema",
+    example: "3",
     family: "log",
     values: [0.5, 2, 1, 4],
     steps: [

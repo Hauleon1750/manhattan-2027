@@ -3878,6 +3878,9 @@ dd {
   overflow: hidden;
   user-select: none;
 }
+.ex-probe + circle {
+  pointer-events: none;
+}
 .ex-plot text {
   paint-order: stroke;
   stroke: var(--paper);
@@ -4003,6 +4006,13 @@ dd {
 }
 .ex-panel .hint {
   color: var(--muted);
+}
+.ex-panel #ex-range-help {
+  font-size: 0.89rem;
+  --lines: 3;
+}
+.ex-panel .ex-warning {
+  color: var(--rust);
 }
 .ex-part {
   border-top: 1px solid var(--border);

@@ -26,9 +26,9 @@ function fill(table: HTMLTableElement, rows: TableRow[]) {
   Array.from(body.rows).forEach((tr, i) => {
     const row = rows[i];
     tr.hidden = !row;
+    tr.classList.toggle("ex-active", !!row?.active);
     if (!row) return;
     tr.dataset.tone = row.tone;
-    tr.classList.toggle("ex-active", row.active);
     row.cells.forEach((s, j) => write(tr.cells[j], s));
   });
 }
@@ -50,7 +50,7 @@ export const extrema: Model = {
       p,
     );
   },
-  mount(root) {
+  mount(root, example) {
     root.innerHTML = extremaMarkup;
     const find = (selector: string) =>
       root.querySelector<HTMLElement>(selector)!;
@@ -63,12 +63,15 @@ export const extrema: Model = {
     const data = Array.from(root.querySelectorAll<HTMLElement>("[data-ex]"));
     const signs = root.querySelector<HTMLTableElement>(".ex-signs")!,
       comparisons = root.querySelector<HTMLTableElement>(".ex-comparisons")!;
+    const rangeHelp = find("#ex-range-help");
+    const rangeHint = rangeHelp.textContent!;
     const labels = ["参数 a", "观察点 x", "端点 u", "端点 v"];
     root.querySelectorAll(".coeff").forEach((row, i) => {
       const label = labels[i],
         field = row.querySelector<HTMLInputElement>("input[type=text]")!;
       field.setAttribute("aria-label", label);
       field.dataset.symbol = label.at(-1);
+      if (i >= 2) field.setAttribute("aria-describedby", rangeHelp.id);
       row
         .querySelector("input[type=range]")!
         .setAttribute("aria-label", label + "滑块");
@@ -146,6 +149,19 @@ export const extrema: Model = {
         button.setAttribute("aria-pressed", String(mode === views[i])),
       );
       locate.disabled = !available().length;
+      const invalidEnds = Array.from(
+        root.querySelectorAll<HTMLInputElement>(
+          '.ex-range input[aria-invalid="true"]',
+        ),
+        (field) => field.dataset.symbol,
+      ).join("、");
+      rangeHelp.classList.toggle("ex-warning", !!invalidEnds);
+      write(
+        rangeHelp,
+        invalidEnds
+          ? invalidEnds + " 输入无效。限 ±4，最多六位小数。保留上次有效端点。"
+          : rangeHint,
+      );
       fill(signs, result.signs);
       fill(
         comparisons,
@@ -196,26 +212,29 @@ export const extrema: Model = {
     // In the free lab supply the selected solution next to its button.
     const solutions =
       root.parentElement!.querySelectorAll<HTMLDetailsElement>(".lesson");
+    function loadExample(i: number) {
+      const demo = extremaExamples[i];
+      mode = "both";
+      choose(demo.family, demo.values);
+      if (solutions[i]) solutions[i].open = true;
+      else {
+        const box = find(".ex-solution");
+        box.hidden = false;
+        const heading = document.createElement("h3"),
+          list = document.createElement("ol");
+        heading.textContent = demo.title;
+        for (const text of demo.steps) {
+          const li = document.createElement("li");
+          li.textContent = text;
+          list.append(li);
+        }
+        box.replaceChildren(heading, list);
+      }
+    }
     buttons("[data-demo]").forEach(
       (button, i) =>
         (button.onclick = () => {
-          const demo = extremaExamples[i];
-          mode = "both";
-          choose(demo.family, demo.values);
-          if (solutions[i]) solutions[i].open = true;
-          else {
-            const box = find(".ex-solution");
-            box.hidden = false;
-            const heading = document.createElement("h3"),
-              list = document.createElement("ol");
-            heading.textContent = demo.title;
-            for (const text of demo.steps) {
-              const li = document.createElement("li");
-              li.textContent = text;
-              list.append(li);
-            }
-            box.replaceChildren(heading, list);
-          }
+          loadExample(i);
           root.scrollIntoView({ block: "start" });
         }),
     );
@@ -228,12 +247,17 @@ export const extrema: Model = {
       const xAt = (ev: PointerEvent) =>
         new DOMPoint(ev.clientX, ev.clientY).matrixTransform(matrix).x;
       const begin = xAt(e);
-      const offset =
-        Math.abs(begin - start.X(p.x)) < 12 ? start.X(p.x) - begin : 0;
+      const onGuide = Math.abs(begin - start.X(p.x)) < 12;
+      const offset = onGuide ? start.X(p.x) - begin : 0;
+      let moved = false;
       drag = {
         pointer: e.pointerId,
         extent: start.extent,
         move(ev) {
+          // A tap on a precise observation must not round it or snap to
+          // a nearby critical point until the user actually drags.
+          if (onGuide && !moved && Math.abs(ev.clientX - e.clientX) < 2) return;
+          moved = true;
           const px = xAt(ev) + offset;
           const limit = Math.min(4, (start.width / 2 - 8) / start.sx);
           const raw = Math.max(-limit, Math.min(limit, start.inverse(px)));
@@ -270,7 +294,11 @@ export const extrema: Model = {
         plot.render();
       }
     };
-    render();
+    const selected = extremaExamples.findIndex(
+      (demo) => demo.example === example,
+    );
+    if (selected >= 0) loadExample(selected);
+    else render();
     return () => {
       cancel();
       plot.dispose();

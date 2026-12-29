@@ -1,4 +1,4 @@
-export type Mount = (root: HTMLElement) => void | (() => void);
+export type Mount = (root: HTMLElement, example?: string) => void | (() => void);
 export interface Model {
   id: string;
   title: string;

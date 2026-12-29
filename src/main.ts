@@ -82,21 +82,21 @@ function library() {
   return methods
     .map(
       (m) =>
-        `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol><a href="#${m.model}">${icon("play")}用实验验证</a></details>`,
+        `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol><a href="#${m.model}${"example" in m ? "?example=" + m.example : ""}">${icon("play")}用实验验证</a></details>`,
     )
     .join("");
 }
 const intro = (title: string, desc: string) =>
   `<div class="intro"><h1>${title}</h1><p>${desc}</p></div>`;
 let dispose: (() => void) | void;
-function mount(m: Model) {
+function mount(m: Model, example?: string) {
   dispose?.();
-  dispose = m.mount(main.querySelector(".experiment")!);
+  dispose = m.mount(main.querySelector(".experiment")!, example);
 }
 function route() {
   dispose?.();
   dispose = undefined;
-  const hash = location.hash.slice(1);
+  const [hash, example] = location.hash.slice(1).split("?example=");
   const model = models.find((m) => m.id === hash);
   const active = model ? "models" : (pages.find((p) => p === hash) ?? "home");
   for (const a of nav.querySelectorAll("a")) {
@@ -114,7 +114,7 @@ function route() {
             `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol></details>`,
         )
         .join("");
-    mount(model);
+    mount(model, example);
   } else if (active === "home") {
     main.innerHTML =
       hero +

@@ -4234,12 +4234,21 @@ test("导数应用 · 知识目录、模型工厂、方法库与自由实验室�
   await page.goto("./#methods");
   const demos = page
     .locator(".lesson")
-    .filter({ has: page.locator('a[href="#extrema"]') });
+    .filter({ has: page.locator('a[href^="#extrema?example="]') });
   await expect(demos).toHaveCount(3);
   await action(demos.nth(1).locator("summary"), info);
   await expect(demos.nth(1).locator("li")).toHaveCount(4);
   await action(demos.nth(1).locator("a"), info);
   await expect(page.locator("h1")).toHaveText(extremaTitle);
+  await expect(page.locator("#num-a")).toHaveValue("2");
+  await expect(page.locator('[data-ex="formula"]')).toHaveText(
+    "f(x) = x⁴ − 4x²",
+  );
+  await expect(page.locator(".lesson[open] summary")).toHaveText(
+    "比较五个候选点，写全最值取点",
+  );
+  await page.reload();
+  await expect(page.locator('[data-ex="max"]')).toHaveText("= 0，x = −2、0、2");
   await page.goto("./#lab");
   const lab = page.getByRole("button", { name: extremaTitle });
   await action(lab, info);
@@ -4359,11 +4368,16 @@ test("导数应用 · 精确分数与六位小数区分，二次降次、窗外�
   page,
 }, info) => {
   const { read, field, press, locate, set } = await openExtrema(page, info);
+  await set("x", 2);
   await press("二次");
+  await expect(page.locator(".ex-signs .ex-active")).toHaveCount(1);
   await set("a", 3);
   await set("x", 0.333333);
   await expect(read("slope")).not.toHaveText("= 0");
   await expect(read("notice")).toContainText("递减");
+  await action(page.locator(".ex-probe").first(), info);
+  await expect(field("x")).toHaveValue("0.333333");
+  await expect(read("slope")).not.toHaveText("= 0");
   await locate();
   await expect(field("x")).toHaveValue("1/3");
   await expect(read("slope")).toHaveText("= 0");
@@ -4441,7 +4455,12 @@ test("导数应用 · 对数定义域裁剪、空集、左右端点换序与指�
   await expect(read("rule")).toHaveText("f′(x) = 1/x − 0.5");
   await expect(read("max")).toHaveText(/，x = 2$/);
   await expect(read("min")).toHaveText(/，x = 4$/);
+  await set("u", 4.000001);
+  await expect(page.locator("#num-u")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#ex-range-help")).toContainText("u 输入无效");
+  await expect(read("scope")).toHaveText("[1, 4]");
   await interval(4, -2);
+  await expect(page.locator("#ex-range-help")).not.toContainText("无效");
   await expect(read("reason")).toContainText("排序");
   await expect(read("scope")).toHaveText("(0, 4]");
   await expect(read("min")).toContainText("无下界");
