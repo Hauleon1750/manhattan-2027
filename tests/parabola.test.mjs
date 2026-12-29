@@ -242,9 +242,10 @@ test("抛物线综合 · 焦点弦定值与最值覆盖四开口，p 为百万�
 test("抛物线综合 · 以水平或竖直开口为基础，截距正负与开口反向同步", () => {
   const scenarios = [
     ["right", 2, false, "<", 0.5],
-    ["left", 2, false, "<", -0.5],
+    // For y²=−4x, (kx+n)²+4x=0 gives Δ=16(1+kn).
+    ["left", 2, false, ">", -0.5],
     ["right", -2, false, ">", -0.5],
-    ["left", -2, false, ">", 0.5],
+    ["left", -2, false, "<", 0.5],
     ["up", 2, false, ">", -4],
     ["down", 2, false, "<", 4],
     ["right", 0, true, ">", 0],
