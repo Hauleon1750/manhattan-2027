@@ -497,3 +497,44 @@ test("求和与递推 · 320 像素、横竖屏与深浅主题下长分数、双
   await expect(plot.locator(".sum-point")).toHaveCount(1);
   await checkLayout(page);
 });
+
+test("求和与递推 · 宽数字字体下两位步数、八字标题和列号同屏可读", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const { read, edit } = await open(page, info);
+  const strip = page.locator(".sum-position");
+  const widths = async () =>
+    strip.evaluate(async (node) => {
+      await document.fonts.ready;
+      return [...node.children].map((box) => ({
+        text: box.textContent,
+        width: box.clientWidth,
+        height: box.clientHeight,
+        overflow: Math.max(
+          box.scrollWidth - box.clientWidth,
+          box.scrollHeight - box.clientHeight,
+        ),
+      }));
+    });
+  for (const family of ['"DejaVu Serif", serif', "monospace"]) {
+    await strip.evaluate(
+      (el, font) => el.style.setProperty("--serif", font),
+      family,
+    );
+    await edit("n", 16);
+    await edit("progress", 14);
+    await expect(read("position")).toHaveText("14/23 步");
+    await expect(read("window")).toHaveText("列10–12/17");
+    const first = await widths();
+    await edit("progress", 3);
+    await expect(read("title")).toHaveText("将第二行右移一列");
+    const second = await widths();
+    expect(
+      [first, second].flat().filter((r) => r.overflow > 1),
+      family,
+    ).toEqual([]);
+    const sizes = (list) => list.map(({ width, height }) => [width, height]);
+    expect(sizes(second)).toEqual(sizes(first));
+  }
+});
