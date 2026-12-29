@@ -676,3 +676,31 @@ test("立体几何 · 保留图板根节点，逐次比对模型、配球、展�
   expect(result.sameRoot).toBe(true);
   expect(result.sameEdge).toBe(true);
 });
+
+test("立体几何 · 平板竖屏将棱长滑块居中后可触及整行", async ({ page }) => {
+  await ready(page);
+  const field = page.locator(".sl-dimensions input[type=range]").first();
+  for (const [width, height] of [
+    [621, 700],
+    [768, 880],
+    [768, 881],
+    [768, 1024],
+    [840, 1120],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const misses = await field.evaluate(async (el) => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      const r = el.getBoundingClientRect();
+      scrollBy(0, r.y + r.height / 2 - innerHeight / 2);
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const b = el.getBoundingClientRect();
+      const x = b.left + b.width / 2;
+      return [b.top + 1, b.top + b.height / 2, b.bottom - 1].filter(
+        (y) => document.elementFromPoint(x, y) !== el,
+      );
+    });
+    expect(misses, width + "×" + height).toEqual([]);
+  }
+});

@@ -323,6 +323,20 @@
     padding: 12px;
   }
 }
+/* In the single-column tablet layout, a focused control can land
+   halfway down the viewport. Keep its full touch target accessible. */
+@media (min-width: 621px) and (max-width: 840px) and (min-height: 700px) {
+  .sl-board {
+    padding-block: 8px;
+  }
+  .sl-board .sl-plot {
+    height: clamp(148px, calc(50svh - 206px), 314px);
+    margin-block: 4px;
+  }
+  .sl-views .segments {
+    margin-block: 4px;
+  }
+}
 @media (max-height: 490px) and (orientation: landscape) {
   .sl-board .sl-plot {
     height: clamp(146px, calc(100svh - 202px), 268px);

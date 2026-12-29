@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.5.1 · main · `6d6e32b25fac6de69ac863497ea4760c57c55617`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331) 成功。
-- 当前开发 V0.6.0 · `dev/solid-geometry`。本次记录前的提交 `e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/solid-geometry` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.6.0 · `dev/solid-geometry`。本次记录前的提交 `2dadaf4887caa06c356837e56b729bfca4571ba4`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/solid-geometry` 交叉核对。
+- 逐帧检查在 768×1024 复现吸顶图板遮住已滚至屏幕中央的滑块。压缩 621 至 840 像素平板的图板间距，按视口高度给三维图板定上限。追加五个平板尺寸、每行上中下三点的可触性断言。生产构建和 5 项针对性检查通过，下一步核对四个学习入口，运行全站测试。
 
 ## 接续顺序
 
@@ -31,6 +31,18 @@
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
 | 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
+| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -84,3 +96,5 @@
 ### V0.6.0 · 立体几何基础与三维实验室
 
 - 接续 `dev/solid-geometry` 的专项开发提交 `e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md)。
+
+- **0.6.0 · 保证平板竖屏的三维图板不遮挡居中操作的滑块**（上一开发提交 `2dadaf4887caa06c356837e56b729bfca4571ba4`）逐帧检查在 768×1024 复现吸顶图板遮住已滚至屏幕中央的滑块。压缩 621 至 840 像素平板的图板间距，按视口高度给三维图板定上限。追加五个平板尺寸、每行上中下三点的可触性断言。生产构建和 5 项针对性检查通过，下一步核对四个学习入口，运行全站测试。
