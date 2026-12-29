@@ -94,7 +94,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     await fit(page);
     if (route === "catalog") {
       await expect(page.locator(".chapter")).toHaveCount(10);
-      await expect(page.getByText("待开发")).toHaveCount(5);
+      await expect(page.getByText("待开发")).toHaveCount(4);
       await action(page.locator("summary").first(), info);
       await expect(page.locator(".links a").first()).toBeVisible();
     }
@@ -131,6 +131,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "vectors",
     "dot-product",
     "complex",
+    "sequences",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -152,6 +153,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "vectors",
         "dot-product",
         "complex",
+        "sequences",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -623,6 +625,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "vectors",
       "dot-product",
       "complex",
+      "sequences",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -645,10 +648,18 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           vectors: "平面向量基础与线性运算实验室",
           "dot-product": "平面向量数量积、夹角与投影实验室",
           complex: "复数与复平面实验室",
+          sequences: "数列基础与动态数列实验室",
           catalog: "知识目录",
         }[id],
       );
       await fit(page);
+      if (id === "sequences") {
+        await expect(page.locator(".plot svg").first()).toBeVisible();
+        // Mount every optional list entry before measuring every touch target.
+        await page.locator("#seq-count").fill("32");
+        await expect(page.locator(".seq-list button:visible")).toHaveCount(32);
+        await fit(page);
+      }
       const bad = await page
         .locator("nav a,main button,main input,.set-guide summary")
         .evaluateAll((elements) =>
