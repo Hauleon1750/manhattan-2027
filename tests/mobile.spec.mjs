@@ -4186,3 +4186,316 @@ test("导数 · 各预设的刻度、点名和增量不重叠，图板边缘不�
     expect(issues, w + "×" + h).toEqual([]);
   }
 });
+
+const extremaTitle = "导数与函数的单调性、极值及最值实验室";
+async function openExtrema(page, info) {
+  await page.goto("./#extrema");
+  await positionBoard(page);
+  const read = (key) => page.locator('[data-ex="' + key + '"]');
+  const field = (key) => page.locator("#num-" + key);
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  const set = async (key, n) => field(key).fill(String(n));
+  const interval = async (u, v) => {
+    await set("u", u);
+    await set("v", v);
+  };
+  const locate = () => press("定位下一个分界点");
+  const active = page.locator(".ex-signs .ex-active td");
+  const candidates = page.locator(".ex-comparisons tbody tr:visible");
+  return { read, field, press, set, interval, locate, active, candidates };
+}
+
+test("导数应用 · 知识目录、模型工厂、方法库与自由实验室使用同一份例题和预设", async ({
+  page,
+}, info) => {
+  await page.goto("./#catalog");
+  const chapter = page
+    .locator("details")
+    .filter({ has: page.locator('a[href="#extrema"]') });
+  await expect(chapter.locator("summary")).toContainText("2 个实验");
+  await action(chapter.locator("summary"), info);
+  await action(chapter.locator('a[href="#extrema"]'), info);
+  await expect(page.locator("h1")).toHaveText(extremaTitle);
+  await expect(page.locator(".crumb")).toContainText("第三章 · 第二节");
+  await expect(page.locator(".lesson")).toHaveCount(3);
+  await expect(page.locator(".ex-part .set-guide summary")).toHaveCount(4);
+  await expect(page.locator("footer span")).toHaveText("V0.4.1");
+  await page.goto("./#models");
+  const card = page.locator('.card[href="#extrema"]');
+  await expect(card.locator(".ex-layer")).toHaveCount(2);
+  await action(card, info);
+  await expect(page.locator(".ex-presets button")).toHaveCount(8);
+  await checkPanelAccess(
+    page,
+    info,
+    ".ex-presets button,.ex-panel > .coeffs input,.ex-panel > .coeffs button,.ex-views button",
+  );
+  await page.goto("./#methods");
+  const demos = page
+    .locator(".lesson")
+    .filter({ has: page.locator('a[href="#extrema"]') });
+  await expect(demos).toHaveCount(3);
+  await action(demos.nth(1).locator("summary"), info);
+  await expect(demos.nth(1).locator("li")).toHaveCount(4);
+  await action(demos.nth(1).locator("a"), info);
+  await expect(page.locator("h1")).toHaveText(extremaTitle);
+  await page.goto("./#lab");
+  const lab = page.getByRole("button", { name: extremaTitle });
+  await action(lab, info);
+  await action(page.locator("[data-demo='2']"), info);
+  await expect(page.locator(".ex-solution li")).toHaveCount(4);
+  await expect(page.locator("#num-a")).toHaveValue("0.5");
+  await action(page.getByRole("button", { name: derivativeTitle }), info);
+  await expect(page.locator(".dt-plot svg")).toBeVisible();
+  await action(lab, info);
+  await expect(page.locator("#num-a")).toHaveValue("1");
+  await expect(page.locator(".ex-solution")).toBeHidden();
+  await fit(page);
+});
+
+test("导数应用 · 两图共用横坐标，拖动任一观察点或切换图层时公式和符号行联动", async ({
+  page,
+}, info) => {
+  const { read, press, field, active } = await openExtrema(page, info);
+  const probe = page.locator(".ex-plot .ex-probe");
+  await expect(page.locator(".ex-plot svg")).toHaveAccessibleName(
+    /上图原函数，下图导函数，共用横坐标/,
+  );
+  await expect(probe).toHaveCount(2);
+  await expect(read("y")).toHaveText("= −1.375");
+  await expect(read("slope")).toHaveText("= −2.25");
+  await expect(active).toHaveText(["(−1, 1)", "−", "↘ 递减"]);
+  for (const i of [0, 1]) {
+    const from = await probe.nth(i).boundingBox();
+    const to = await page
+      .locator(
+        '.ex-layer[data-layer="' +
+          i +
+          '"] .ex-critical[data-role="' +
+          (i ? "peak" : "valley") +
+          '"] circle',
+      )
+      .boundingBox();
+    const point = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
+    await moveVertex(
+      page,
+      point,
+      to.x + to.width / 2 - point.x,
+      0,
+      info.project.name === "android",
+    );
+    await expect(field("x")).toHaveValue(i ? "-1" : "1");
+    await expect(read("y")).toHaveText(i ? "= 2" : "= −2");
+    await expect(read("slope")).toHaveText("= 0");
+    await expect(active.last()).toHaveText(i ? "极大值 = 2" : "极小值 = −2");
+    const xs = await probe.evaluateAll((nodes) =>
+      nodes.map((n) => n.getBoundingClientRect().x),
+    );
+    expect(Math.abs(xs[0] - xs[1])).toBeLessThan(0.1);
+  }
+  await press("原函数");
+  await expect(probe).toHaveCount(1);
+  await expect(probe).toHaveAttribute("data-row", "0");
+  await press("导函数");
+  await expect(probe).toHaveAttribute("data-row", "1");
+  await press("双图联动");
+  await expect(probe).toHaveCount(2);
+  await expect(read("x")).toHaveText("−1");
+  await shot(page, info, "extrema");
+});
+
+test("导数应用 · 三次二重根不变号、四次三重根变号，五个候选点和并列最值完整列出", async ({
+  page,
+}, info) => {
+  const { read, field, press, set, active, candidates } = await openExtrema(
+    page,
+    info,
+  );
+  await action(page.locator('[data-demo="0"]'), info);
+  await expect(page.locator(".lesson").first()).toHaveAttribute("open", "");
+  await expect(read("max")).toHaveText("= 2，x = −1、2");
+  await expect(read("min")).toHaveText("= −2，x = −2、1");
+  await set("x", 0);
+  await page.getByRole("slider", { name: "参数 a滑块" }).fill("0");
+  await expect(read("roots")).toHaveText("0（二重）");
+  await expect(active).toHaveText(["0", "0", "非极值驻点"]);
+  await expect(read("increasing")).toHaveText("ℝ");
+  await expect(read("decreasing")).toHaveText("无");
+  await set("a", -1);
+  await expect(read("roots")).toHaveText("无");
+  await expect(page.locator(".ex-locate")).toBeDisabled();
+  await action(page.locator('[data-demo="1"]'), info);
+  await expect(field("a")).toHaveValue("2");
+  await expect(candidates.locator("td:nth-child(2)")).toHaveText([
+    "−2",
+    "−√2",
+    "0",
+    "√2",
+    "2",
+  ]);
+  await expect(candidates.locator("td:last-child")).toHaveText([
+    "最大",
+    "最小",
+    "最大",
+    "最小",
+    "最大",
+  ]);
+  await expect(read("max")).toHaveText("= 0，x = −2、0、2");
+  await expect(read("min")).toHaveText("= −4，x = −√2、√2");
+  await press("定位下一个分界点");
+  await expect(field("x")).toHaveValue("√2");
+  await expect(read("slope")).toHaveText("= 0");
+  await press("观察点 x变号");
+  await expect(read("x")).toHaveText("−√2");
+  await set("a", 0);
+  await expect(field("x")).toHaveValue("-1.414214");
+  await set("x", 0);
+  await expect(read("roots")).toHaveText("0（三重）");
+  await expect(active).toHaveText(["0", "0", "极小值 = 0"]);
+});
+
+test("导数应用 · 精确分数与六位小数区分，二次降次、窗外零点、编辑错误和重置", async ({
+  page,
+}, info) => {
+  const { read, field, press, locate, set } = await openExtrema(page, info);
+  await press("二次");
+  await set("a", 3);
+  await set("x", 0.333333);
+  await expect(read("slope")).not.toHaveText("= 0");
+  await expect(read("notice")).toContainText("递减");
+  await locate();
+  await expect(field("x")).toHaveValue("1/3");
+  await expect(read("slope")).toHaveText("= 0");
+  await expect(read("min")).toHaveText("= −1/3，x = 1/3");
+  await set("a", 0.000001);
+  await expect(read("roots")).toHaveText("1000000");
+  await expect(read("proof")).toContainText("窗外");
+  await set("a", 0);
+  await expect(read("formula")).toHaveText("f(x) = −2x");
+  await expect(read("decreasing")).toHaveText("ℝ");
+  await set("a", "4.000001");
+  await set("x", "0.0000001");
+  await expect(page.getByRole("alert")).toContainText("a、x 输入无效");
+  await expect(read("slope")).toHaveText("= −2");
+  await field("x").press("Escape");
+  await expect(field("x")).toHaveValue("0.333333");
+  await press("导函数");
+  await press("重置");
+  await expect(page.getByRole("alert")).toBeEmpty();
+  await expect(field("a")).toHaveValue("1");
+  await expect(field("x")).toHaveValue("0.5");
+  await expect(page.locator(".ex-layer")).toHaveCount(2);
+  await expect(read("formula")).toHaveText("f(x) = x³ − 3x");
+});
+
+test("导数应用 · 绝对值折点不可导但为极值，常函数与单点区间有不同的取值集合", async ({
+  page,
+}, info) => {
+  const { read, press, active, set, interval, candidates } = await openExtrema(
+    page,
+    info,
+  );
+  await press("绝对值");
+  await expect(active).toHaveText(["0", "不可导", "极小值 = 1"]);
+  await expect(read("slope")).toHaveText("不可导");
+  await expect(page.locator(".ex-open")).toHaveCount(2);
+  await expect(page.locator(".ex-probe")).toHaveCount(1);
+  await expect(candidates.nth(1).locator("td")).toHaveText([
+    "折点",
+    "0",
+    "= 1",
+    "最小",
+  ]);
+  await press("参数 a变号");
+  await expect(read("max")).toHaveText("= 1，x = 0");
+  await set("a", 0);
+  await expect(page.locator(".ex-open")).toHaveCount(0);
+  await expect(page.locator(".ex-probe")).toHaveCount(2);
+  await expect(read("roots")).toHaveText("定义域内所有点");
+  await expect(read("min")).toHaveText("= 1，所有有效点");
+  await expect(read("max")).toHaveText("= 1，所有有效点");
+  await expect(read("increasing")).toHaveText("无");
+  await expect(read("decreasing")).toHaveText("无");
+  await set("a", -2);
+  await interval(2, 2);
+  await expect(candidates).toHaveCount(1);
+  await expect(candidates.locator("td")).toHaveText([
+    "端点",
+    "2",
+    "= −3",
+    "均取",
+  ]);
+  await expect(read("min")).toHaveText("= −3，x = 2");
+  await expect(read("max")).toHaveText("= −3，x = 2");
+});
+
+test("导数应用 · 对数定义域裁剪、空集、左右端点换序与指数近驻点比较", async ({
+  page,
+}, info) => {
+  const { read, press, interval, set, candidates } = await openExtrema(
+    page,
+    info,
+  );
+  await action(page.locator('[data-demo="2"]'), info);
+  await expect(read("rule")).toHaveText("f′(x) = 1/x − 0.5");
+  await expect(read("max")).toHaveText(/，x = 2$/);
+  await expect(read("min")).toHaveText(/，x = 4$/);
+  await interval(4, -2);
+  await expect(read("reason")).toContainText("排序");
+  await expect(read("scope")).toHaveText("(0, 4]");
+  await expect(read("min")).toContainText("无下界");
+  await expect(candidates.locator("td:first-child")).toHaveText([
+    "驻点",
+    "右端",
+  ]);
+  await set("x", -1);
+  await expect(read("slope")).toHaveText("无定义");
+  await expect(page.locator(".ex-probe,.ex-active")).toHaveCount(0);
+  await interval(-4, 0);
+  await expect(read("scope")).toHaveText("∅");
+  await expect(read("max")).toHaveText("无有效点");
+  await expect(page.locator(".ex-selection")).toHaveCount(0);
+  await positionBoard(page);
+  await press("指数");
+  await interval(-0.000001, 0.000001);
+  await expect(read("min")).toHaveText("= −1，x = 0");
+  await expect(read("max")).toHaveText(/，x = 0\.000001$/);
+  await expect(candidates.locator("td:last-child")).toHaveText([
+    "—",
+    "最小",
+    "最大",
+  ]);
+});
+
+test("导数应用 · 反比例跨零无界，零系数仍保留缺口，约分后边界值不可取", async ({
+  page,
+}, info) => {
+  const { read, press, interval, set, active, locate } = await openExtrema(
+    page,
+    info,
+  );
+  await press("反比例");
+  await expect(read("decreasing")).toHaveText("(−∞, 0)、(0, +∞)");
+  await expect(page.locator(".ex-selection")).toHaveCount(4);
+  await expect(read("max")).toContainText("无上界");
+  await expect(read("min")).toContainText("无下界");
+  await locate();
+  await expect(active).toHaveText(["0", "无定义", "无定义"]);
+  await expect(page.locator(".ex-probe")).toHaveCount(0);
+  await set("a", 0);
+  await expect(page.locator(".ex-open")).toHaveCount(2);
+  await expect(read("max")).toHaveText("= 0，所有有效点");
+  await expect(read("y")).toHaveText("无定义");
+  await press("约分式");
+  await expect(active).toHaveText(["1", "无定义", "无定义"]);
+  await expect(page.locator(".ex-open")).toHaveCount(2);
+  await interval(1, 3);
+  await expect(read("scope")).toHaveText("(1, 3]");
+  await expect(read("min")).toContainText("趋近 2 但取不到");
+  await expect(read("max")).toHaveText("= 4，x = 3");
+  await interval(-2, 1);
+  await expect(read("max")).toContainText("趋近 2 但取不到");
+  await expect(read("min")).toHaveText("= −1，x = −2");
+  await fit(page);
+});
