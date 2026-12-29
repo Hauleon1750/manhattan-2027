@@ -16,7 +16,7 @@ export function sumEditor(root: HTMLElement, onChange: (s: Study) => void) {
   fields.forEach((field, i) => {
     field.id = ["sum-x", "sum-y", "sum-n"][i];
     field.parentElement!.querySelector("label")!.htmlFor = field.id;
-    field.maxLength = i === 2 ? 3 : 17;
+    field.maxLength = i === 2 ? 3 : 18;
     field.inputMode = i === 2 ? "numeric" : "text";
   });
   const replace = bindParameters(
@@ -24,6 +24,7 @@ export function sumEditor(root: HTMLElement, onChange: (s: Study) => void) {
     values,
     () => {
       for (let i = 0; i < 2; i++) {
+        fields[i].classList.toggle("sum-wide", fields[i].value.length > 16);
         const parsed = parseTerm(fields[i].value);
         if (parsed) exact[i] = parsed;
       }

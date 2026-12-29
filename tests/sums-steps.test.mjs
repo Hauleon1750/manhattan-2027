@@ -12,6 +12,15 @@ const group = (frame, row) =>
 test("裂项相消在消项之前逐对高亮，消项后只剩首尾，单项无假配对", () => {
   const p = build("telescope", 6, 0, 5),
     all = frames(p);
+  // “加”“减” describe the operation. U may itself be negative or zero.
+  for (const c of [-6, 0, 6]) {
+    const q = build("telescope", c, "-3/2", 4);
+    assert.deepEqual(q.labels, ["加项", "减项", "保留"]);
+    assert.doesNotMatch(
+      q.steps.map((s) => s.title + s.detail).join(""),
+      /正项|负项|一正一负/,
+    );
+  }
   const split = all.find((f) => f.phase === "split"),
     aligned = all.find((f) => f.phase === "align");
   assert.deepEqual(group(split, 1).slice(0, 2), [

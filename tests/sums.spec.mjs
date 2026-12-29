@@ -238,6 +238,14 @@ test("求和与递推 · 精确分数、符号与滑块，乘数零、一、负�
   await choose("重置");
   await expect(read("answer")).toHaveText("49");
   await expect(read("position")).toHaveText("1/11 步");
+  for (const sign of ["-", "+"]) {
+    await edit("x", sign + "100000000/1000000");
+    await expect(page.locator("#sum-x")).toHaveValue(
+      sign + "100000000/1000000",
+    );
+    await expect(read("answer")).toHaveText(sign === "-" ? "−4900" : "4900");
+    await checkLayout(page);
+  }
 });
 
 test("求和与递推 · 首项与后续差分分开，完整推导列出全部下标且能跳回步骤", async ({

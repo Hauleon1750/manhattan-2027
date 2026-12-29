@@ -160,7 +160,7 @@ export function proof(s: Study): Proof {
       break;
     }
     case "telescope": {
-      columns(["正项", "负项", "保留"], n + 1, (k) => [
+      columns(["加项", "减项", "保留"], n + 1, (k) => [
         k <= n ? U(k) : "",
         k > 1 ? "−" + U(k) : "",
         k === 1 ? U(1) : k === n + 1 ? "−" + U(k) : "0",
@@ -179,11 +179,11 @@ export function proof(s: Study): Proof {
       );
       add(
         "align",
-        "负项右移一列",
-        "−Uₖ 与 Uₖ 对齐",
+        "下行右移一列",
+        n === 1 ? "U₁ − U₂" : "−Uₖ 与 Uₖ 对齐",
         n === 1
           ? "仅有第一项，U₁ 与 −U₂ 没有同下标搭档，都要保留。"
-          : "移动只是整理书写位置，不改变正负号。第二列起，同下标的一正一负互为相反数。",
+          : "移动只整理位置，同下标的 Uₖ 和 −Uₖ 互为相反数。加减号表示运算，Uₖ 本身也可为负或为零。",
       );
       for (let j = 2; j <= n; j++) {
         const u = U(j);

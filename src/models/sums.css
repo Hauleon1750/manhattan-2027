@@ -114,6 +114,10 @@
   --lines: 2;
   font-family: var(--sum-face);
 }
+.sum-fields input.sum-wide {
+  padding-inline: 1px;
+  letter-spacing: -0.047em;
+}
 .sum-panel .coeff-note .readout {
   --lines: 4;
 }
