@@ -4094,3 +4094,91 @@ test("导数 · 目录、模型、三道例题和方法库互通，自由实验�
   await expect(page.locator(".dt-approach [aria-pressed=true]")).toHaveCount(0);
   await fit(page);
 });
+
+test("导数 · 各预设的刻度、点名和增量不重叠，图板边缘不截字", async ({
+  page,
+}) => {
+  const { width, height } = page.viewportSize();
+  const sizes =
+    width < height
+      ? [
+          [width, height],
+          [height, width],
+          [320, 640],
+        ]
+      : [[width, height]];
+  await page.goto("./#derivative");
+  for (const [w, h] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.emulateMedia({ colorScheme: h < 700 ? "dark" : "light" });
+    const issues = await page.locator(".experiment").evaluate(async (root) => {
+      await document.fonts.ready;
+      await new Promise(requestAnimationFrame);
+      await new Promise(requestAnimationFrame);
+      const problems = [];
+      const fields = root.querySelectorAll("input[type=text]");
+      function collides(a, b) {
+        return (
+          Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0.5 &&
+          Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0.5
+        );
+      }
+      for (const button of root.querySelectorAll(".dt-presets button")) {
+        button.click();
+        for (const pair of [
+          null,
+          [-1, 2],
+          [1, 0],
+          [4, 8],
+          [-4, -8],
+          [0.000001, 1],
+          [3.999999, -3.999998],
+        ]) {
+          pair?.forEach((value, i) => {
+            fields[i].value = String(value);
+            fields[i].dispatchEvent(new Event("input", { bubbles: true }));
+          });
+          const svg = root.querySelector(".dt-plot svg");
+          const key = button.textContent + " " + (pair || "默认");
+          const frame = svg.viewBox.baseVal;
+          const nodes = [...svg.querySelectorAll("text")];
+          const names = nodes.map((n) => n.textContent);
+          const boxes = nodes.map((n) => n.getBBox());
+          const points = [...svg.querySelectorAll(".dt-hit")].map((n) => ({
+            x: n.cx.baseVal.value - 6,
+            y: n.cy.baseVal.value - 6,
+            width: 12,
+            height: 12,
+          }));
+          const need = ["P", "Q", "x", "y"];
+          const dx = Math.abs(points[0].x - points[1].x),
+            dy = Math.abs(points[0].y - points[1].y);
+          if (svg.querySelector(".dt-secant") && dx > 8 && dy > 8) {
+            if (dx > 42) need.push("h");
+            if (dy > 42) need.push("Δy");
+          }
+          for (const name of need)
+            if (!names.includes(name)) problems.push([key, "缺少", name]);
+          if (!names.some((n) => /^-?[1-9]/.test(n)))
+            problems.push([key, "无刻度"]);
+          for (const [i, r] of boxes.entries()) {
+            if (
+              r.x < 0 ||
+              r.y < 0 ||
+              r.x + r.width > frame.width ||
+              r.y + r.height > frame.height
+            )
+              problems.push([key, "越界", names[i]]);
+            if (points.some((p) => collides(r, p)))
+              problems.push([key, "盖住点", names[i]]);
+            for (let j = 0; j < i; j++)
+              if (collides(r, boxes[j]))
+                problems.push([key, names[i], names[j]]);
+          }
+        }
+      }
+      return problems;
+    });
+    expect(issues, w + "×" + h).toEqual([]);
+  }
+});

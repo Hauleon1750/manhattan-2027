@@ -85,8 +85,8 @@ export function coordinatePlane(
   compact = false,
   xInset = 12,
   originOffset = -9,
-  // A shifted origin can leave part of the symmetric grid below the viewport.
-  visibleHeight = height,
+  // Interactive plots may position tick labels after placing their markers.
+  axisLabel = label,
 ) {
   const sx = (width / 2 - xInset) / xmax,
     sy = (height / 2 - 10) / ymax;
@@ -103,13 +103,13 @@ export function coordinatePlane(
     const x = X(i * dx);
     if (!compact) s += line(x, 0, x, height, "var(--grid)");
     if (i && (!compact || Math.abs(i) <= 3))
-      labels += label(x, Y(0) + 17, tick(i * dx));
+      labels += axisLabel(x, Y(0) + 17, tick(i * dx));
   }
   for (let i = -Math.floor(ymax / dy); i <= ymax / dy; i++) {
     const y = Y(i * dy);
     if (!compact) s += line(0, y, width, y, "var(--grid)");
-    if (i && !compact && y + 9 <= visibleHeight)
-      labels += label(
+    if (i && !compact)
+      labels += axisLabel(
         X(0) - (Math.abs(i * dy) > 99 ? 24 : 14),
         y + 4,
         tick(i * dy),
@@ -118,9 +118,9 @@ export function coordinatePlane(
   s +=
     line(3, Y(0), width - 5, Y(0)) +
     line(X(0), height - 3, X(0), 4) +
-    label(X(0) + originOffset, Y(0) + 16, "0") +
-    label(width - 8, Y(0) - 8, "x") +
-    label(X(0) + 12, 14, "y");
+    axisLabel(X(0) + originOffset, Y(0) + 16, "0") +
+    axisLabel(width - 8, Y(0) - 8, "x") +
+    axisLabel(X(0) + 12, 14, "y");
   s += `<path d="M${width - 11} ${Y(0) - 4}l6 4-6 4M${X(0) - 4} 10l4-6 4 6"/>`;
   function quadraticPath(l: number, r: number, f: (x: number) => number) {
     const mid = (l + r) / 2,

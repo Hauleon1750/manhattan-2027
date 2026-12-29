@@ -38,6 +38,7 @@ export function derivativePlane(
   // Put the real axis lower for nonnegative curves, keeping room below it
   // for the negative part of the tangent. The SVG clips the grid to its frame.
   const positive = m.id === "square" || m.id === "exp" || m.id === "absolute";
+  const axis: [number, number, string][] = [];
   const frame = coordinatePlane(
     width,
     height * (positive ? 1.44 : 1),
@@ -46,10 +47,14 @@ export function derivativePlane(
     compact,
     18,
     -9,
-    height,
+    (x, y, t) => {
+      if (y <= height - 7) axis.push([x, Math.max(y, 17), String(t)]);
+      return "";
+    },
   );
   return {
     ...frame,
+    axis,
     view,
     width,
     height,
@@ -158,13 +163,97 @@ function throughP(f: DerivativePlane, m: DerivativeState, tangent: boolean) {
   );
 }
 
+type Position = [number, number];
+
+// Reserve room for the draggable points first. Place the names and increments
+// before numeric ticks, without measuring the DOM on every pointer move.
+function labelPlacer(f: DerivativePlane, points: Position[]) {
+  const boxes = points.map(([x, y]) => ({ x, y, w: 9, h: 9 }));
+  return (
+    text: string,
+    positions: Position[],
+    color = "currentColor",
+    size = 13,
+  ) => {
+    // Bounds include the text halo and the wider CJK fallback font.
+    const w = text.length * 4.5 + (size > 13 ? 3 : 1);
+    for (const [x, baseline] of positions) {
+      const y = baseline - 5,
+        h = 11;
+      if (
+        x < w + 1 ||
+        x > f.width - w - 1 ||
+        baseline < 17 ||
+        baseline > f.height - 7
+      )
+        continue;
+      if (
+        boxes.some(
+          (b) => Math.abs(x - b.x) < w + b.w && Math.abs(y - b.y) < h + b.h,
+        )
+      )
+        continue;
+      boxes.push({ x, y, w, h });
+      return label(x, baseline, text, color, size);
+    }
+    return "";
+  };
+}
+
 export function derivativeGraph(f: DerivativePlane, m: DerivativeState) {
-  const { width, height, grid, labels, X, Y, compact } = f;
+  const { width, height, grid, X, Y, compact } = f;
   const px = X(m.x),
     qx = X(m.q),
     py = Y(m.pY?.value ?? 0),
     qy = Y(m.qY?.value ?? 0);
-  let s = grid + labels + curve(f, m);
+  const place = labelPlacer(f, [
+    [px, py],
+    [qx, qy],
+  ]);
+  const pointName = (
+    x: number,
+    y: number,
+    key: string,
+    dir: number,
+    color: string,
+  ) =>
+    compact
+      ? ""
+      : place(
+          key,
+          [
+            [x + dir * 17, y - 11],
+            [x + dir * 17, y + 21],
+            [x + dir * 19, y + 5],
+            [x - dir * 17, y - 11],
+            [x - dir * 17, y + 21],
+            [x, y - 18],
+            [x, y + 28],
+          ],
+          color,
+          15,
+        );
+  const dir = px <= qx ? 1 : -1;
+  const pName = pointName(px, py, "P", -dir, green);
+  const qName = pointName(qx, qy, "Q", dir, rust);
+  let captions = "";
+  for (const [x, y, t] of f.axis) {
+    if (t === "x")
+      captions += place(t, [
+        [x, y],
+        [x, y + 24],
+        [x - 23, y],
+        [x - 23, y + 24],
+      ]);
+    if (t === "y")
+      captions += place(t, [
+        [x, y],
+        [x - 24, y],
+        [x + 13, y],
+        [x - 37, y],
+      ]);
+  }
+  let s = grid + curve(f, m);
   if (m.secant && !compact) {
     const xGap = Math.abs(qx - px),
       yGap = Math.abs(qy - py);
@@ -174,23 +263,55 @@ export function derivativeGraph(f: DerivativePlane, m: DerivativeState) {
         line(px, py, qx, py, rust, 1.25, "3 4") +
         line(qx, py, qx, qy, rust, 1.25, "3 4");
       if (xGap > 42) {
-        // Keep the h label off the vertical axis and its tick text.
-        let tx = (px + qx) / 2;
-        if (tx > width / 2 - 31 && tx < width / 2 + 8) {
-          tx = Math.min(Math.max(px, qx) - 10, width / 2 + 10);
-          if (tx < width / 2 + 8) tx = Math.min(px, qx) + 10;
-        }
-        const below = py < 22 || (py > qy && py < height - 20);
-        s += label(tx, py + (below ? 15 : -6), "h", rust, 14);
+        const mid = (px + qx) / 2;
+        const dy = py > qy ? 1 : -1;
+        s += place(
+          "h",
+          [
+            [mid, py + 5 + dy * 12],
+            [mid, py + 5 - dy * 12],
+            [mid + dir * 10, py + 5 + dy * 12],
+            [mid - dir * 10, py + 5 + dy * 12],
+            [mid + dir * 10, py + 5 - dy * 12],
+            [mid - dir * 10, py + 5 - dy * 12],
+            [mid, py + 5 - dy * 24],
+          ],
+          rust,
+          14,
+        );
       }
       if (yGap > 42) {
-        const right = qx < 30 || (qx > px && qx < width - 30);
-        s += label(qx + (right ? 17 : -17), (py + qy) / 2 + 4, "Δy", rust, 13);
+        const mid = (py + qy) / 2 + 5;
+        s += place(
+          "Δy",
+          [
+            [qx + dir * 18, mid],
+            [qx - dir * 18, mid],
+            [qx + dir * 18, mid + 12],
+            [qx + dir * 18, mid - 12],
+            [qx - dir * 18, mid + 12],
+            [qx - dir * 18, mid - 12],
+          ],
+          rust,
+          14,
+        );
       }
       s += "</g>";
     }
   }
-  s += throughP(f, m, true) + throughP(f, m, false);
+  for (const [x, y, t] of f.axis) {
+    if (t === "0")
+      captions += place(t, [
+        [x, y],
+        [x + 18, y],
+        [x, y - 25],
+        [x + 18, y - 25],
+      ]);
+  }
+  for (const [x, y, t] of f.axis) {
+    if (!["x", "y", "0"].includes(t)) captions += place(t, [[x, y]]);
+  }
+  s += captions + throughP(f, m, true) + throughP(f, m, false);
   const near = Math.hypot(px - qx, py - qy) < 17;
   const mark = (p: boolean) => {
     const x = p ? px : qx,
@@ -236,13 +357,7 @@ export function derivativeGraph(f: DerivativePlane, m: DerivativeState) {
       '" cy="' +
       y +
       '" r="22" stroke="none" fill="transparent"/>';
-    if (!compact) {
-      const sign = px <= qx === p ? -1 : 1;
-      const tx = Math.max(11, Math.min(width - 11, x + sign * 15));
-      const ty = y < 30 ? y + 21 : y - 11;
-      mark += label(tx, ty, key, color, 15);
-    }
-    return mark + "</g>";
+    return mark + (p ? pName : qName) + "</g>";
   };
   s += mark(true) + mark(false);
   return svg(
