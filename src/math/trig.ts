@@ -103,12 +103,25 @@ const halfRoot3 = Math.sqrt(3) / 2;
 export function trig(degrees: number) {
   if (!Number.isFinite(degrees) || Math.abs(degrees) > limit)
     throw new RangeError("角度须在 −3600° 到 3600° 之间。");
+  // Decimal angles in both the unit circle and the conic lab can reach an
+  // axis within one input tick. Subtract quarter-turns as exact integers
+  // (at most 3.6e12, below 2^53). Keep non-grid angles such as radians
+  // and sampled drawing parameters at their original precision.
+  const scale = 1e9;
+  const ticks = Math.round(degrees * scale);
+  const onGrid = ticks / scale === degrees;
   const residue = degrees % 360;
-  const normalized = residue < 0 ? residue + 360 : residue || 0;
+  const normalized = onGrid
+    ? (((ticks % (360 * scale)) + 360 * scale) % (360 * scale)) / scale
+    : residue < 0
+      ? residue + 360
+      : residue || 0;
   // Reduce about the nearest axis before taking a sine. At an exact pole
   // this gives a true zero. Close to the pole it preserves the small offset.
   const quarter = Math.round(degrees / 90);
-  const offset = degrees - 90 * quarter,
+  const offset = onGrid
+      ? (ticks - quarter * 90 * scale) / scale
+      : degrees - 90 * quarter,
     distance = Math.abs(offset);
   const s =
     distance === 30

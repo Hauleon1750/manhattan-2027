@@ -62,7 +62,7 @@ export function conicsMarkup(values: number[]) {
     <h2>标准方程与焦点</h2>
     <div class="cn-equation">${read("equation")}${read("relation")}</div>
     <dl class="cn-formulas">${rows}</dl>
-    <p class="hint">≈ 表示近似。图板距离最多保留八位有效数字，离心率最多七位，表中近似值最多十位。极近的点或线可能重叠，曲线类型按原始数据判断。</p>
+    <p class="hint">≈ 表示近似。图板距离最多保留八位有效数字，离心率最多七位，表中近似值最多十位。极近的点或线可能重叠，曲线类型按原始数据判断。两条焦半径的近似读数有时相同，不能直接用它们作差。请核对未舍入的距离关系与 2a。</p>
    </section>
    <section class="cn-part">
     <h2>从方程看距离关系</h2>
