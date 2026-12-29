@@ -26,7 +26,8 @@ function scalar(r: Fraction, cap = 16) {
 }
 const integer = (n: bigint) =>
   num(n).length <= 17 ? "= " + num(n) : approx(Number(n));
-const pair = (p: Vec) => "≈ (" + rounded(p.x, 9) + ", " + rounded(p.y, 9) + ")";
+const pair = (p: Vec, digits = 9) =>
+  "≈ (" + rounded(p.x, digits) + ", " + rounded(p.y, digits) + ")";
 function polynomial({ A, B, C, variable: x }: SectionResult["coefficients"]) {
   let s = "";
   for (const [n, t] of [
@@ -136,7 +137,7 @@ function features(state: ParabolaState) {
   };
 }
 
-function point(r: SectionResult, i: 0 | 1) {
+function point(r: SectionResult, i: 0 | 1, digits: number) {
   const p = r.points[i];
   if (!p) return i ? "无第二点" : "无";
   const exact = r.exact?.[i];
@@ -144,7 +145,7 @@ function point(r: SectionResult, i: 0 | 1) {
     const text = "(" + ratio(exact.x) + ", " + ratio(exact.y) + ")";
     if (text.length <= 36) return text;
   }
-  return pair(p);
+  return pair(p, digits);
 }
 function length(r: SectionResult) {
   const R = r.chordSquared;
@@ -271,7 +272,17 @@ function derivation(r: SectionResult) {
 export function readSection(state: ParabolaState) {
   const { shape: s, result: r, line: l } = state;
   const clues = features(state);
-  const common = { ...clues, ...condition(state), ...directionRange(state) };
+  const close = r?.type === "two" && pair(r.points[0]) === pair(r.points[1]);
+  const digits = close ? 14 : 9;
+  const precision = close
+    ? "两交点极近，坐标近似值改用十四位有效数字。用正的弦长确认两点不同。"
+    : "≈ 表示近似，最多保留九位有效数字。极近的点在图上可能重叠，交点个数按原始数据判断。";
+  const common = {
+    precision,
+    ...clues,
+    ...condition(state),
+    ...directionRange(state),
+  };
   const rows = (values: string[]) =>
     [
       "二次项 A",
@@ -338,6 +349,25 @@ export function readSection(state: ParabolaState) {
       x + "₁ + " + x + "₂ = " + ratio(r.sum),
       x + "₁" + x + "₂ = " + ratio(r.product),
     );
+  if (r.exact)
+    r.exact.forEach((p, i) =>
+      exact.push(
+        "点 " +
+          (i === 0 ? "A" : "B") +
+          " 为 (" +
+          ratio(p.x) +
+          ", " +
+          ratio(p.y) +
+          ")",
+      ),
+    );
+  else if (r.type === "two")
+    exact.push(
+      x +
+        "₁ = (−B − √Δ)/(2A)，" +
+        x +
+        "₂ = (−B + √Δ)/(2A)，另一坐标由直线一般式确定。",
+    );
   if (r.chordSquared) exact.push("|AB|² = " + ratio(r.chordSquared));
   if (state.family?.threshold)
     exact.push(
@@ -362,11 +392,15 @@ export function readSection(state: ParabolaState) {
       "A " + integer(A),
       "B " + integer(B),
       "C " + integer(C),
-      point(r, 0),
-      point(r, 1),
+      point(r, 0, digits),
+      close &&
+      r.type === "two" &&
+      pair(r.points[0], digits) === pair(r.points[1], digits)
+        ? "从 A 沿直线向 " + x + " 增大的方向走 |AB|"
+        : point(r, 1, digits),
       r.sum ? x + "₁ + " + x + "₂ " + scalar(r.sum) : "不适用",
       r.product ? x + "₁" + x + "₂ " + scalar(r.product) : "不适用",
-      r.mid ? pair(r.mid) : "无",
+      r.mid ? pair(r.mid, digits) : "无",
       length(r),
     ]),
   };

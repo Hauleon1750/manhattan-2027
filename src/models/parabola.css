@@ -2,6 +2,15 @@
 .pa-panel .segments {
   margin: 0;
 }
+.pa-direction {
+  display: grid;
+}
+.pa-direction > div {
+  grid-area: 1/1;
+}
+.pa-direction > div[inert] {
+  visibility: hidden;
+}
 .pa-panel [hidden] {
   display: none;
 }

@@ -57,7 +57,8 @@ export function parabolaMarkup(curve: number[], line: number[]) {
    <h2>从方程到交点</h2>
    <div class="pa-equations">${read("curve")}${read("linear")}${read("elimination")}${read("basis")}</div>
    <dl class="pa-rows">${rows}</dl>
-   <p class="hint">联立式中的 A、B、C 是系数，图上的 A、B 是交点。≈ 表示近似，最多保留九位有效数字。判断使用原始数据，极近的交点可能重叠。</p>
+   <p class="hint">联立式中的 A、B、C 是系数，图上的 A、B 是交点。</p>
+   <p class="hint readout" data-pa="precision"></p>
    <ol class="pa-proof"><li>${read("first")}</li><li>${read("second")}</li><li>${read("third")}</li></ol>
   </section>
   <section class="pa-part">

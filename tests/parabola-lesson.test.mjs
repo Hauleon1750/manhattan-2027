@@ -151,3 +151,22 @@ test("抛物线综合读数 · 十二题条件、推导和答案逐项核对", (
   const { x, y } = solve(12).result.mid;
   near(y, (x * x) / 2 + 2);
 });
+test("抛物线综合读数 · 舍入到九位后看似重合的极近交点仍分开列示", () => {
+  const s = solveSection({
+    ...initialParabola,
+    mode: "fixed",
+    values: [99.941522, 1],
+    line: [1.522507, 21.557449, 65.642734],
+  });
+  assert.equal(s.result.type, "two");
+  const [a, b] = s.result.points;
+  assert.equal(a.x.toPrecision(9), b.x.toPrecision(9));
+  assert.equal(a.y.toPrecision(9), b.y.toPrecision(9));
+  const info = readSection(s),
+    rows = Object.fromEntries(info.rows);
+  assert.match(info.precision, /极近/);
+  assert.match(rows["交点 A"], /21\.55744898/);
+  assert.equal(rows["交点 B"], "(21.557449, 65.642734)");
+  assert.ok(info.exact.some((row) => row.startsWith("点 A")));
+  assert.match(info.metric, /10⁻⁸/);
+});

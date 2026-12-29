@@ -199,7 +199,7 @@ export const parabola: Model = {
         el.disabled = auto;
       const hint = row.querySelector<HTMLElement>(".pa-dependent")!;
       write(hint, note);
-      hint.hidden = !auto;
+      hint.style.visibility = auto ? "visible" : "hidden";
     }
 
     let batch = false;
@@ -264,8 +264,8 @@ export const parabola: Model = {
       kinds.forEach((b, i) => pressed(b, kind === sectionKinds[i]));
       directions.forEach((b, i) => pressed(b, opening === openings[i]));
       foci.forEach((b, i) => pressed(b, axis === axes[i]));
-      find(".pa-opening").hidden = !para;
-      find(".pa-axis").hidden = para;
+      find(".pa-opening").inert = !para;
+      find(".pa-axis").inert = para;
       modes.forEach((b, i) => {
         b.disabled = sectionModes[i] === "focus" && !para;
         pressed(b, mode === sectionModes[i]);
