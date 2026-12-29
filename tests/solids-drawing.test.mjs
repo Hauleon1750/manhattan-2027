@@ -123,3 +123,24 @@ test("三维绘图 · 配球球心与高度中点重合，点名不得与尺寸�
   assert.match(frame, />h<\/text>/);
   assert.doesNotMatch(frame, /S·h|h·S/);
 });
+
+test("三维绘图 · 正方体和球改变尺寸时可见大小连续变化，极小实体保留辨识空间", () => {
+  for (const id of ["cube", "sphere"]) {
+    let prior = 0;
+    for (const n of [0.000001, 0.1, 1, 4, 10, 100]) {
+      const s = solveSolid(id, [n]);
+      const frame = plotSolid(355, 260, s, camera3("front"));
+      const points = frame.match(
+        /data-sp="(?:visible|ball)"[^>]*?(?:><defs>.*?<path|data-count="4") d="([^"]+)"/,
+      )?.[1];
+      assert.ok(points);
+      const xs = points
+        .match(/-?\d+(?:\.\d+)?/g)
+        .map(Number)
+        .filter((_, i) => i % 2 === 0);
+      const width = Math.max(...xs) - Math.min(...xs);
+      assert.ok(width > prior && width > 45 && width < 260);
+      prior = width;
+    }
+  }
+});

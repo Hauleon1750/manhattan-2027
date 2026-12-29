@@ -311,7 +311,22 @@ export function plotSolid(
       : pair && relation === "outer"
         ? pair
         : { center: origin, radius: s.radius };
-  const p = projector3(width, height, bounds.center, bounds.radius, camera, 24);
+  // An exact fit would make *every* cube or sphere fill the same pixels,
+  // hiding all changes of its only dimension. Reserve a decreasing margin
+  // while keeping very small positive solids legible.
+  const d = s.dimensions[0];
+  const fit =
+    s.dimensions.length === 1
+      ? 0.5 + (0.5 * d) / (d + solidsData[s.id].defaults[0] / 5)
+      : 1;
+  const p = projector3(
+    width,
+    height,
+    bounds.center,
+    bounds.radius / fit,
+    camera,
+    24,
+  );
   const marks = vertexLabels(s, net ?? undefined);
   let drawing = "";
   if (net) drawing += drawNet(p, s, net, opacity, auxiliary);
