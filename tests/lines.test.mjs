@@ -384,3 +384,47 @@ test("直线与圆 · 600 组两圆用余弦定理区间和圆方程独立验算
       );
   }
 });
+
+test("直线与圆 · 极近圆周的外点仍有两条不同切线，小半径按原值处理", () => {
+  const p = v(0, 10);
+  for (const q of [99.999999999999, 1e-12]) {
+    const c = circleAt(origin, q),
+      result = tangentLines(p, c);
+    assert.equal(result.kind, "outside");
+    const [a, b] = ordered(result.points);
+    assert.ok(a.x < 0 && b.x > 0);
+    close(a.x, -b.x, 1e-18);
+    close(a.y, q / 10, 1e-15);
+    if (q > 1) close(result.length, 1e-6, 1e-18);
+    else close(a.y, 1e-13, 1e-26);
+  }
+  const tangent = tangentLines(p, circleAt(origin, 100));
+  assert.equal(tangent.kind, "on");
+  assert.equal(tangent.lines.length, 1);
+  assert.deepEqual(tangent.lines[0].exact, horizontal(10));
+});
+
+test("直线与圆 · 平移后以整数方程独立验证切线过给定点、到圆心距离恰为半径", () => {
+  for (const [x, y] of [
+    [3, 4],
+    [-3, 4],
+    [4, -3],
+    [0, 5],
+    [-4, 3],
+  ]) {
+    for (const scale of [1, 0.000001, 1.999999]) {
+      const c = v(-30.123456, 74.876543);
+      const p = v(+(c.x + x * scale).toFixed(6), +(c.y + y * scale).toFixed(6));
+      const radius = +(3 * scale).toFixed(6);
+      const result = tangentLines(p, circleAt(c, radiusSquare(radius)));
+      assert.equal(result.lines.length, 2);
+      const tick = (n) => BigInt(Math.round(n * 1e6));
+      for (const l of result.lines) {
+        const { a, b, c: k } = l.exact;
+        const evalAt = (u) => a * tick(u.x) + b * tick(u.y) + k * 1000000n;
+        assert.equal(evalAt(p), 0n);
+        assert.equal(evalAt(c) ** 2n, tick(radius) ** 2n * (a * a + b * b));
+      }
+    }
+  }
+});

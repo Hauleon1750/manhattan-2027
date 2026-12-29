@@ -101,7 +101,7 @@ export function plotLabels(
   const ticks = [...f.ticks].reverse();
   for (const [x, y, s] of ticks)
     if (s === "x" || s === "y")
-      labels += put(s, [[x, Math.max(17, y)]], "var(--axis)", 13);
+      labels += put(s, [[x, Math.max(20, y)]], "var(--axis)", 13);
   marks.forEach(({ name, color }, i) => {
     const { x, y } = positions[i];
     const choices: [number, number][] = [];
@@ -121,10 +121,12 @@ export function plotLabels(
           x + r * Math.cos(a + angle),
           y + r * Math.sin(a + angle) + 5,
         ]);
-    const preferred = choices.filter(
+    // Some Chromium font stacks exceed 17px above a 15px Latin baseline.
+    const safe = choices.filter(([, y]) => y >= 21 && y <= f.height - 10);
+    const preferred = safe.filter(
       ([a, b]) => !avoid(a, b - 5, name.length * 5 + 3),
     );
-    labels += put(name, [...preferred, ...choices], color, 15);
+    labels += put(name, [...preferred, ...safe], color, 15);
   });
   for (const [x, y, s] of ticks)
     if (s !== "x" && s !== "y") {

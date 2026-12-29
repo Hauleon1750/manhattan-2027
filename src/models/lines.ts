@@ -33,6 +33,12 @@ const write = (node: Element, text: string) => {
 };
 type Key = keyof LinesInput;
 type Ring = "c" | "d";
+const picksByMode: Record<LineMode, LineHandle[]> = {
+  lineCircle: ["A", "B", "C", "R"],
+  lines: ["A", "B", "M", "N"],
+  circles: ["C", "R", "D", "S"],
+  tangent: ["A", "C", "R"],
+};
 const keys: Key[] = ["ab", "mn", "c", "d"];
 const isRing = (key: Key): key is Ring => key === "c" || key === "d";
 const qText = (n: number) =>
@@ -87,8 +93,8 @@ export const lines: Model = {
     const values = {
       ab: [...initialLines.ab],
       mn: [...initialLines.mn],
-      c: [0, 0, 4],
-      d: [3, -2, 3],
+      c: [...initialLines.c.slice(0, 2), Math.sqrt(initialLines.c[2])],
+      d: [...initialLines.d.slice(0, 2), Math.sqrt(initialLines.d[2])],
     };
     const data = (key: Ring) => {
       const [x, y, u] = values[key];
@@ -181,13 +187,19 @@ export const lines: Model = {
       pressed(full, showAll);
       modes.forEach((b, i) => pressed(b, lineModes[i] === mode));
       picks.forEach((btn, i) => {
-        const handle = scene.handles[i];
-        btn.hidden = !handle;
-        if (!handle) return;
-        const { name } = handle;
+        const name = picksByMode[mode][i];
+        btn.hidden = !name;
+        if (!name) return;
+        const handle = scene.handles.find((h) => h.name === name);
+        // A negative completed square has no radius point. Keep the
+        // button slot, so the other targets stay fixed through zero.
+        btn.disabled = !handle;
         btn.dataset.lcPick = name;
-        btn.style.setProperty("--point", handle.color);
-        btn.setAttribute("aria-label", "选择拖动点 " + name);
+        btn.style.setProperty("--point", handle?.color ?? "var(--muted)");
+        btn.setAttribute(
+          "aria-label",
+          handle ? "选择拖动点 " + name : "无实圆，不能拖动 " + name,
+        );
         pressed(btn, name === focus);
         write(btn, name);
       });
@@ -230,10 +242,10 @@ export const lines: Model = {
         },
         accepts(n, i) {
           if (i !== 2) return validInput(n);
-          if (settings[key]) return validSquare(n);
-          return (
-            n >= 0 && n <= 10 && (validInput(n) || Math.sqrt(toSquare(n)) === n)
-          );
+          // Text precision is checked by bindParameters and squareToken.
+          // With step="any" the browser sends a continuous value before
+          // bindParameters snaps the dragged value back to tenths.
+          return settings[key] ? Math.abs(n) <= 100 : n >= 0 && n <= 10;
         },
         parseSymbol(token, i) {
           if (i !== 2) return null;

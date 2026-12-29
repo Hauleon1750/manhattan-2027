@@ -29,6 +29,13 @@
   height: 100%;
   max-height: none;
 }
+.lc-plot text {
+  pointer-events: none;
+}
+.lc-picks button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
 .lc-plot .lc-hit {
   touch-action: none;
   cursor: grab;
@@ -62,7 +69,7 @@
 .lc-brief [data-lc="status"] {
   font-size: 1.06rem;
   font-weight: 700;
-  color: var(--rust);
+  color: var(--accent);
 }
 .lc-brief [data-lc="metric"] {
   font-size: 0.94rem;
