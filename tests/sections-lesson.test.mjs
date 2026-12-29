@@ -1,7 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { sectionsExamples } from "../src/lessons/sections.ts";
-import { sectionLesson, readMeasure } from "../src/models/sections-lesson.ts";
+import {
+  sectionLesson,
+  readMeasure,
+  angleLabel,
+} from "../src/models/sections-lesson.ts";
 import {
   bodies,
   cutPlane,
@@ -68,4 +72,42 @@ test("退化、重合、空截面与空间关系的中文标签", () => {
   }
   assert.match(solve(sectionsExamples[4]).t.lines, /异面/);
   assert.match(solve(sectionsExamples[5]).t.planes, /垂直/);
+});
+
+test("极小切角仍能从坐标区分三个点，负零不伪装成另一个坐标", () => {
+  const e = sectionsExamples[0];
+  const { t } = solve({ ...e, values: [8.999999, 4, 4, 0] });
+  assert.equal(t.name, "三角形");
+  assert.deepEqual(
+    new Set(t.positions.map((p) => p.value)),
+    new Set([
+      "(−1, −0.99999975, 1)",
+      "(−0.99999975, −1, 1)",
+      "(−1, −1, 0.999999)",
+    ]),
+  );
+  for (const [h, u, v] of [
+    [0.1, 0.1, -0.3],
+    [2.999999, 1, 1],
+    [1, 0.000001, 0],
+  ]) {
+    const { t } = solve({ ...e, values: [h, u, v, 0.000001] });
+    for (const p of t.positions) assert.doesNotMatch(p.value, /−0[,)]/);
+    assert.equal(
+      new Set(t.positions.map((p) => p.value)).size,
+      t.positions.length,
+    );
+  }
+});
+test("方向倾角与平面夹角的小量不被显示为平行或垂直", () => {
+  const e = sectionsExamples[0];
+  const near = solve({ ...e, values: [1, 0.000001, 0, 0] });
+  assert.equal(near.t.name, "四边形");
+  assert.equal(near.t.angle, "≈0.000057°");
+  assert.equal(angleLabel(-near.s.plane.angle), "≈−0.000057°");
+  assert.equal(angleLabel(0), "0°");
+  assert.equal(angleLabel(-45), "−45°");
+  const vertical = solve({ ...e, axis: "x", values: [0, 4, 0.000001, 0] });
+  assert.match(vertical.t.angle, /^≈89[.]9999\d+°$/);
+  assert.equal(vertical.r.planes, "intersect");
 });

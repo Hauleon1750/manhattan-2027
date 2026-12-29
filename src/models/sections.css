@@ -114,7 +114,7 @@
 }
 .sc-angles > div {
   display: grid;
-  grid-template-columns: 4rem 1fr 4.9rem;
+  grid-template-columns: 3.5rem minmax(44px, 1fr) 6.75rem;
   align-items: center;
   gap: 4px;
 }
@@ -124,7 +124,9 @@
 .sc-angles output {
   display: block;
   text-align: right;
-  font: 1rem var(--serif);
+  font: 0.94rem var(--serif);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .sc-panel .ex-facts .readout {
   --lines: 2;
@@ -194,6 +196,9 @@
   text-decoration: underline;
 }
 @container (width < 24rem) {
+  .sc-table {
+    height: 28rem;
+  }
   .sc-board .segments button {
     font-size: 0.9rem;
   }
@@ -245,8 +250,8 @@
   .sc-numbers .readout {
     font-size: 0.87rem;
   }
-  .sc-table {
-    height: 23.75rem;
+  .sc-table td {
+    font-size: 0.88rem;
   }
 }
 @container (width < 15rem) {

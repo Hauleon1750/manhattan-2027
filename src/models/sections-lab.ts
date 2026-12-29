@@ -29,7 +29,7 @@ import {
   cutRules,
   motionRules,
 } from "../ui/sections.ts";
-import { sectionLesson } from "./sections-lesson.ts";
+import { angleLabel, sectionLesson } from "./sections-lesson.ts";
 
 const startCamera = () => ({ ...camera3(), yaw: -Math.PI / 9 });
 const views: SectionView[] = ["solid", "flat", "relations"];
@@ -152,10 +152,7 @@ export const mountSections: Mount = (root, example) => {
     turns.forEach((el, i) => {
       const value = (Math.atan(params[i + 1]) * 180) / Math.PI;
       el.value = String(value);
-      write(
-        el.parentElement!.querySelector("output")!,
-        String(Math.round(value * 100) / 100).replace("-", "−") + "°",
-      );
+      write(el.parentElement!.querySelector("output")!, angleLabel(value));
     });
     find(".sc-labels").setAttribute("aria-pressed", String(labels));
     find(".sc-guides").setAttribute("aria-pressed", String(guides));

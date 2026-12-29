@@ -81,7 +81,7 @@ export const sectionsHtml = `<section class="board ex-board sc-board">
       <tbody>${"<tr><td></td><td></td><td></td></tr>".repeat(6)}</tbody>
     </table>
     <p class="sc-derivation">${s("breakdown")}</p>
-    <p class="hint">独显时把正交坐标放在截平面内，各边等比例显示。面积与长度的近似值保留七位有效数字，坐标和角度最多六位有效数字。三个方向共用长度单位，面积用平方单位。</p>
+    <p class="hint">独显时把正交坐标放在截平面内，各边等比例显示。面积与长度的近似值保留七位有效数字，坐标最多保留九位小数，角度最多保留六位小数。三个方向共用长度单位，面积用平方单位。</p>
     <div class="set-guide"><details><summary>查看几何体的顶点坐标</summary><p data-sc="coords"></p></details></div>
   </section>
   <section class="ex-part">
@@ -95,7 +95,7 @@ export const sectionsHtml = `<section class="board ex-board sc-board">
     </div>
     <dl class="ex-facts sc-relations">${fact("轨迹", "trajectory")}${fact("点与线面", "p")}${fact("两条直线", "lines")}${fact("线与面", "linePlane")}${fact("两个平面", "planes")}</dl>
     <div class="sc-explain">${s("lineReason")}${s("planeReason")}${s("betaReason")}</div>
-    <p class="hint">P 随 t 在两个端点之间匀速运动。T 标记直线 m 与 α 的唯一交点，仅当交点落在所画线段上时显示。图上距离很近的点名会并排标注，是否重合请看坐标判定。</p>
+    <p class="hint">P 随 t 在两个端点之间匀速运动。T 标记直线 m 与 α 的唯一交点，仅当交点落在所画线段上时显示。图上距离很近的点名会并排标注，判断是否重合要用未舍入的坐标和方程，不能只看近似读数。</p>
   </section>
   <section class="ex-part">
     <h2>三　判定定理与易错点</h2>

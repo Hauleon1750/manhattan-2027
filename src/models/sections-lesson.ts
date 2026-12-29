@@ -17,7 +17,19 @@ function rounded(v: number, precision: number) {
 // Coordinates and areas are display approximations, not predicate inputs.
 export const readMeasure = (v: number) =>
   v === 0 ? "0" : "≈ " + rounded(v, 7);
-const coord = (p: V3) => "(" + p.map((x) => rounded(x, 6)).join(", ") + ")";
+// The smallest nonzero displacement along one of these mesh edges is at
+// least 1 / 16,000,000. Nine decimal places distinguish adjacent vertices
+// even when an intersection is very close to a corner of the solid.
+const decimal = (n: number, digits: number) =>
+  minus(
+    n
+      .toFixed(digits)
+      .replace(/\.?0+$/, "")
+      .replace(/^-0$/, "0"),
+  );
+const coord = (p: V3) => "(" + p.map((x) => decimal(x, 9)).join(", ") + ")";
+export const angleLabel = (angle: number) =>
+  ([0, 45, 90].includes(Math.abs(angle)) ? "" : "≈") + decimal(angle, 6) + "°";
 const shape = [
   "无交点",
   "单点",
@@ -133,10 +145,7 @@ export function sectionLesson(s: Section, r: Relations) {
           ? readMeasure(s.perimeter)
           : "—",
     lengthName: type === "segment" ? "线段长" : "周长",
-    angle:
-      (plane.angle === 0 || plane.angle === 90 ? "" : "≈ ") +
-      rounded(plane.angle, 6) +
-      "°",
+    angle: angleLabel(plane.angle),
     axes:
       plane.axis === "z"
         ? "z = h + ux + vy"

@@ -138,6 +138,22 @@ test("动态截面 · 高度、双向倾角、极小切口、无效输入及换�
 }) => {
   await launch(page);
   const h = page.locator("#num-h");
+  await h.fill("1");
+  await page.locator("#num-v").fill("0");
+  await page.locator("#num-u").fill("0.000001");
+  await expect(page.locator(".sc-angles output").first()).toHaveText(
+    "≈0.000057°",
+  );
+  await expect(read(page, "name")).toHaveText("四边形");
+  await page.locator("#num-u").fill("4");
+  await page.locator("#num-v").fill("4");
+  await h.fill("8.999999");
+  const coords = await page
+    .locator(".sc-table tbody td:last-child")
+    .allTextContents();
+  expect(new Set(coords.slice(0, 3)).size).toBe(3);
+  expect(coords).toContain("(−1, −0.99999975, 1)");
+  await button(page, "六边形").click();
   await h.fill("2.999999");
   await expect(read(page, "name")).toHaveText("三角形");
   await expect(read(page, "area")).not.toHaveText("0");
