@@ -380,7 +380,7 @@ export function spatialScene(
   };
   const center: V3 = [mid(0), mid(1), mid(2)];
   const raw =
-    Math.max(...axisEnds.map(([from, to]) => norm3(sub3(to, from)))) / 5;
+    Math.max(...axisEnds.map(([from, to]) => norm3(sub3(to, from)))) / 7;
   const unit = 10 ** Math.floor(Math.log10(raw));
   const axisStep = +(
     ([1, 2, 5, 10].find((k) => k * unit >= raw) ?? 10) * unit
@@ -502,6 +502,29 @@ export function spatialPlot(
   const names: Label3[] = [];
   let content = "";
   if (showAxes) {
+    // Place grid lines on a real coordinate plane. In a standard front
+    // or side view the horizontal plane would collapse to a line.
+    const [i, j] =
+      Math.abs(p.sight[1]) > 1 - 1e-12
+        ? [0, 2]
+        : Math.abs(p.sight[0]) > 1 - 1e-12
+          ? [1, 2]
+          : [0, 1];
+    content += '<g data-sv-grid="' + "xyz"[i] + "xyz"[j] + '">';
+    for (const [a, b] of [
+      [i, j],
+      [j, i],
+    ]) {
+      const [low, high] = scene.axisEnds[a];
+      for (let k = -7; k <= 7; k++) {
+        const d = k * scene.axisStep;
+        if (k === 0 || d <= low[a] || d >= high[a]) continue;
+        const offset = mul3(axes[a], d);
+        const [v, w] = scene.axisEnds[b].map((base) => add3(base, offset));
+        if (safe(v) && safe(w)) content += segment3(p, v, w, "var(--grid)", 1);
+      }
+    }
+    content += "</g>";
     for (const [i, [from, to]] of scene.axisEnds.entries()) {
       if (!safe(from) || !safe(to)) continue;
       content += arrow(p, {
@@ -520,7 +543,7 @@ export function spatialPlot(
         const tx = (-(b.y - a.y) / length) * 2.3,
           ty = ((b.x - a.x) / length) * 2.3;
         const step = scene.axisStep;
-        for (let j = -5; j <= 5; j++) {
+        for (let j = -7; j <= 7; j++) {
           if (j === 0 || j * step <= from[i] || j * step >= to[i]) continue;
           const v = p.project(mul3(axes[i], j * step));
           content += line(v.x - tx, v.y - ty, v.x + tx, v.y + ty, axis, 1);

@@ -224,3 +224,53 @@ test("空间向量绘图 · 微小非零场景按真实尺度适配，拖动不�
   );
   assert.deepEqual(c, [0.000003, -0.000001, 0]);
 });
+
+test("空间向量绘图 · 格线依照空间坐标等距投影，三视图切入相应坐标面", () => {
+  const scene = spatialScene(example, "vectors");
+  for (const [view, name, i, j] of [
+    ["home", "xy", 0, 1],
+    ["front", "xz", 0, 2],
+    ["side", "yz", 1, 2],
+    ["top", "xy", 0, 1],
+  ]) {
+    for (const perspective of [false, true]) {
+      const frame = spatialFrame(375, 260, scene, camera3(view, perspective));
+      const picture = spatialPlot(scene, frame, "B");
+      const match = picture.match(/<g data-sv-grid="(\w+)"[^>]*>(.*?)<\/g>/);
+      assert.equal(match?.[1], name);
+      const lines = Array.from(
+        match[2].matchAll(
+          /<line x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g,
+        ),
+      );
+      assert.ok(lines.length > 2);
+      let expected = 0;
+      for (const [a, b] of [
+        [i, j],
+        [j, i],
+      ]) {
+        const [low, high] = scene.axisEnds[a].map((v) => v[a]);
+        for (let k = -7; k <= 7; k++) {
+          const u = k * scene.axisStep;
+          if (k === 0 || u <= low || u >= high) continue;
+          const check = scene.axisEnds[b].flatMap((point) => {
+            const world = [...point];
+            world[a] = u;
+            const q = frame.project(world);
+            return [q.x, q.y];
+          });
+          for (const [l, coord] of check.entries())
+            assert.ok(
+              Math.abs(Number(lines[expected][l + 1]) - coord) < 0.00051,
+            );
+          expected++;
+        }
+      }
+      assert.equal(lines.length, expected);
+      assert.doesNotMatch(
+        spatialPlot(scene, frame, "B", false),
+        /data-sv-grid/,
+      );
+    }
+  }
+});

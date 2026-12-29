@@ -17,11 +17,6 @@
 .sv-board .sv-plot {
   position: relative;
   height: clamp(262px, 43vw, 430px);
-  background-image:
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
-    linear-gradient(var(--grid) 1px, transparent 1px);
-  background-size: 22px 22px;
-  background-position: center;
   border: 1px solid var(--border);
   border-radius: 8px;
   touch-action: none;
