@@ -13,6 +13,7 @@ export function watchPlot(
   node: HTMLElement,
   draw: (width: number) => string,
   fixedFrame = false,
+  commit?: (host: HTMLElement, markup: string) => void,
 ) {
   let previousWidth = -1;
   let previousHeight = -1;
@@ -22,7 +23,9 @@ export function watchPlot(
     previousWidth = node.clientWidth;
     // Only opt in when CSS sizes the frame independently of the SVG.
     if (fixedFrame) previousHeight = node.clientHeight;
-    node.innerHTML = draw(Math.max(260, previousWidth));
+    const markup = draw(Math.max(260, previousWidth));
+    if (commit) commit(node, markup);
+    else node.innerHTML = markup;
   };
   const observer = new ResizeObserver(() => {
     // Replacing an SVG can change the observed height. Keep that write

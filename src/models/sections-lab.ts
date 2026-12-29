@@ -20,6 +20,7 @@ import {
   sectionFrame,
   type SectionView,
 } from "../draw/sections.ts";
+import { commitSpaceFrame } from "../ui/space-frame.ts";
 import { watchPlot, type Mount } from "../ui/controls.ts";
 import { bindParameters } from "../ui/parameters.ts";
 import { bindOrbit3 } from "../ui/orbit.ts";
@@ -123,6 +124,7 @@ export const mountSections: Mount = (root, example) => {
       return sectionDiagram(frame, section, relation, labels, guides);
     },
     true,
+    commitSpaceFrame,
   );
   function render() {
     section = sliceSolid(mesh(), plane());

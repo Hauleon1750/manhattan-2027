@@ -45,9 +45,26 @@ test("动态截面 · 仅在打开后加载空间图板，重复进入与及时�
     await button(page, title).click();
     await expect(read(page, "name")).toHaveText("六边形");
     await button(page, "播放轨迹").click();
+    const former = await page.locator(".sc-plot").elementHandle();
     await button(page, "二次函数与零点").click();
     await expect(page.locator("#num-a")).toBeVisible();
     await expect(page.locator(".sc-plot")).toHaveCount(0);
+    const released = await former.evaluate(async (node) => {
+      const content = node.innerHTML;
+      const event = new KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        cancelable: true,
+      });
+      node.dispatchEvent(event);
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+      return (
+        !node.isConnected &&
+        node.innerHTML === content &&
+        !event.defaultPrevented
+      );
+    });
+    await former.dispose();
+    expect(released).toBe(true);
   }
   await button(page, title).click();
   await expect(page.locator("#num-t")).toHaveValue("0.5");
@@ -267,4 +284,61 @@ test("空间关系 · 目录、方法库、教学实例与手机横竖屏", asyn
       () => document.documentElement.scrollWidth - innerWidth,
     ),
   ).toBe(0);
+});
+
+test("动态截面 · 旋转中保留截面路径、真实坐标与六个交点，测量逐帧间隔", async ({
+  page,
+}, info) => {
+  await launch(page);
+  await positionBoard(page);
+  const timings = await page.locator(".sc-plot").evaluate(async (node) => {
+    const frame = () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => done(performance.now())),
+      );
+    const svg = node.firstElementChild;
+    const path = node.querySelector("[data-sc-section] path");
+    const shape = new Set();
+    const times = [];
+    const table = document.querySelector(".sc-table").innerText;
+    await frame();
+    for (let i = 0; i < 32; i++) {
+      node.dispatchEvent(
+        new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }),
+      );
+      times.push(await frame());
+      if (
+        svg !== node.firstElementChild ||
+        path !== node.querySelector("[data-sc-section] path")
+      )
+        throw Error("旋转中替换了图板或截面路径");
+      if (
+        node.querySelectorAll("[data-sc-cross]").length !== 6 ||
+        document.querySelector(".sc-table").innerText !== table
+      )
+        throw Error("视角改变不能改变截面坐标");
+      shape.add(path.getAttribute("d"));
+    }
+    const gaps = times
+      .slice(1)
+      .map((t, i) => t - times[i])
+      .sort((a, b) => a - b);
+    return {
+      states: shape.size,
+      fps: (1000 * gaps.length) / (times.at(-1) - times[0]),
+      p95: gaps[Math.ceil(0.95 * gaps.length) - 1],
+    };
+  });
+  expect(timings.states).toBe(32);
+  expect(timings.p95).toBeGreaterThan(0);
+  expect(timings.fps).toBeGreaterThan(0);
+  console.log(
+    "动态截面连续重绘 " +
+      info.project.name +
+      "，32 个不同视角，" +
+      timings.fps.toFixed(1) +
+      " 帧/秒，帧间隔第 95 百分位 " +
+      timings.p95.toFixed(1) +
+      " 毫秒",
+  );
 });
