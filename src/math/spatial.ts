@@ -243,6 +243,7 @@ export function solveSpatial(points: SpacePoints, lambda: number) {
     sum: real(add(u, v)),
     difference: real(sub(u, v)),
     multiple: real(multiple, S * S),
+    footV: lineFoot(A, u, v),
     lengthU: norm(u) / Number(S),
     lengthV: norm(v) / Number(S),
     dot: ratio(product, S * S),
