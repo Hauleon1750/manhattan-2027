@@ -4,7 +4,6 @@ import {
   bodies,
   cutPlane,
   sliceSolid,
-  spatialRelations,
   relationModel,
   markerPosition,
   slopeFromAngle,
@@ -127,7 +126,7 @@ test("截面输入和退化的直线、平面条件必须拒绝", () => {
     RangeError,
   );
   assert.throws(
-    () => relationModel(cube, cutPlane(0, 0, 0), "AA", "AB", "ABC", 2),
+    () => relationModel(cube, cutPlane(0, 0, 0), "AB", "BC", "ABC", 2),
     RangeError,
   );
   assert.throws(
@@ -178,7 +177,7 @@ test("动点沿体对角线运动，精确判断在线、在面与极近但不�
   );
   assert.deepEqual(markerPosition(cube, 1), [1, 1, 1]);
   assert.deepEqual(markerPosition(cube, 0), [-1, -1, -1]);
-  assert.equal(typeof spatialRelations, "function");
+  assert.deepEqual(r(0.5).hit, undefined);
 });
 test("独立复核 500 个随机切面：平面投影裁剪与空间交点三角剖分相符", () => {
   // Independent 2-D integration. Over the square, intersect the two
