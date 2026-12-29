@@ -6,6 +6,7 @@ import { transformation } from "./transform.ts";
 import { exponentialLogarithm } from "./exp-log.ts";
 import { derivative } from "./derivative.ts";
 import { extrema } from "./extrema.ts";
+import { applicationsLab } from "./applications.ts";
 import { trigonometry } from "./trig.ts";
 import { sineTransformation } from "./sine.ts";
 import { triangleLab } from "./triangle.ts";
@@ -22,6 +23,7 @@ export const models: Model[] = [
   properties,
   derivative,
   extrema,
+  applicationsLab,
   trigonometry,
   sineTransformation,
   triangleLab,
