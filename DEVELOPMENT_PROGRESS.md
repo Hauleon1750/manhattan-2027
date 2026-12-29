@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.5.0 · main · `c6e9ce1949ddbd4dee3961eb99333425f61c8a80`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993) 成功。
-- 当前开发 V0.5.1 · `dev/sequence-methods`。本次记录前的提交 `b3d78be995fbc15e952805096bc37491cdd195e3`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-methods` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.5.1 · `dev/sequence-methods`。本次记录前的提交 `d697b4cebb051558caac885bd0883140bd566ccc`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-methods` 交叉核对。
+- 接入前两引擎均复现同一问题。系数同号变化时，图板纵轴恰好按项值同比变化，连续拖动只产生两幅不同的图。先增加同号系数 1 和 1.25 时的点位回归，再让纵轴取 1、2、5 的十进制倍数，显示量值与参考线。专项单元 26/26，类型检查与构建、两引擎逐帧及散点拖动和公式窗边界 8/8 通过。接下来提交学习入口与矩阵，尚未合入主线。
 
 ## 接续顺序
 
@@ -30,6 +30,19 @@
 | --- | --- | --- | ---: | ---: | --- | --- |
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.6.0 | `dev/solid-geometry` | [`e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md) |
+| 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
+| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -70,3 +83,5 @@
 ### V0.5.1 · 数列求和与递推实验室
 
 - 接续 `dev/sequence-methods` 的专项开发提交 `b3d78be995fbc15e952805096bc37491cdd195e3`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md)。
+
+- **0.5.1 · 让数列项值图使用可比较的纵轴刻度，保留精确分数计算**（上一开发提交 `d697b4cebb051558caac885bd0883140bd566ccc`）接入前两引擎均复现同一问题。系数同号变化时，图板纵轴恰好按项值同比变化，连续拖动只产生两幅不同的图。先增加同号系数 1 和 1.25 时的点位回归，再让纵轴取 1、2、5 的十进制倍数，显示量值与参考线。专项单元 26/26，类型检查与构建、两引擎逐帧及散点拖动和公式窗边界 8/8 通过。接下来提交学习入口与矩阵，尚未合入主线。

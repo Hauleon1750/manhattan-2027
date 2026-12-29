@@ -1,6 +1,26 @@
 import { type Study } from "../math/sums.ts";
+import { superscript } from "../math/sequences.ts";
 import { frameAt, type Cell, type Proof } from "../models/sums-steps.ts";
 import { blue, green, rust, svg, line, label } from "./svg.ts";
+
+// Fit the positive and negative values to readable grid limits. Scaling
+// directly by max(aₖ) made every positive multiple look identical.
+function limit(magnitude: number) {
+  if (!magnitude) return 0;
+  const exponent = magnitude.toExponential().split("e")[1];
+  return [1, 2, 5, 10]
+    .map((m) => Number(m + "e" + exponent))
+    .find((value) => value >= magnitude)!;
+}
+
+function axisText(value: number) {
+  const [m, e] = value.toExponential().split("e");
+  return (
+    Number(e) >= -2 && Number(e) <= 3
+      ? String(value)
+      : m + "×10" + superscript(Number(e))
+  ).replace("-", "−");
+}
 
 export function sumFrame(
   width: number,
@@ -28,12 +48,12 @@ export function sumFrame(
   const rowHeight = Math.min(50, (height - 65) / 3);
   const top = 3 * rowHeight + 14,
     bottom = height - 27;
-  const graphLeft = 43,
+  const graphLeft = 68,
     graphRight = width - 17,
     unit = (graphRight - graphLeft) / s.n;
   const values = s.rows.map((r) => r.term.value);
-  const lo = Math.min(0, ...values),
-    hi = Math.max(0, ...values);
+  const lo = -limit(-Math.min(0, ...values)),
+    hi = limit(Math.max(0, ...values));
   const scale = (bottom - top) / (hi - lo || 2);
   const zero = top + (hi - lo ? hi : 1) * scale;
   return {
@@ -52,6 +72,8 @@ export function sumFrame(
     unit,
     zero,
     scale,
+    lo,
+    hi,
     n: s.n,
   };
 }
@@ -153,8 +175,16 @@ function strip(f: SumFrame, s: Study) {
   let html =
     line(left, zero, right, zero) + line(left, f.top - 4, left, f.bottom + 4);
   html +=
-    label(13, f.top + 6, "aₖ", blue, 12) +
-    label(left - 10, zero + 4, "0", "var(--muted)", 11);
+    label(44, height - 5, "aₖ", blue, 12) +
+    label(left - 7, zero + 4, "0", "var(--muted)", 11);
+  for (const bound of [f.hi, f.lo]) {
+    if (Math.abs(bound * scale) < 11) continue;
+    const y = zero - bound * scale;
+    html +=
+      line(left, y, right, y, "var(--grid)", 1, "2 3") +
+      line(left - 4, y, left, y) +
+      label(28, y + 3, axisText(bound), "var(--muted)", 11);
+  }
   const ticks = [f.at];
   const tick = (k: number) => {
     if (ticks.every((t) => Math.abs(t - k) * unit >= 23)) ticks.push(k);

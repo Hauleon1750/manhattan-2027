@@ -96,3 +96,33 @@ test("无定义时不遗留上一个公式或项值点，单项零值仍能定�
   assert.equal(tags(ok.svg, /class="sum-point"/g).length, 1);
   assert.equal(pickTerm(ok.f, 20), 1);
 });
+
+test("同号系数改变项值时，纵轴按整刻度缩放，图中点位反映实际变化", () => {
+  const a = build("shift", 1, 2, 4).draw(0, 260, 144);
+  const b = build("shift", "1.25", 2, 4).draw(0, 260, 144);
+  const end = ({ svg }) =>
+    attr(tags(svg, /<circle class="sum-point" [^>]+>/g).at(-1), "cy");
+  // The fourth term grows from 32 to 40, both plotted against 50.
+  assert.ok(end(a) > end(b));
+  for (const chart of [a, b]) {
+    assert.match(chart.svg, />50<\/text>/);
+    close(chart.f.zero - chart.f.top, 50 * chart.f.scale);
+  }
+  for (const [m, x, y] of [
+    ["shift", -100, -100],
+    ["shift", "1/1000000", "-1/1000000"],
+    ["reverse", -2, 3],
+    ["group", 0, 0],
+  ]) {
+    const { s, draw } = build(m, x, y, 16);
+    const { f, svg } = draw(0, 260, 144);
+    assert.ok(Number.isFinite(f.scale) && f.scale > 0);
+    const dots = tags(svg, /<circle class="sum-point" [^>]+>/g);
+    assert.equal(dots.length, 16);
+    for (const [i, t] of dots.entries()) {
+      const py = attr(t, "cy");
+      assert.ok(py >= f.top - 1e-10 && py <= f.bottom + 1e-10);
+      close(py, f.zero - f.scale * s.rows[i].term.value);
+    }
+  }
+});
