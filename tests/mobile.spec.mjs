@@ -4,6 +4,7 @@ import {
   positionBoard,
   moveVertex,
   vectorPoint,
+  derivativePoint,
 } from "./geometry-actions.mjs";
 const errors = new WeakMap();
 test.beforeEach(async ({ page }) => {
@@ -3689,5 +3690,407 @@ test("复数 · 第五章第四节、模型工厂、例题与方法库、自由�
     "aria-pressed",
     "false",
   );
+  await fit(page);
+});
+
+const derivativeTitle = "导数与动态切线实验室";
+function derivativeActions(page, info) {
+  const read = (key) => page.locator('[data-dt="' + key + '"]');
+  const press = (name) =>
+    action(page.getByRole("button", { name, exact: true }), info);
+  const preset = (index) =>
+    action(page.locator(".dt-presets button").nth(index), info);
+  const x = page.getByLabel("横坐标 x₀", { exact: true }),
+    h = page.getByLabel("增量 h", { exact: true });
+  const set = async (u, d) => {
+    await x.fill(String(u));
+    await h.fill(String(d));
+  };
+  return { read, press, preset, x, h, set };
+}
+
+test("导数 · 两点、增量、割线与切线联动，直线重合和三次函数水平切线", async ({
+  page,
+}, info) => {
+  await action(page.locator('.card[href="#derivative"]'), info);
+  await expect(page.locator("footer span")).toHaveText("V0.4.0");
+  await expect(page.locator("h1")).toHaveText(derivativeTitle);
+  await expect(page.locator(".crumb")).toContainText("第三章 · 第一节");
+  await checkPanelAccess(page, info);
+  const { read, preset, x } = derivativeActions(page, info);
+  await expect(page.locator(".dt-presets button")).toHaveCount(8);
+  await expect(page.locator(".dt-plot svg")).toHaveAccessibleName(
+    /曲线.*割线.*切线/,
+  );
+  await expect(page.locator(".dt-data .readout")).toHaveText([
+    "= 1",
+    "= 1",
+    "= 2",
+    "= 4",
+    "= 1",
+    "= 3",
+  ]);
+  await expect(read("quotient")).toHaveText("[f(2) − f(1)] / 1");
+  await expect(read("briefSecant")).toHaveText("= 3");
+  await expect(read("briefDerivative")).toHaveText("= 2");
+  await expect(read("equation")).toHaveText("y = 2x − 1");
+  await expect(page.locator(".dt-change text")).toHaveText(["h", "Δy"]);
+  await expect(page.locator(".dt-table tr").last().locator("td")).toHaveText([
+    "= 1.999999",
+    "= 2.000001",
+  ]);
+  await shot(page, info, "derivative");
+  await preset(0);
+  await expect(read("secant")).toHaveText("= 2");
+  await expect(read("equation")).toHaveText("y = 2x + 1");
+  const lines = await page
+    .locator(".dt-tangent line,.dt-secant line")
+    .evaluateAll((nodes) =>
+      nodes.map((n) => ["x1", "y1", "x2", "y2"].map((k) => n.getAttribute(k))),
+    );
+  expect(lines).toHaveLength(2);
+  expect(lines[0]).toEqual(lines[1]);
+  await preset(2);
+  await expect(read("equation")).toHaveText("y = 3x + 2");
+  await x.fill("0");
+  await expect(read("equation")).toHaveText("y = 0");
+  const line = page.locator(".dt-tangent line");
+  expect(await line.getAttribute("y1")).toBe(await line.getAttribute("y2"));
+  await fit(page);
+});
+
+test("导数 · 精确小数、滑块、变号、无效输入、零增量和重置", async ({
+  page,
+}, info) => {
+  await page.goto("./#derivative");
+  const { x, h, set, read, press } = derivativeActions(page, info);
+  const a = page.getByRole("slider", { name: "横坐标 x₀滑块" }),
+    b = page.getByRole("slider", { name: "增量 h滑块" });
+  await positionBoard(page);
+  await set("0.100001", "−0.000001");
+  await expect(a).toHaveValue("0.100001");
+  await expect(b).toHaveValue("-0.000001");
+  await expect(read("q")).toHaveText("= 0.1");
+  await expect(read("delta")).toHaveText("= −0.000000200001");
+  await expect(read("secant")).toHaveText("= 0.200001");
+  await expect(read("at")).toHaveText("f′(0.100001) = 0.200002");
+  await press("增量 h变号");
+  await expect(h).toHaveValue("0.000001");
+  await press("横坐标 x₀变号");
+  await expect(x).toHaveValue("-0.100001");
+  await a.fill("1.5");
+  await b.fill("-0.5");
+  await expect(x).toHaveValue("1.5");
+  await expect(h).toHaveValue("-0.5");
+  await expect(read("equation")).toHaveText("y = 3x − 2.25");
+  for (const [field, bad] of [
+    [x, "4.000001"],
+    [h, "-8.1"],
+    [h, "0.0000001"],
+    [x, "-"],
+  ]) {
+    await field.fill(bad);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toContainText("图像保留上次有效值");
+    await expect(read("secant")).toHaveText("= 2.5");
+    await expect(page.locator("[data-side]:disabled")).toHaveCount(2);
+    await field.press("Escape");
+    await expect(page.getByRole("alert")).toBeEmpty();
+  }
+  await press("令 h = 0");
+  await expect(h).toHaveValue("0");
+  await expect(read("delta")).toHaveText("= 0");
+  await expect(read("secant")).toHaveText("无定义");
+  await expect(read("notice")).toContainText("分母为零");
+  await expect(page.locator(".dt-secant,.dt-change")).toHaveCount(0);
+  await expect(page.locator(".dt-tangent line")).toHaveCount(1);
+  await expect(read("briefDerivative")).toHaveText("= 3");
+  await press("重置");
+  await expect(x).toHaveValue("1");
+  await expect(h).toHaveValue("1");
+  await expect(read("briefSecant")).toHaveText("= 3");
+});
+
+test("导数 · 反比例跨支与断点、对数边界及极小步长保护", async ({
+  page,
+}, info) => {
+  await page.goto("./#derivative");
+  await positionBoard(page);
+  const { preset, set, read, h } = derivativeActions(page, info);
+  const left = page.locator('[data-side="-1"]');
+  await preset(3);
+  await set(-1, 2);
+  await expect(page.locator(".dt-curve")).toHaveCount(2);
+  await expect(read("notice")).toContainText("断点两侧");
+  await expect(read("secant")).toHaveText("= 1");
+  await expect(read("briefDerivative")).toHaveText("= −1");
+  await h.fill("1");
+  await expect(page.locator('[data-probe="Q"]')).toHaveAttribute(
+    "data-defined",
+    "false",
+  );
+  await expect(read("qY")).toHaveText("无定义");
+  await expect(read("secant")).toHaveText("无定义");
+  await expect(read("equation")).toHaveText("y = −x − 2");
+  await set(0, 1);
+  await expect(read("pY")).toHaveText("无定义");
+  await expect(read("qY")).toHaveText("= 1");
+  await expect(page.locator(".dt-tangent,.dt-secant")).toHaveCount(0);
+  await expect(page.locator("[data-side]:disabled")).toHaveCount(2);
+  await set("0.000001", "0.000001");
+  await expect(read("at")).toHaveText("f′(0.000001) = −1000000000000");
+  await expect(read("secant")).toHaveText("= −500000000000");
+  await expect(left).toBeDisabled();
+  await expect(page.locator(".dt-table tbody tr td:first-of-type")).toHaveText([
+    "—",
+    "—",
+    "—",
+  ]);
+  await preset(5);
+  await expect(page.locator(".dt-curve")).toHaveCount(1);
+  await expect(read("equation")).toHaveText("y = x − 1");
+  await set(-1, -1);
+  await expect(read("notice")).toContainText("x > 0");
+  await expect(page.locator('[data-defined="false"]')).toHaveCount(2);
+  await set("0.000002", 0);
+  await expect(left).toBeEnabled();
+  await action(left, info);
+  await expect(h).toHaveValue("-0.000001");
+  await expect(read("notice")).toContainText("已到最小步长");
+  await expect(read("at")).toHaveText("f′(0.000002) = 500000");
+  await expect(read("qY")).toHaveText(/^≈ −13\.81551/);
+  await fit(page);
+});
+
+test("导数 · 解析切线保留指数、对数和正弦表达式，近似读数单独标注", async ({
+  page,
+}, info) => {
+  await page.goto("./#derivative");
+  await positionBoard(page);
+  const { preset, set, read } = derivativeActions(page, info);
+  for (const [i, x, equation, k] of [
+    [4, -2, "y = e⁻²(x + 2) + e⁻²", Math.exp(-2)],
+    [5, 0.3, "y = (x − 0.3)/0.3 + ln(0.3)", 10 / 3],
+    [6, -1, "y = cos(−1)(x + 1) + sin(−1)", Math.cos(-1)],
+  ]) {
+    await preset(i);
+    await set(x, 0.000001);
+    await expect(read("equation")).toHaveText(equation);
+    await expect(read("line")).toHaveText(equation);
+    await expect(read("secant")).toHaveText(/^≈ /);
+    const d = Number((await read("secant").textContent()).slice(2));
+    expect(Math.abs(d - k)).toBeLessThan(0.000006);
+    if (i === 5) await expect(read("at")).toHaveText("f′(0.3) = 10/3");
+    else await expect(read("at")).toContainText("≈");
+  }
+  await expect(read("notice")).toContainText("弧度");
+  await expect(read("rule")).toHaveText("f′(x) = cos x");
+});
+
+test("导数 · 绝对值原点左右差商相反，零增量不生成伪切线", async ({
+  page,
+}, info) => {
+  await page.goto("./#derivative");
+  await positionBoard(page);
+  const { preset, read, press, set } = derivativeActions(page, info);
+  await preset(7);
+  await expect(read("briefDerivative")).toHaveText("不可导");
+  await expect(read("equation")).toContainText("没有唯一切线");
+  await expect(read("limit")).toContainText("左右极限不相等");
+  await expect(page.locator(".dt-table td")).toHaveText([
+    "= −1",
+    "= 1",
+    "= −1",
+    "= 1",
+    "= −1",
+    "= 1",
+  ]);
+  for (const [button, value] of [
+    ["左侧趋近", "= −1"],
+    ["右侧趋近", "= 1"],
+  ]) {
+    await press(button);
+    await expect(read("secant")).toHaveText(value);
+    await expect(page.locator(".dt-tangent")).toHaveCount(0);
+    await expect(read("notice")).toContainText("原点不可导");
+  }
+  await press("令 h = 0");
+  await expect(page.locator(".dt-tangent,.dt-secant")).toHaveCount(0);
+  await expect(read("secant")).toHaveText("无定义");
+  await expect(read("briefDerivative")).toHaveText("不可导");
+  await set(-0.000001, 0.000002);
+  await expect(read("secant")).toHaveText("= 0");
+  await expect(read("equation")).toHaveText("y = −x");
+  await expect(read("reason")).toContainText("跨过折点");
+});
+
+test("导数 · 趋近可暂停、续播和中断，两侧差商趋近相同的解析斜率", async ({
+  page,
+}, info) => {
+  await page.goto("./#derivative");
+  const { h, read } = derivativeActions(page, info);
+  await positionBoard(page);
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  const left = page.locator('[data-side="-1"]'),
+    right = page.locator('[data-side="1"]');
+  const tap = (button) => button.evaluate((el) => el.click());
+  const tick = () => page.clock.runFor(550);
+  await tap(left);
+  await expect(h).toHaveValue("-1");
+  await tick();
+  await expect(h).toHaveValue("-0.5");
+  await tap(left);
+  await expect(left).toHaveText("继续左侧");
+  await page.clock.runFor(1100);
+  await expect(h).toHaveValue("-0.5");
+  await tap(left);
+  await expect(h).toHaveValue("-0.2");
+  await tick();
+  await expect(h).toHaveValue("-0.1");
+  await tap(right);
+  await expect(h).toHaveValue("1");
+  await expect(left).toHaveText("左侧趋近");
+  for (const [button, sign] of [
+    [right, 1],
+    [left, -1],
+  ]) {
+    if (sign < 0) await tap(left);
+    const start = await page
+      .locator('[data-probe="P"] .dt-hit')
+      .getAttribute("cx");
+    for (const step of [
+      0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.001, 0.0001, 0.00001, 0.000001,
+    ]) {
+      await tick();
+      await expect(h).toHaveValue(String(step * sign));
+      await expect(read("briefDerivative")).toHaveText("= 2");
+      await expect(page.locator('[data-probe="P"] .dt-hit')).toHaveAttribute(
+        "cx",
+        start,
+      );
+      await expect(page.locator(".dt-secant line")).toHaveCount(1);
+    }
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expect(read("notice")).toContainText("已到最小步长");
+    await expect(read("secant")).toHaveText(
+      sign === 1 ? "= 2.000001" : "= 1.999999",
+    );
+  }
+  await tap(right);
+  await h.evaluate((el) => {
+    el.value = "0.123456";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await page.clock.runFor(1100);
+  await expect(h).toHaveValue("0.123456");
+  await expect(right).toHaveAttribute("aria-pressed", "false");
+  await tap(left);
+  await tap(page.locator(".dt-board .reset"));
+  await tick();
+  await expect(h).toHaveValue("1");
+  await expect(left).toHaveText("左侧趋近");
+});
+
+test("导数 · 连续拖动 P 固定 Q、拖动 Q 固定 P，重合与断点可拉开", async ({
+  page,
+}, info) => {
+  await page.goto("./#derivative");
+  const { x, h, press, read, preset } = derivativeActions(page, info);
+  const touch = info.project.name === "android";
+  await positionBoard(page);
+  const p = await derivativePoint(page, "P"),
+    q = await derivativePoint(page, "Q");
+  const startY = await page.evaluate(() => scrollY);
+  const unit = q.x - p.x;
+  expect(unit).toBeGreaterThan(40);
+  await moveVertex(page, p, -unit / 2, 12, touch);
+  expect(Number(await x.inputValue())).toBeCloseTo(0.5, 1);
+  await expect(read("q")).toHaveText("= 2");
+  await expect(read("qY")).toHaveText("= 4");
+  const fixed = await x.inputValue();
+  await moveVertex(page, await derivativePoint(page, "Q"), -unit, 20, touch);
+  await expect(x).toHaveValue(fixed);
+  expect(Number(await h.inputValue())).toBeCloseTo(0.5, 1);
+  await press("令 h = 0");
+  const together = await derivativePoint(page, "P");
+  expect(await derivativePoint(page, "Q")).toEqual(together);
+  await moveVertex(page, together, -unit * 1.2, 5, touch);
+  await expect(x).toHaveValue(fixed);
+  expect(Number(await h.inputValue())).toBeLessThan(-1);
+  await expect(page.locator(".dt-secant line")).toHaveCount(1);
+  await preset(3);
+  const pole = await derivativePoint(page, "P");
+  const board = await page.locator(".dt-plot svg").boundingBox();
+  const dx = board.x + board.width / 2 - pole.x;
+  await moveVertex(page, pole, dx, 0, touch);
+  await expect(x).toHaveValue("0");
+  await expect(read("pY")).toHaveText("无定义");
+  await moveVertex(page, await derivativePoint(page, "P"), dx, 0, touch);
+  expect(Number(await x.inputValue())).toBeCloseTo(-1, 1);
+  await expect(read("notice")).toContainText("断点两侧");
+  await expect(page.locator(".dt-tangent line")).toHaveCount(1);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - startY)).toBeLessThan(
+    0.5,
+  );
+});
+
+test("导数 · 目录、模型、三道例题和方法库互通，自由实验室切换后复位", async ({
+  page,
+}, info) => {
+  const { press, read } = derivativeActions(page, info);
+  await page.goto("./#catalog");
+  await action(page.locator(".chapter").nth(2), info);
+  const link = page.locator('.links a[href="#derivative"]');
+  await expect(link).toContainText("第一节 · " + derivativeTitle);
+  await action(link, info);
+  await expect(page.locator("h1")).toHaveText(derivativeTitle);
+  await expect(page.locator(".lesson")).toHaveCount(3);
+  const guide = page.locator(".dt-part .set-guide details");
+  await expect(guide).toHaveCount(8);
+  for (const [i, phrase] of [
+    "瞬时速度",
+    "1/(2√x)",
+    "u′v − uv′",
+    "水平直线",
+    "2 × 2 = 4",
+    "y = 3x + 2",
+    "y = 2",
+    "原点不可导",
+  ].entries()) {
+    await action(guide.nth(i).locator("summary"), info);
+    await expect(
+      guide.nth(i).locator("p").filter({ hasText: phrase }).first(),
+    ).toBeVisible();
+  }
+  await fit(page);
+  await page.goto("./#models");
+  await expect(page.locator('.card[href="#derivative"] small')).toHaveText(
+    "第三章 · 第一节",
+  );
+  await page.goto("./#methods");
+  const lessons = page
+    .locator(".lesson")
+    .filter({ has: page.locator('a[href="#derivative"]') });
+  await expect(lessons).toHaveCount(3);
+  for (const row of await lessons.all()) {
+    await action(row.locator("summary"), info);
+    await expect(row.locator("li")).toHaveCount(3);
+  }
+  await action(lessons.last().locator("a"), info);
+  await expect(page.locator(".dt-board")).toBeVisible();
+  await page.goto("./#lab");
+  await press(derivativeTitle);
+  await positionBoard(page);
+  await press("左侧趋近");
+  await expect(page.locator('[data-side="-1"]')).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await press("集合与动态数轴");
+  await expect(page.locator(".dt-board")).toHaveCount(0);
+  await press(derivativeTitle);
+  await expect(read("briefSecant")).toHaveText("= 3");
+  await expect(page.locator(".dt-approach [aria-pressed=true]")).toHaveCount(0);
   await fit(page);
 });

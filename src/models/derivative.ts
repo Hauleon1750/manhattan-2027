@@ -109,7 +109,7 @@ export const derivative: Model = {
       }
     }
 
-    function render() {
+    function render(redraw = true) {
       m = solve();
       const text = lesson(m);
       write(find(".dt-formula"), "f(x) = " + presets[id].formula);
@@ -173,7 +173,7 @@ export const derivative: Model = {
           write(cells[i * 2 + 1], right);
         });
       }
-      plot.render();
+      if (redraw) plot.render();
     }
 
     fields.querySelectorAll(".coeff").forEach((row, i) => {
@@ -187,7 +187,12 @@ export const derivative: Model = {
         .setAttribute("aria-label", label + "滑块");
       row.querySelector("button")!.setAttribute("aria-label", label + "变号");
     });
-    const replace = bindParameters(root, values, render, parameterRules);
+    const replace = bindParameters(
+      root,
+      values,
+      () => render(),
+      parameterRules,
+    );
     fields.addEventListener("input", () => stop(), true);
     fields.addEventListener(
       "click",
@@ -286,7 +291,9 @@ export const derivative: Model = {
         },
       };
       plotNode.setPointerCapture(e.pointerId);
-      render();
+      // Keep the original SVG target through touchstart. Replacing it here
+      // lets Chromium take over the gesture and cancel the pointer mid-drag.
+      render(false);
     };
     plotNode.ontouchstart = (e) => {
       if (drag && e.touches.length === 1 && e.cancelable) e.preventDefault();

@@ -3827,6 +3827,11 @@ dd {
   .dt-plot {
     height: clamp(145px, calc(55vh - 222px), 250px);
   }
+  /* Keep the focus margin between the sticky board and the first preset.
+     A full 55vh makes Chromium scroll an already visible button on tap. */
+  .dt-panel :is(button, input) {
+    scroll-margin-top: min(calc(55vh - 16px), 455px);
+  }
 }
 @media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
   .dt-board {

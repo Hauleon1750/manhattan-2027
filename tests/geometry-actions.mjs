@@ -57,3 +57,10 @@ export function vectorPoint(page, key) {
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     });
 }
+
+export function derivativePoint(page, key) {
+  return page.locator('[data-probe="' + key + '"] .dt-hit').evaluate((node) => {
+    const r = node.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+}
