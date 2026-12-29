@@ -21,11 +21,12 @@ export function sequenceFrame(
   const exp = Math.floor(Math.log10(Math.max(-lo, hi)));
   const exponent = exp >= 3 || exp < 0 ? exp : 0;
   const multiplier = 10 ** exponent;
-  const top = 29,
-    bottom = height - 27,
+  // Leave room for CJK subscript fallback fonts even at fractional CSS scales.
+  const top = 34,
+    bottom = height - 29,
     left = 46,
     right = width - 18;
-  const available = Math.max(2, Math.floor((bottom - top) / 27));
+  const available = Math.max(1, Math.floor((bottom - top) / 27));
   const interval = (hi - lo) / available;
   const unit = 10 ** Math.floor(Math.log10(interval));
   const step =
@@ -76,7 +77,7 @@ function grid(f: SequenceFrame, active: number) {
   } = f;
   const axis = f.view === "sum" ? "Sₖ" : "aₖ";
   const suffix = exponent === 0 ? "" : " × 10" + superscript(exponent);
-  let html = label(left + 28, 14, axis + suffix, "var(--muted)", 12);
+  let html = label(left + 28, 17, axis + suffix, "var(--muted)", 12);
   const band = Math.min(44, pitch * 0.96);
   html +=
     '<rect x="' +
@@ -109,9 +110,9 @@ function grid(f: SequenceFrame, active: number) {
   for (const k of marks) {
     const x = xAt(f, k);
     if (k !== active) html += line(x, top, x, bottom, "var(--grid)");
-    html += label(x, height - 5, k, k === active ? rust : "var(--muted)", 12);
+    html += label(x, height - 7, k, k === active ? rust : "var(--muted)", 12);
   }
-  return html + label(width - 6, height - 5, "k", "var(--muted)", 12);
+  return html + label(width - 6, height - 7, "k", "var(--muted)", 12);
 }
 
 export function sequenceChart(

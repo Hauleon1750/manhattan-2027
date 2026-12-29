@@ -157,7 +157,8 @@
 }
 .seq-list {
   position: relative;
-  height: 12rem;
+  /* Keep four complete rows inside the border to avoid a one-pixel scroll. */
+  height: calc(12rem + 1px);
   overflow: auto;
   border-bottom: 1px solid var(--border);
 }

@@ -258,7 +258,9 @@ export const sequences: Model = {
       stop();
       release();
       if (n && a && d) {
+        const before = s.classification;
         s = sequence(s.kind, a, d, n);
+        if (s.classification !== before) setNames();
         if (!fromRange) syncRange(i);
         active = shown = n;
       }
@@ -331,6 +333,21 @@ export const sequences: Model = {
           renderFocus();
         }),
     );
+    function setNames() {
+      const arithmetic = s.kind === "arithmetic";
+      const multiplier = s.classification === "geometric" ? "公比" : "乘数";
+      const names = ["首项", arithmetic ? "公差" : multiplier, "项数"];
+      const letters = ["a₁", arithmetic ? "d" : "q", "n"];
+      fields.forEach((field, i) => {
+        const row = field.parentElement!;
+        const name = names[i] + " " + letters[i];
+        text(row.querySelector("label span")!, names[i]);
+        text(row.querySelector("label i")!, letters[i]);
+        field.setAttribute("aria-label", name);
+        ranges[i].setAttribute("aria-label", name + "滑块");
+        row.querySelector("button")?.setAttribute("aria-label", name + "变号");
+      });
+    }
     function load(
       a: Sequence,
       display: Chart,
@@ -347,18 +364,8 @@ export const sequences: Model = {
       const arithmetic = s.kind === "arithmetic";
       mark(kinds, arithmetic ? 0 : 1);
       mark(charts, views.indexOf(view));
-      const names = ["首项", arithmetic ? "公差" : "公比", "项数"];
-      const letters = ["a₁", arithmetic ? "d" : "q", "n"];
-      fields.forEach((field, i) => {
-        const row = field.parentElement!;
-        const name = names[i] + " " + letters[i];
-        text(row.querySelector("label span")!, names[i]);
-        text(row.querySelector("label i")!, letters[i]);
-        field.setAttribute("aria-label", name);
-        ranges[i].setAttribute("aria-label", name + "滑块");
-        row.querySelector("button")?.setAttribute("aria-label", name + "变号");
-        setInput(i);
-      });
+      setNames();
+      fields.forEach((_, i) => setInput(i));
       renderFocus();
       checkFields();
     }
