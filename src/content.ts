@@ -1,6 +1,7 @@
 import { applicationsExamples } from "./lessons/applications.ts";
 import { sequencesExamples } from "./lessons/sequences.ts";
 import { sumsExamples } from "./lessons/sums.ts";
+import { solidsExamples } from "./lessons/solids.ts";
 
 export const chapters = [
   "集合与常用逻辑用语、不等式",
@@ -780,4 +781,5 @@ export const methods = [
   ...complexExamples,
   ...sequencesExamples,
   ...sumsExamples,
+  ...solidsExamples,
 ];
