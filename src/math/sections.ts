@@ -291,6 +291,6 @@ export function relationModel(
     t,
     hit,
     fraction,
-  };
+  } as const;
 }
 export type Relations = ReturnType<typeof relationModel>;
