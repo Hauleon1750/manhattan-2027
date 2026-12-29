@@ -6,6 +6,7 @@ import {
   plotLabels,
   visible,
   type AnalyticPlane,
+  type AvoidLabel,
   type PlotMark,
 } from "./analytic.ts";
 import { blue, green, rust, dot, line, svg } from "./svg.ts";
@@ -66,6 +67,13 @@ export function lineScene(
     bounds.push(state.projection.foot);
   if (state.mode === "lineCircle" && state.result.foot)
     bounds.push(state.result.foot);
+  if (showAll)
+    bounds.push(
+      v(
+        Math.max(10, ...bounds.map((p) => Math.abs(p.x))) * 1.1,
+        Math.max(10, ...bounds.map((p) => Math.abs(p.y))) * 1.1,
+      ),
+    );
   return { state, handles, rings, bounds, limited };
 }
 export type LineScene = ReturnType<typeof lineScene>;
@@ -80,6 +88,7 @@ export function linesGraph(
   const { state, handles, rings } = scene;
   const { mode, c, d, a, m, k, l, result } = state;
   const marks: PlotMark[] = [];
+  const avoid: AvoidLabel[] = [];
   let base = f.grid,
     assist = "",
     ink = "",
@@ -113,6 +122,12 @@ export function linesGraph(
     const ends = clipNormalLine(f, p, normal);
     if (!ends) return;
     const [u, w] = ends;
+    // Keep the whole label box clear of the infinite line.
+    avoid.push(
+      (x, y, h) =>
+        Math.abs((x - u.x) * normal.x - (y - u.y) * normal.y) <
+        (h + 2) * Math.abs(normal.x) + 11 * Math.abs(normal.y),
+    );
     ink += group("line", name, line(u.x, u.y, w.x, w.y, color, weight, dash));
   }
   function fromLine(
@@ -175,6 +190,15 @@ export function linesGraph(
   }
   for (const { name, shape, color } of rings) {
     const o = project(shape.center);
+    const r = shape.radius! * f.scale;
+    avoid.push((x, y, h) => {
+      const dx = Math.abs(o.x - x),
+        dy = Math.abs(o.y - y);
+      return (
+        Math.hypot(Math.max(0, dx - h - 2), Math.max(0, dy - 11)) <= r &&
+        Math.hypot(dx + h + 2, dy + 11) >= r
+      );
+    });
     base += group(
       "circle",
       name,
@@ -269,6 +293,17 @@ export function linesGraph(
   }
   marks.unshift(...ordered);
   result.points.forEach((p, i) => mark(i ? "Y" : "X", p, true, 4.3));
+  // Only the handle hit areas claim a drag. Swiping the blank graph still scrolls.
+  if (!compact)
+    for (const { point } of handles) {
+      const p = project(point);
+      spots +=
+        '<circle class="lc-hit" cx="' +
+        p.x +
+        '" cy="' +
+        p.y +
+        '" r="24" fill="transparent" stroke="none"/>';
+    }
   const title = {
     lines: "两条直线与交点",
     lineCircle: "直线与圆及垂足",
@@ -278,7 +313,11 @@ export function linesGraph(
   return svg(
     width,
     height,
-    base + assist + ink + spots + plotLabels(f, marks),
+    base +
+      assist +
+      ink +
+      spots +
+      plotLabels(f, marks, (x, y, h) => avoid.some((test) => test(x, y, h))),
     title + "，横纵轴等比例",
   );
 }

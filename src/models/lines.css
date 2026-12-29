@@ -1,0 +1,402 @@
+.lc-board .segments,
+.lc-panel .segments {
+  margin: 0;
+}
+.lc-board .toolbar {
+  gap: 7px;
+}
+.lc-tools {
+  flex: 1;
+  max-width: 14rem;
+}
+.lc-board .toolbar button {
+  padding-inline: 6px;
+  white-space: nowrap;
+  gap: 5px;
+}
+.lc-board .reset svg {
+  width: 17px;
+}
+.lc-board .lc-plot {
+  height: clamp(190px, 72cqi, 410px);
+  margin: 12px 0;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lc-board .lc-plot svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.lc-plot .lc-hit {
+  touch-action: none;
+  cursor: grab;
+}
+.lc-plot .lc-hit:active {
+  cursor: grabbing;
+}
+.lc-picks button {
+  font: italic bold 1.1rem var(--serif);
+  color: var(--point);
+  border-bottom: 3px solid var(--point);
+}
+.lc-picks button[hidden] {
+  display: none;
+}
+.lc-picks .segments [aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--point);
+  border-color: var(--point);
+}
+.lc-brief {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: 10px;
+  padding: 4px;
+  background: var(--sand);
+  text-align: center;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.lc-brief [data-lc="status"] {
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--rust);
+}
+.lc-brief [data-lc="metric"] {
+  font-size: 0.94rem;
+}
+.lc-panel .lc-mode button {
+  white-space: nowrap;
+  padding-inline: 0;
+}
+.lc-panel .hint {
+  color: var(--muted);
+}
+.lc-panel .lc-hint {
+  margin-top: 8px;
+  --lines: 2;
+}
+.lc-stack {
+  display: grid;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 13px;
+}
+.lc-stack .lc-editor {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.lc-editor[aria-hidden="true"] {
+  visibility: hidden;
+}
+.lc-editor:is([data-editor="ab"], [data-editor="d"]) {
+  --tone: var(--blue);
+}
+.lc-editor:is([data-editor="mn"], [data-editor="c"]) {
+  --tone: var(--green);
+}
+.lc-panel .lc-editor h2 {
+  font-size: 1.05rem;
+  color: var(--tone);
+  border-inline-start: 3px solid var(--tone);
+  padding-inline-start: 9px;
+}
+.lc-panel .lc-editor .coeff {
+  accent-color: var(--tone);
+  margin: 8px 0;
+  gap: 6px;
+  grid-template-columns: 2.55rem minmax(3rem, 1fr) 44px 7.55rem;
+}
+.lc-panel .lc-editor .lc-radius {
+  grid-template-columns: 3.5rem minmax(3rem, 1fr) 44px 11.35rem;
+}
+.lc-editor .coeff label {
+  color: var(--tone);
+  font-size: 1.06rem;
+  white-space: nowrap;
+}
+.lc-editor .coeff label i {
+  margin-left: 6px;
+}
+.lc-editor .lc-radius label span {
+  font: normal 0.91rem/1.4 sans-serif;
+}
+.lc-editor button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.lc-editor .lc-units button {
+  padding-inline: 1px;
+  font-size: 0.9rem;
+}
+.lc-editor .coeff-note .readout {
+  font-family: inherit;
+  --lines: 2;
+}
+.lc-editor .coeff-note {
+  margin-top: 8px;
+}
+.lc-rows {
+  position: relative;
+}
+.lc-given .coeff:nth-child(n + 3) {
+  visibility: hidden;
+}
+.lc-point-guide {
+  display: none;
+  position: absolute;
+  inset: 50% 0 0;
+  padding: 12px;
+  border-radius: 7px;
+  background: var(--sand);
+  font-size: 0.93rem;
+  align-items: center;
+}
+.lc-given .lc-point-guide {
+  display: grid;
+}
+.lc-part {
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--border);
+}
+.lc-panel .lc-part h2 {
+  font-size: 1.13rem;
+  margin-bottom: 10px;
+}
+.lc-samples {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.lc-samples button {
+  padding-inline: 2px;
+  font-size: 0.91rem;
+}
+.lc-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  text-align: center;
+  color: var(--accent);
+}
+.lc-metrics .readout {
+  background: var(--sand);
+  border-radius: 5px;
+  padding-inline: 5px;
+  --lines: 2;
+  --extra: 10px;
+}
+.lc-panel dl {
+  margin: 8px 0;
+}
+.lc-panel dl > div {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+.lc-points > div {
+  grid-template-columns: 1.4rem minmax(0, 1fr);
+}
+.lc-points dt {
+  font: bold italic 1.06rem var(--serif);
+  color: var(--rust);
+}
+.lc-points dd {
+  min-width: 0;
+}
+.lc-points .readout {
+  --lines: 1;
+}
+.lc-formulas > div {
+  grid-template-columns: 6.8rem minmax(0, 1fr);
+}
+.lc-formulas dt {
+  font-size: 0.94rem;
+}
+.lc-formulas .readout {
+  --lines: 2;
+  font-size: 1rem;
+}
+.lc-panel .lc-formulas > div:first-child {
+  border-top: 0;
+}
+.lc-proof {
+  margin: 0;
+  padding-inline-start: 1.35rem;
+}
+.lc-proof li::marker {
+  color: var(--accent);
+  font-weight: bold;
+}
+.lc-proof .readout {
+  --lines: 3;
+}
+.lc-demos {
+  display: grid;
+  gap: 7px;
+}
+.lc-demos button {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 1rem;
+  gap: 6px;
+  padding: 6px 8px;
+  text-align: start;
+}
+.lc-demos b,
+.lc-demos svg {
+  color: var(--accent);
+}
+.lc-demos svg {
+  width: 1rem;
+}
+.lc-solution h3 {
+  font-size: 1.1rem;
+  margin-top: 16px;
+}
+.lc-solution ol {
+  padding-inline-start: 1.4rem;
+}
+.lc-solution li {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.lc-links {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+}
+.lc-links a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.93rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* The two signed rational intercepts can each need two full lines. */
+.lc-formulas > div:nth-child(5) .readout {
+  --lines: 3;
+}
+@container (width < 32rem) {
+  .lc-formulas > div:nth-child(5) .readout {
+    --lines: 4;
+  }
+  .lc-formulas .readout {
+    --lines: 3;
+  }
+  .lc-points .readout {
+    --lines: 2;
+  }
+}
+@container (width < 25rem) {
+  .lc-panel .lc-hint {
+    --lines: 3;
+  }
+  .lc-editor .coeff-note .readout {
+    --lines: 3;
+  }
+  .lc-panel .lc-editor .lc-radius {
+    grid-template-columns: minmax(3.5rem, 1fr) 44px 11.35rem;
+  }
+  .lc-editor .lc-radius input[type="range"] {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .lc-panel .lc-formulas > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+  }
+  .lc-formulas dd {
+    text-align: start;
+  }
+  .lc-formulas dt {
+    font-size: 0.88rem;
+  }
+  .lc-proof .readout {
+    --lines: 4;
+  }
+}
+@container (width < 24rem) {
+  .lc-metrics .readout {
+    --lines: 3;
+  }
+}
+@container (width < 19rem) {
+  .lc-panel .lc-editor .coeff {
+    grid-template-columns: minmax(3rem, 1fr) 44px minmax(0, 11.35rem);
+  }
+  .lc-editor .coeff input[type="range"] {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .lc-samples {
+    grid-template-columns: 1fr 1fr;
+  }
+  .lc-panel .lc-mode button {
+    font-size: 0.9rem;
+  }
+}
+@container (width < 18.5rem) {
+  .lc-panel .lc-editor .lc-radius {
+    grid-template-columns: 3.35rem 44px minmax(0, 1fr);
+  }
+  .lc-panel .lc-editor .lc-radius input[type="text"] {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .lc-panel .lc-editor .lc-radius input[type="range"] {
+    grid-row: 1;
+    grid-column: 3;
+    min-width: 0;
+  }
+  .lc-panel .lc-editor .lc-radius button {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .lc-proof .readout {
+    --lines: 5;
+  }
+  .lc-brief [data-lc="status"] {
+    font-size: 1rem;
+  }
+  .lc-brief [data-lc="metric"] {
+    font-size: 0.89rem;
+  }
+  .lc-panel .lc-hint {
+    --lines: 4;
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .lc-board .lc-plot {
+    height: min(68cqi, calc(55svh - 210px));
+    margin: 7px 0;
+  }
+  .lc-panel :is(input, button, summary) {
+    scroll-margin-top: 56svh;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .lc-board .lc-plot {
+    height: clamp(138px, calc(100svh - 202px), 260px);
+    margin: 4px 0;
+  }
+  .lc-board .lc-brief {
+    margin-top: 5px;
+  }
+}
+@media (min-width: 841px) and (min-height: 640px) {
+  .lc-board .lc-plot {
+    height: min(72cqi, 410px, calc(100svh - 252px));
+  }
+}
+@media (min-width: 841px) and (max-height: 639px) {
+  .experiment .lc-board {
+    position: static;
+  }
+}

@@ -85,7 +85,12 @@ export function clipNormalLine(f: AnalyticPlane, through: Vec, normal: Vec) {
   return [point(lo), point(hi)] as const;
 }
 
-export function plotLabels(f: AnalyticPlane, marks: PlotMark[]) {
+export type AvoidLabel = (x: number, y: number, half: number) => boolean;
+export function plotLabels(
+  f: AnalyticPlane,
+  marks: PlotMark[],
+  avoid: AvoidLabel = () => false,
+) {
   if (f.compact) return "";
   const positions = marks.map((m) => f.project(m.point));
   const put = labelPlacer(
@@ -116,9 +121,26 @@ export function plotLabels(f: AnalyticPlane, marks: PlotMark[]) {
           x + r * Math.cos(a + angle),
           y + r * Math.sin(a + angle) + 5,
         ]);
-    labels += put(name, choices, color, 15);
+    const preferred = choices.filter(
+      ([a, b]) => !avoid(a, b - 5, name.length * 5 + 3),
+    );
+    labels += put(name, [...preferred, ...choices], color, 15);
   });
   for (const [x, y, s] of ticks)
-    if (s !== "x" && s !== "y") labels += put(s, [[x, y]], "var(--axis)", 12);
+    if (s !== "x" && s !== "y") {
+      const horizontal = y === f.height / 2 + 17;
+      const half = s.length * 4.5 + 1;
+      const choices: [number, number][] = horizontal
+        ? [
+            [x, y],
+            [x, y - 24],
+          ]
+        : [
+            [f.width / 2 - 7 - half, y],
+            [f.width / 2 + 7 + half, y],
+          ];
+      const open = choices.filter(([a, b]) => !avoid(a, b - 5, half));
+      labels += put(s, open, "var(--axis)", 12);
+    }
   return '<g class="ticks">' + labels + "</g>";
 }

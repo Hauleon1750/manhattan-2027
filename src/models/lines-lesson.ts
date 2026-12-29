@@ -16,9 +16,13 @@ const exact = (n: number) => decimal(ticks(n), 6);
 const fractionText = ({ num, den }: Fraction) =>
   decimal(num, 0) + (den === 1n ? "" : "/" + den);
 export function rounded(n: number, digits = 10) {
-  const [value, exponent] = String(+n.toPrecision(digits)).split("e");
+  const [value, exponent] = (
+    n !== 0 && Math.abs(n) < 0.0001
+      ? n.toExponential(digits - 1)
+      : String(+n.toPrecision(digits))
+  ).split("e");
   return (
-    value.replace("-", "−") +
+    String(+value).replace("-", "−") +
     (exponent
       ? "×10" +
         Array.from(String(+exponent), (x) =>
