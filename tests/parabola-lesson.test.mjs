@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { initialParabola, solveSection } from "../src/math/parabola.ts";
-import { readSection } from "../src/models/parabola-lesson.ts";
+import { readSection, sectionHint } from "../src/models/parabola-lesson.ts";
 import { parabolaExamples, parabolaNotes } from "../src/lessons/parabola.ts";
 const solve = (i) =>
   solveSection({ ...initialParabola, ...parabolaExamples[i - 1].params });
@@ -180,4 +180,51 @@ test("抛物线综合读数 · 近轴远交点的巨大弦长用科学记数法�
   assert.equal(s.result.type, "two");
   assert.match(info.metric, /4×10¹²/);
   assert.ok(info.exact.includes("|AB|² = " + s.result.chordSquared.num));
+});
+test("抛物线综合读数 · 定点横坐标为零时截距恒定，并辨认竖直方向", () => {
+  for (const k of [0, 1, 2, -3.125]) {
+    const s = solveSection({ ...solve(12).input, line: [k, 0, 2] });
+    const info = readSection(s);
+    assert.match(info.method, /h = 0/);
+    assert.match(info.method, /n 恒为 j/);
+    assert.equal(s.line.yIntercept.value, 2);
+  }
+  assert.match(read(8).method, /n = j − kh/);
+  const vertical = readSection(
+    solveSection({ ...solve(12).input, vertical: true }),
+  );
+  assert.match(vertical.method, /x = h/);
+  assert.doesNotMatch(vertical.method, /n = j/);
+});
+test("抛物线综合读数 · 过焦点沿轴时重合，平移后才是严格平行", () => {
+  for (const opening of ["right", "left", "up", "down"]) {
+    const spec = {
+      ...initialParabola,
+      opening,
+      vertical: opening === "up" || opening === "down",
+      line: [0, 0, 0],
+    };
+    const axis = readSection(solveSection(spec));
+    assert.match(axis.invariant, /重合/);
+    assert.match(axis.method, /重合/);
+    assert.doesNotMatch(axis.invariant + axis.method + axis.range, /平行/);
+    const parallel = readSection(
+      solveSection({ ...spec, mode: "free", line: [0, 1, 0] }),
+    );
+    assert.match(parallel.extreme, /平行/);
+  }
+});
+test("抛物线综合读数 · 提示随交点与可拖动点变化，无虚假焦点或自动方向操作", () => {
+  const hint = (i) => sectionHint(solve(i), !solve(i).automatic);
+  assert.match(hint(4), /拖 F/);
+  assert.doesNotMatch(hint(6), /拖 F/);
+  assert.match(hint(6), /切点/);
+  assert.match(hint(9), /一次/);
+  assert.doesNotMatch(hint(9), /A、B/);
+  assert.match(hint(7), /拖 M/);
+  assert.doesNotMatch(hint(7), /拖 K/);
+  assert.match(hint(8), /拖 T/);
+  assert.match(hint(8), /拖 K/);
+  const no = solveSection({ ...solve(9).input, line: [0.5, 0, 0] });
+  assert.match(sectionHint(no, true), /无交点/);
 });

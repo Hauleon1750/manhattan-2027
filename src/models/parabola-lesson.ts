@@ -174,12 +174,14 @@ function directionRange(state: ParabolaState) {
   if (!family) return { range: "不适用", extreme: "不适用" };
   if (family.kind === "linear")
     return {
-      range: "平行于对称轴的直线不能成弦。",
-      extreme: "只有一个交点，没有弦长。",
+      range: "与对称轴同方向的直线都不能成弦。",
+      extreme: state.focal
+        ? "当前直线与对称轴重合，唯一交点是顶点。"
+        : "当前直线与对称轴平行，只有一个交点。",
     };
   if (!family.threshold)
     return {
-      range: "平行渐近线时，截距 n 取任何实数都不能成弦。",
+      range: "与渐近线同方向时，截距 n 取任何实数都不能成弦。",
       extreme: "n = 0 时直线就是渐近线。n ≠ 0 时只有一个交点。",
     };
   const symbol = family.squared ? "n²" : "n",
@@ -224,7 +226,7 @@ function condition(state: ParabolaState) {
         (focal.attainsMinimum
           ? "此时弦长最短"
           : "最短弦长为 " + decimal(2n * ticks(input.values[0]), 6))
-      : "直线过焦点且平行于轴，没有焦点弦。"
+      : "直线与对称轴重合，没有焦点弦。"
     : input.kind === "parabola"
       ? r.type === "two"
         ? "当前弦不过焦点。锁定 F，观察 " + w + "₁" + w + "₂ 是否固定。"
@@ -242,11 +244,15 @@ function condition(state: ParabolaState) {
     fixed:
       "这组直线过定点 T" +
       coordinates +
-      "。改变斜率，截距随之改变。竖直时横坐标固定。",
+      (input.vertical
+        ? "。竖直线方程为 x = h。"
+        : anchor.x === 0
+          ? "。h = 0 时，纵截距 n 恒为 j。"
+          : "。纵截距满足 n = j − kh。"),
     free: state.line?.slope
       ? "固定斜率 k 并改变纵截距 n，直线平行移动。"
       : "竖直直线写成 x = n。改变 n 使直线向左或向右平移。",
-    focus: "锁定焦点 F。转动直线比较焦点弦长，平行于对称轴时不能成弦。",
+    focus: "锁定焦点 F。转动直线比较焦点弦长，与对称轴重合时不能成弦。",
   }[input.mode];
   return { invariant, method };
 }
@@ -277,7 +283,8 @@ function derivation(r: SectionResult) {
     touch: "切点只有一个。不能把两个相同的根当成两个不同的弦端点。",
     empty: "尝试平行移动这条直线，并对照下方的截距范围，检查何时能成弦。",
     linear: "这是降次后的一次交点。只有一个实交点的直线不一定是切线。",
-    constant: "本方向与渐近线平行。改变截距会得到一次交点，仍不能得到弦。",
+    constant:
+      "当前直线与一条渐近线重合。改变截距会得到一次交点，仍不能得到弦。",
   }[r.type];
   return [first, next, last];
 }
@@ -417,4 +424,34 @@ export function readSection(state: ParabolaState) {
       length(r),
     ]),
   };
+}
+// Describe only the markers and gestures available in this exact state.
+export function sectionHint(state: ParabolaState, canTurn: boolean) {
+  const { shape, result: r, input } = state;
+  if (!r)
+    return shape.status === "swapped"
+      ? "椭圆要求 a ≥ b，请调整半轴以匹配所选方向。"
+      : "长度为零时曲线退化。请把长度调为正数。";
+  const place = {
+    two: "交点 A、B。",
+    touch: "切点 A。",
+    linear: "一次交点 A。",
+    constant: "无交点。",
+    empty: "无交点。",
+  }[r.type];
+  const point = state.probe ? "拖 P 验证等距。" : "";
+  const anchor = {
+    focus: "拖 F 调 p。",
+    free: "拖 N 调截距。",
+    fixed: "拖 T 移定点。",
+    midpoint: "拖 M 移中点。",
+  }[input.mode];
+  const direction = state.automatic
+    ? "中点条件确定方向。"
+    : !canTurn
+      ? "请用控件转动直线。"
+      : !state.line.slope
+        ? "拖 K 离开竖直方向。"
+        : "拖 K 转动直线。";
+  return place + point + anchor + direction;
 }

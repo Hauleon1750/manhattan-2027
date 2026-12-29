@@ -30,7 +30,7 @@ import {
   type ParameterRules,
 } from "../ui/parameters.ts";
 import { parabolaMarkup } from "../ui/parabola.ts";
-import { readSection } from "./parabola-lesson.ts";
+import { readSection, sectionHint } from "./parabola-lesson.ts";
 import "./parabola.css";
 
 const write = (node: Element, s: string) => {
@@ -79,7 +79,7 @@ export const parabola: Model = {
   title: "抛物线与圆锥曲线综合实验室",
   topic: "抛物线与圆锥曲线综合",
   chapter: 8,
-  section: "第五至七节",
+  section: "第五、六、七节",
   description: "拖动焦点与直线，追踪交点和弦中点，辨别相切、降次与参数范围。",
   preview() {
     const scene = sectionScene(solveSection(initialParabola));
@@ -299,13 +299,10 @@ export const parabola: Model = {
       });
       write(
         find(".pa-hint"),
-        !state.shape.usable
-          ? state.shape.status === "swapped"
-            ? "椭圆要求 a ≥ b，请调整半轴以匹配所选方向。"
-            : "长度为零时曲线退化。请把长度调为正数。"
-          : para
-            ? "拖 P 看焦点与准线等距。拖 K 转动直线，拖 F 改 p。点重合时先选字母。"
-            : "蓝色曲线与棕色直线相交于 A、B。切到过定点或中点弦，拖动 T 或 M。",
+        sectionHint(
+          state,
+          handles.some((h) => h.name === "K"),
+        ),
       );
       const note = {
         focus: "锁定 F 仅用于抛物线。拖动焦点后，直线仍过 F。",
@@ -315,11 +312,13 @@ export const parabola: Model = {
       };
       write(
         find(".pa-view"),
-        scene.limited
-          ? "有交点在近景之外。点“全景”查看远交点及整条弦。"
-          : layers.wide
-            ? "全景会纳入远处交点。很接近的点请对照数值。"
-            : note[mode],
+        !state.shape.usable
+          ? "请先恢复有效的曲线。"
+          : scene.limited
+            ? "有交点在近景之外。点“全景”查看远交点及整条弦。"
+            : layers.wide
+              ? "全景会纳入远处交点。很接近的点请对照数值。"
+              : note[mode],
       );
     }
     const setCurve = bindParameters(

@@ -65,6 +65,7 @@ test("抛物线综合 · 四种开口、焦准距、动点与焦点弦", async (
   await expect(read(page, "basis")).toContainText("A = 0");
   await expect(read(page, "status")).toContainText("一次");
   await expect(read(page, "invariant")).toContainText("没有焦点弦");
+  await expect(read(page, "invariant")).toContainText("重合");
   await click(page, "向右");
   await expect(read(page, "summary")).toHaveText("|AB| = 4");
   await expect(read(page, "invariant")).toContainText("最短");
@@ -109,6 +110,7 @@ test("抛物线综合 · 精确小数、边界、错误恢复、角标及图层�
 
 test("抛物线综合 · 交点数、判别式和竖直线取根变量同步", async ({ page }) => {
   await open(page, "6");
+  await expect(page.locator(".pa-hint")).not.toContainText("拖 F");
   await expect(read(page, "status")).toContainText("相切");
   await expect(read(page, "basis")).toHaveText("Δ = 0");
   await expect(row(page, "交点 A")).toHaveText("(1, 2)");
@@ -143,6 +145,8 @@ test("抛物线综合 · 平行渐近线时清除二次结论，微小偏转后�
   page,
 }) => {
   await open(page, "9");
+  await expect(page.locator(".pa-hint")).toContainText("一次交点 A。");
+  await expect(page.locator(".pa-hint")).not.toContainText("A、B");
   await expect(page.locator(".pa-plot [data-cn-branch]")).toHaveCount(2);
   await expect(
     page.locator('.pa-plot [data-pa-guide="asymptote"]'),
@@ -153,6 +157,7 @@ test("抛物线综合 · 平行渐近线时清除二次结论，微小偏转后�
   await expect(row(page, "根的积")).toHaveText("不适用");
   await edit(page, { n: 0 });
   await expect(read(page, "status")).toContainText("常量");
+  await expect(page.locator(".pa-hint")).toContainText("无交点");
   await expect(read(page, "elimination")).toHaveText("1 = 0");
   await expect(read(page, "basis")).not.toContainText("Δ");
   await expect(point(page, "A")).toHaveCount(0);
@@ -177,6 +182,8 @@ test("抛物线综合 · 指定中点的候选、无解、相切、中心方向�
   page,
 }) => {
   await open(page, "7");
+  await expect(page.locator(".pa-hint")).toContainText("拖 M 移中点");
+  await expect(page.locator(".pa-hint")).not.toContainText("拖 K");
   await expect(field(page, "k")).toBeDisabled();
   await expect(read(page, "linear")).toHaveText("9x + 25y − 34 = 0");
   await expect(row(page, "中点 M")).toHaveText("≈ (1, 1)");
@@ -300,6 +307,9 @@ test("抛物线综合 · 十二题入口、知识关联和自由实验室卸载�
   await expect(page.locator(".lesson[open]")).toContainText("中点轨迹");
   await expect(read(page, "curve")).toHaveText("x² = 4y");
   await expect(row(page, "根的积")).toHaveText("x₁x₂ = −8");
+  await edit(page, { k: 2 });
+  await expect(read(page, "linear")).toHaveText("y = 2x + 2");
+  await expect(read(page, "method")).toContainText("n 恒为 j");
   await expect(page.locator(".pa-demos button")).toHaveCount(12);
   await page.locator('.pa-links a[href="#conics"]').click();
   await expect(page.locator(".cn-plot svg")).toBeVisible();
