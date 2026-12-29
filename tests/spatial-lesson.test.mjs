@@ -129,3 +129,23 @@ test("空间向量教学 · 无法定线、定面和二面角时不借用零向�
   assert.match(spatialLesson(zero, "lines", "dot").result, /无法|不能/);
   assert.match(spatialLesson(exercise(5), "dihedral", "dot").result, /135°/);
 });
+
+import { spatialPreset, activePreset } from "../src/models/spatial-presets.ts";
+test("空间向量教学 · 二十组预设载入后逐一独立核对位置和角度", () => {
+  const expected = {
+    lines: ["parallel", "intersect", "skew", "coincident"],
+    linePlane: ["parallel", "perpendicular", "intersect", "contained"],
+    planes: ["parallel", "perpendicular", "intersect", "coincident"],
+    dihedral: [45, 90, 135, 180],
+    distance: [0, 2, Math.sqrt(8), 5],
+  };
+  for (const [mode, values] of Object.entries(expected)) {
+    values.forEach((v, i) => {
+      const s = solveSpatial(spatialPreset(mode, i), -2);
+      if (mode === "dihedral") near(s.dihedral.angle.degrees, v);
+      else if (mode === "distance") near(s.distances.line.distance, v);
+      else assert.equal(s[mode].relation, v);
+      assert.equal(activePreset(s, mode), i);
+    });
+  }
+});

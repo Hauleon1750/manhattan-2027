@@ -80,26 +80,32 @@ function direction(s: SpatialState): Entry {
 function vectors(s: SpatialState, op: Operation3): Lesson3 {
   const { exact: t, vectors: v } = s;
   let choice: Entry;
+  let value: string;
   switch (op) {
     case "add":
+      value = "u + v = " + coordinate(v.sum);
       choice = [
         "向量相加",
         "u + v = " + coordinate(v.sum) + "，从 A 出发到 D。",
       ];
       break;
     case "subtract":
+      value = "u − v = " + coordinate(v.difference);
       choice = [
         "向量相减",
         "u − v = " + coordinate(v.difference) + "，等于从 C 到 B 的向量。",
       ];
       break;
     case "scale":
+      value = "λu = " + exact(t.multiple, 12);
+      if (value.length > 44) value = "λu " + approx(v.multiple);
       choice = [
         "数乘 λu",
         "λu = " + exact(t.multiple, 12) + "。三个分量都乘 λ。",
       ];
       break;
     case "dot":
+      value = "u·v = " + decimal(t.dot, 12);
       choice = [
         "沿 u 的标量投影",
         v.footV
@@ -122,10 +128,8 @@ function vectors(s: SpatialState, op: Operation3): Lesson3 {
           ? "u、v 成锐角"
           : "u、v 成钝角";
   return {
-    result: direction,
-    detail: v.angle
-      ? "向量夹角 " + angleText(v.angle)
-      : "数量积为 0 仍不能判断垂直",
+    result: direction + (v.angle ? "　" + angleText(v.angle) : ""),
+    detail: value,
     rows: [
       [uName, exact(t.u) + "，|u| " + distance(v.lengthU)],
       [vName, exact(t.v) + "，|v| " + distance(v.lengthV)],
