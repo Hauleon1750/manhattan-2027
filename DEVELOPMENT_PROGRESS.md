@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.4.1 · main · `c172985a8d2963383126338a76a8870dc27766f8`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52578871358](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52578871358) 成功。
-- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `a0b839053aba0ab4492d4682288495d4c819a275`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
-- 已完成 V0.4.2 五类函数、四入口、七道例题、浏览器与逐帧用例。全站单元 226/226，类型及生产构建通过，专项浏览器 15/15，双引擎矩阵 2/2。尚无待修缺陷。正在执行所有浏览器回归，下一步核对结果后创建 PR。未合入、未发布 V0.4.2。
+- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `436e91463323046094f65caed22572452063ea72`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
+- 已完成导数综合应用的数学、双图、交互、教学、四个入口及全部新增检查。226/226 单元、类型及生产构建通过。正在执行全站浏览器回归，WebKit 项目 118/118 通过，等待 Chromium 手机与桌面结果。未发现待修缺陷，尚未合入或发布。
 
 ## 接续顺序
 
@@ -22,6 +22,20 @@
 
 各版本使用独立分支。数列、立体几何和解析几何可分别在 dev/sequence-basics、dev/solid-geometry 和 dev/lines-circles 隔离准备。合并前同步已发布主线，按上述顺序执行全量验收、PR 检查、合并、部署与线上核验。阶段记录中的测试数字只对应实际运行范围，浏览器设备模拟不代表实体机。
 
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.5.0 | `dev/sequence-basics` | [`3a82cef26aff1398ac8d7230126f9a8db2525366`](https://github.com/Hauleon1750/manhattan-2027/blob/3a82cef26aff1398ac8d7230126f9a8db2525366/DEVELOPMENT_PROGRESS.md) |
+| 0.5.1 | `dev/sequence-methods` | [`1bb7bc7b911552459c26e0114745618a79ec02c8`](https://github.com/Hauleon1750/manhattan-2027/blob/1bb7bc7b911552459c26e0114745618a79ec02c8/DEVELOPMENT_PROGRESS.md) |
+| 0.6.0 | `dev/solid-geometry` | [`2577156602de0ac86a11592c32335ba8dd55e13e`](https://github.com/Hauleon1750/manhattan-2027/blob/2577156602de0ac86a11592c32335ba8dd55e13e/DEVELOPMENT_PROGRESS.md) |
+| 0.6.1 | `dev/spatial-sections` | [`d7ed18f1b681b564823d619055cb1d95acdad637`](https://github.com/Hauleon1750/manhattan-2027/blob/d7ed18f1b681b564823d619055cb1d95acdad637/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`90da14d1afdc383b25e8f515301e174e6fd4e3b5`](https://github.com/Hauleon1750/manhattan-2027/blob/90da14d1afdc383b25e8f515301e174e6fd4e3b5/DEVELOPMENT_PROGRESS.md) |
+| 0.7.0 | `dev/lines-circles` | [`eba18654089c6ecbca93227932440585f91870e8`](https://github.com/Hauleon1750/manhattan-2027/blob/eba18654089c6ecbca93227932440585f91870e8/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`8f2aab49d4b26f85204ab8ea1da916759081f5d9`](https://github.com/Hauleon1750/manhattan-2027/blob/8f2aab49d4b26f85204ab8ea1da916759081f5d9/DEVELOPMENT_PROGRESS.md) |
+
 ## 阶段记录
 
 - **0.4.2 · 先写导数综合应用的临界参数、重根、开端点与断点测试**（上一开发提交 `0445be68aa19d039c120b08b70e1085dad374ff0`）已先建立 11 个数学用例，包含 500 组独立三角公式交叉检验和五点差分。首次运行按预期因实现模块尚不存在而未通过。下一步实现分段和临界判定，没有合并或部署。
@@ -37,3 +51,5 @@
 - **0.4.2 · 验证五类导数应用的实际拖动、临界切换及四个入口**（上一开发提交 `e1a3011b57a18d11e604d58f53ad21459ae8badf`）5 个浏览器场景在 WebKit mini、Chromium Android 和桌面模拟均通过，合计 15/15。含连续触摸事件、转屏、换肤、精确输入、全部入口及 7 个可载入例题的数量核对。下一步完成所有目标宽度的逐帧检测与旧模块全量验收。
 
 - **0.4.2 · 建立两种引擎的九宽度和双横屏逐帧验收，补全 V0.4.2 文档**（上一开发提交 `a0b839053aba0ab4492d4682288495d4c819a275`）本地 11 种视口 × 2 引擎共 889 帧，所有监测尺寸、滚动和位置的最大意外变化均为 0 CSS px，未见横向溢出。更新六份设计、架构、模型、使用与版本说明。正在执行 npm run check。
+
+- **0.4.2 · 核对七个独立开发分支并记录 V0.4.2 全站 WebKit 验收**（上一开发提交 `436e91463323046094f65caed22572452063ea72`）WebKit 手机模拟的 118 项全站交互与布局测试完成。核对并记录已存在的 7 个并行分支，详见上表。下一步等待本次全量检查的 Chromium 部分，再提交 PR。
