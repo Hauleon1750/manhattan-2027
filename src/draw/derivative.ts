@@ -167,7 +167,10 @@ type Position = [number, number];
 
 // Reserve room for the draggable points first. Place the names and increments
 // before numeric ticks, without measuring the DOM on every pointer move.
-function labelPlacer(f: DerivativePlane, points: Position[]) {
+export function labelPlacer(
+  f: Pick<DerivativePlane, "width" | "height">,
+  points: Position[],
+) {
   const boxes = points.map(([x, y]) => ({ x, y, w: 9, h: 9 }));
   return (
     text: string,
