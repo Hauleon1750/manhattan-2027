@@ -132,6 +132,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "dot-product",
     "complex",
     "sequences",
+    "sums",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -154,6 +155,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "dot-product",
         "complex",
         "sequences",
+        "sums",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -626,6 +628,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "dot-product",
       "complex",
       "sequences",
+      "sums",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -649,6 +652,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           "dot-product": "平面向量数量积、夹角与投影实验室",
           complex: "复数与复平面实验室",
           sequences: "数列基础与动态数列实验室",
+          sums: "数列求和与递推实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -658,6 +662,17 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
         // Mount every optional list entry before measuring every touch target.
         await page.locator("#seq-count").fill("32");
         await expect(page.locator(".seq-list button:visible")).toHaveCount(32);
+        await fit(page);
+      }
+      if (id === "sums") {
+        await expect(page.locator(".plot svg").first()).toBeVisible();
+        await page.locator("#sum-n").fill("16");
+        await expect(page.locator(".sum-list button:visible")).toHaveCount(16);
+        await page.locator(".sum-guide details").evaluateAll((guides) => {
+          for (const guide of guides) guide.open = true;
+        });
+        await page.locator(".sum-player button").last().click();
+        await expect(page.locator(".sum-dialog[open]")).toBeVisible();
         await fit(page);
       }
       const bad = await page

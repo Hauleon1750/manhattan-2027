@@ -14,6 +14,7 @@ import { vectors } from "./vectors.ts";
 import { dotProduct } from "./dot-product.ts";
 import { complex } from "./complex.ts";
 import { sequences } from "./sequences.ts";
+import { sums } from "./sums.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -32,4 +33,5 @@ export const models: Model[] = [
   dotProduct,
   complex,
   sequences,
+  sums,
 ];
