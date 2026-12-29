@@ -227,30 +227,67 @@ export function intersectCircles(c: Circle, t: Circle) {
   };
 }
 
+// Exact rational contact equations are available when the radical is
+// integral. Do not promote a rounded floating square root to a perfect square.
+export function perfectRoot(n: bigint) {
+  if (n < 0n) return null;
+  if (n < 2n) return n;
+  let x = 1n << BigInt(Math.ceil(n.toString(2).length / 2));
+  while (true) {
+    const y = (x + n / x) / 2n;
+    if (y >= x) return x * x === n ? x : null;
+    x = y;
+  }
+}
+
 // The radius to a point of contact T is normal to the desired line.
 // Solve (A−C)·(T−C) = r² together with |T−C|² = r². Evaluate
 // T and T−C separately to preserve small components near the axes.
 export function tangentLines(p: Vec, c: Circle) {
   const { dx, dy, d2, cx, cy } = displacement(p, c.center);
   const points: Vec[] = [],
-    lines: { normal: Vec; through: Vec }[] = [];
-  const info = { points, lines, length: null, distance: length(d2) };
+    lines: { normal: Vec; through: Vec; exact: Line | null }[] = [];
+  const info = {
+    points,
+    lines,
+    length: null,
+    distance: length(d2),
+    contact: null,
+    d2,
+  };
   if (c.q < 0n) return { ...info, kind: "empty" as const };
   if (!c.q) return { ...info, kind: "point" as const };
   const diff = d2 - c.q;
   if (diff < 0n) return { ...info, kind: "inside" as const };
   const root = c.q * diff,
     den = micro * d2;
+  const radical = perfectRoot(root);
+  const contact = integerLine(
+    dx * micro,
+    dy * micro,
+    -(dx * cx + dy * cy + c.q),
+  );
   for (const sign of diff === 0n ? [1n] : [1n, -1n]) {
     const at = (z: bigint, x: bigint, y: bigint) =>
       surdValue(z * d2 + c.q * x, sign * y, root, den);
     const normal = v(at(0n, dx, -dy), at(0n, dy, dx));
     points.push(v(at(cx, dx, -dy), at(cy, dy, dx)));
-    lines.push({ normal, through: p });
+    let exact: Line | null = null;
+    if (radical !== null) {
+      const nx = c.q * dx - sign * dy * radical,
+        ny = c.q * dy + sign * dx * radical;
+      exact = integerLine(
+        nx * micro,
+        ny * micro,
+        -nx * (cx + dx) - ny * (cy + dy),
+      );
+    }
+    lines.push({ normal, through: p, exact });
   }
   return {
     ...info,
     kind: diff ? ("outside" as const) : ("on" as const),
     length: length(diff),
+    contact,
   };
 }
