@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.4.2 · main · `80e78026e95374724f72bf4a4a8eab7d3aaab48a`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943) 成功。
-- 当前开发 V0.5.0 · `dev/sequence-basics`。本次记录前的提交 `def6d2c686cedf6045191cc758a07b677eec16ca`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-basics` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.5.0 · `dev/sequence-basics`。本次记录前的提交 `4e9e914a8b3dce5a88a7d86a5b1f2f21df08b1aa`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-basics` 交叉核对。
+- V0.4.2 正式工作流的测试任务用时 782 秒。后续版本逐个叠加全部浏览器用例，将验收任务运行时限从 15 分钟调整到 45 分钟。测试、权限、部署、回滚步骤和 Pages 设置均未改动。V0.5.0 仍在开发，接下来核对数列的四个学习入口与逐帧记录。
 
 ## 接续顺序
 
@@ -29,6 +29,20 @@
 | 版本 | 正式提交 | PR 与检查 | 单元 | 浏览器 | 本地逐帧记录与最大位移 | 发布与线上回归 |
 | --- | --- | --- | ---: | ---: | --- | --- |
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.5.1 | `dev/sequence-methods` | [`b3d78be995fbc15e952805096bc37491cdd195e3`](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md) |
+| 0.6.0 | `dev/solid-geometry` | [`e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md) |
+| 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
+| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -58,3 +72,5 @@
 ### V0.5.0 · 数列基础与动态数列实验室
 
 - 接续 `dev/sequence-basics` 的专项开发提交 `def6d2c686cedf6045191cc758a07b677eec16ca`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/def6d2c686cedf6045191cc758a07b677eec16ca/DEVELOPMENT_PROGRESS.md)。
+
+- **0.5.0 · 为持续增长的全量浏览器测试保留足够的工作流时间**（上一开发提交 `4e9e914a8b3dce5a88a7d86a5b1f2f21df08b1aa`）V0.4.2 正式工作流的测试任务用时 782 秒。后续版本逐个叠加全部浏览器用例，将验收任务运行时限从 15 分钟调整到 45 分钟。测试、权限、部署、回滚步骤和 Pages 设置均未改动。V0.5.0 仍在开发，接下来核对数列的四个学习入口与逐帧记录。
