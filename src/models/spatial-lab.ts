@@ -19,7 +19,7 @@ import { watchPlot } from "../ui/controls.ts";
 import { bindOrbit3 } from "../ui/orbit.ts";
 import { bindParameters } from "../ui/parameters.ts";
 import { spatialKeys, spatialMarkup, spatialModes } from "../ui/spatial.ts";
-import { spatialLesson, probeText } from "./spatial-lesson.ts";
+import { spatialLesson, probeText, short } from "./spatial-lesson.ts";
 import { activePreset, spatialPreset } from "./spatial-presets.ts";
 
 const firstScene: SpacePoints = { ...initialSpatial, C: [1, 2, 2] };
@@ -102,7 +102,11 @@ export function mountSpatial(root: HTMLElement, example?: string) {
       frame = locked ?? spatialFrame(width, height, scene, camera);
       write(
         unit,
-        axes ? "每格 " + scene.axisStep : camera.perspective ? "透视" : "正交",
+        axes
+          ? "每格 " + short(scene.axisStep)
+          : camera.perspective
+            ? "透视"
+            : "正交",
       );
       write(scale, Math.round(camera.zoom * 100) + "%");
       zoom[0].disabled = camera.zoom <= 0.45;

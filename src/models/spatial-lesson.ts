@@ -19,7 +19,7 @@ function decimal(n: bigint, digits: number) {
     (tail ? "." + tail : "")
   );
 }
-function short(n: number) {
+export function short(n: number) {
   const v = Number(n.toPrecision(7));
   if (v === 0 || (Math.abs(v) >= 0.0001 && Math.abs(v) < 1e7))
     return signed(String(v));
@@ -76,7 +76,7 @@ const invalidLine = "A 与 B 重合，无法确定直线 AB。";
 const invalidW = "P 与 Q 重合，无法确定直线 PQ。";
 const normalA = (s: SpatialState): Entry => [
   "平面 α 的法向量",
-  s.exact.n ? "令 n·u = n·v = 0，可取 n = " + exact(s.exact.n, 0) : planeA,
+  s.exact.n ? "n 同时垂直 AB、AC。取 n = " + exact(s.exact.n, 0) : planeA,
 ];
 function direction(s: SpatialState): Entry {
   return [uName, exact(s.exact.u)];
@@ -286,7 +286,7 @@ function planes(s: SpatialState): Lesson3 {
       normalA(s),
       [
         "平面 β 的法向量",
-        t.m ? "令 m·w = m·(R − P) = 0，可取 m = " + exact(t.m, 0) : planeB,
+        t.m ? "m 同时垂直 PQ、PR。取 m = " + exact(t.m, 0) : planeB,
       ],
       [
         "检验法向量",
@@ -340,7 +340,7 @@ function dihedral(s: SpatialState): Lesson3 {
       ],
       [
         "过 M 作垂直于棱的截面",
-        "从 v 与 P − A 中分别减去沿 u 的投影，留下指向 C、P 所在半面的分量。",
+        "从 v = C − A 和 P − A 中分别减去沿 u 的投影，留下指向 C、P 所在半面的分量。",
       ],
       [
         "指向 C 侧的射线",

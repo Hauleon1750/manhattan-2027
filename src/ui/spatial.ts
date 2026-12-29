@@ -159,7 +159,7 @@ export function spatialMarkup(values: number[]) {
         ${group("projection", "投影方式", ["正交投影", "透视投影"])}
         ${group("layers", "图层", ["坐标轴", "点名", "辅助线"])}
         <div class="sv-zoom">缩放<button aria-label="缩小图形">−</button><span class="sv-scale"></span><button aria-label="放大图形">＋</button></div>
-        <p class="hint" id="sv-move">拖点时保持观察深度，移动坐标取至百分位。正视改 x、z，侧视改 y、z，俯视改 x、y。重合时先点选字母。拖动空白处旋转，双指缩放，图外滚动页面。键盘方向键旋转，加减键缩放。</p>
+        <p class="hint" id="sv-move">拖点时沿平行屏幕的平面移动，按图板尺度保留两至六位小数。正视改 x、z，侧视改 y、z，俯视改 x、y。重合时先点选字母。拖动空白处旋转，双指缩放，图外滚动页面。键盘方向键旋转，加减键缩放。</p>
       </section>
       <section class="sv-block">
         <h2>载入例题</h2>

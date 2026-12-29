@@ -123,6 +123,11 @@ test("空间向量绘图 · 近共线、重合、极值下仍可选择各点，�
             scene,
             camera3(view, perspective),
           );
+          for (const world of scene.framePoints) {
+            const { x, y } = frame.project(world);
+            assert.ok(x >= 17.999 && x <= 257 - 17.999);
+            assert.ok(y >= 17.999 && y <= 176 - 17.999);
+          }
           const image = spatialPlot(scene, frame, pointGroups[mode][0]);
           assert.doesNotMatch(image, /NaN|Infinity|undefined/);
           for (const name of pointGroups[mode]) {
@@ -200,4 +205,22 @@ test("空间向量绘图 · 用参数点 T 复核直线方向和延长线上的�
   point(reversed.probe, [0.75, 1, 1]);
   const zero = solveSpatial({ ...normal, B: normal.A }, 100);
   point(zero.probe, normal.A);
+});
+
+test("空间向量绘图 · 微小非零场景按真实尺度适配，拖动不会把所有分量归零", () => {
+  const m = 0.000001;
+  const s = solveSpatial({ ...normal, B: [4 * m, 0, 0], C: [0, 3 * m, 0] }, 1);
+  const scene = spatialScene(s, "vectors");
+  const camera = spatialFrame(360, 260, scene, camera3("top"));
+  const a = camera.project(s.points.A),
+    b = camera.project(s.points.B);
+  assert.ok(Math.abs(b.x - a.x) > 90);
+  assert.ok(scene.axisStep <= 0.000002);
+  const c = movePoint(
+    camera,
+    s.points.B,
+    b.x - camera.scale * m,
+    b.y + camera.scale * m,
+  );
+  assert.deepEqual(c, [0.000003, -0.000001, 0]);
 });

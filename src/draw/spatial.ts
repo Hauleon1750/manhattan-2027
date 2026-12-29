@@ -136,7 +136,7 @@ export function spatialScene(
     normals,
   } = s;
   const names: readonly PointName[] = pointGroups[mode];
-  const span = Math.max(1, ...names.map((k) => norm3(s.points[k])));
+  const span = Math.max(...names.map((k) => norm3(s.points[k]))) || 1;
   const near = (v: V3 | null) => v !== null && norm3(v) < 1.65 * span;
   const lines: Segment3[] = [],
     faces: Plane3[] = [],
@@ -441,10 +441,14 @@ export function spatialFrame(
 // coordinate stays exactly as typed, including its sixth decimal.
 export function movePoint(p: Projector3, start: V3, x: number, y: number): V3 {
   const fresh = p.unproject(x, y, p.project(start).depth);
+  // An ordinary scene snaps to hundredths. A scene expressed in tiny
+  // units must not collapse all nonzero points on the first pointer move.
+  const ticks = 10 ** Math.min(6, Math.max(2, Math.ceil(Math.log10(p.scale))));
   const value = (i: number) =>
     Math.abs(p.sight[i]) > 1 - 1e-12
       ? start[i]
-      : Math.min(100, Math.max(-100, Math.round(fresh[i] * 100) / 100)) || 0;
+      : Math.min(100, Math.max(-100, Math.round(fresh[i] * ticks) / ticks)) ||
+        0;
   return [value(0), value(1), value(2)];
 }
 
