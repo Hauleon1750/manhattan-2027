@@ -170,3 +170,14 @@ test("抛物线综合读数 · 舍入到九位后看似重合的极近交点仍�
   assert.ok(info.exact.some((row) => row.startsWith("点 A")));
   assert.match(info.metric, /10⁻⁸/);
 });
+test("抛物线综合读数 · 近轴远交点的巨大弦长用科学记数法，保留精确平方", () => {
+  const s = solveSection({
+    ...initialParabola,
+    mode: "free",
+    line: [0.000001, 0, 0],
+  });
+  const info = readSection(s);
+  assert.equal(s.result.type, "two");
+  assert.match(info.metric, /4×10¹²/);
+  assert.ok(info.exact.includes("|AB|² = " + s.result.chordSquared.num));
+});

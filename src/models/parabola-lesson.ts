@@ -2,11 +2,24 @@ import { micro, perfectRoot, type Line } from "../math/analytic.ts";
 import type { SectionResult } from "../math/conic-equation.ts";
 import type { ParabolaState, SectionShape } from "../math/parabola.ts";
 import { fraction, type Fraction, type Vec } from "../math/vectors.ts";
-import { decimal, generalLine, rounded } from "./lines-lesson.ts";
+import {
+  decimal,
+  generalLine,
+  rounded as shortNumber,
+} from "./lines-lesson.ts";
 
 const ticks = (n: number) => BigInt(Math.round(n * 1e6));
 const num = (n: bigint) => decimal(n, 0);
 const abs = (n: bigint) => (n < 0n ? -n : n);
+function rounded(n: number, digits: number) {
+  if (Math.abs(n) < 1e10) return shortNumber(n, digits);
+  const [m, e] = n.toExponential(digits - 1).split("e");
+  const index = Array.from(
+    String(Number(e)),
+    (digit) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(digit)],
+  ).join("");
+  return String(Number(m)).replace("-", "−") + "×10" + index;
+}
 const approx = (n: number) => "≈ " + rounded(n, 9);
 function ratio(r: Fraction) {
   const n = r.num,
