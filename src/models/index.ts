@@ -6,12 +6,14 @@ import { transformation } from "./transform.ts";
 import { exponentialLogarithm } from "./exp-log.ts";
 import { derivative } from "./derivative.ts";
 import { extrema } from "./extrema.ts";
+import { applicationsLab } from "./applications.ts";
 import { trigonometry } from "./trig.ts";
 import { sineTransformation } from "./sine.ts";
 import { triangleLab } from "./triangle.ts";
 import { vectors } from "./vectors.ts";
 import { dotProduct } from "./dot-product.ts";
 import { complex } from "./complex.ts";
+import { sequences } from "./sequences.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -22,10 +24,12 @@ export const models: Model[] = [
   properties,
   derivative,
   extrema,
+  applicationsLab,
   trigonometry,
   sineTransformation,
   triangleLab,
   vectors,
   dotProduct,
   complex,
+  sequences,
 ];

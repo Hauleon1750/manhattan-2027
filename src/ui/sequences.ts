@@ -72,7 +72,7 @@ export const sequenceMarkup = `<section class="board seq-board">
     <div class="seq-target">
       <label for="seq-target">aₙ</label>
       <button aria-label="目标值变号">±</button>
-      <input type="text" inputmode="text" autocomplete="off" spellcheck="false" id="seq-target" aria-label="目标末项" maxlength="21" value="11">
+      <input type="text" inputmode="text" autocomplete="off" spellcheck="false" id="seq-target" aria-label="目标末项" maxlength="22" value="11">
     </div>
     <div class="seq-result" role="status">
       ${read("conditions")}${read("rule")}${read("answer")}

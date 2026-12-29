@@ -133,6 +133,66 @@ test("数列基础 · 等差、等比、精确分数与递推退化", async ({ p
   await expect(page.locator(".seq-panel .error")).toBeEmpty();
 });
 
+test("数列基础 · 带正负号的分数上限完整输入，窄屏宽值不截断，越界仍拒绝", async ({
+  page,
+}, info) => {
+  const { edit, values, read, choose } = await open(page, info);
+  const { width, height } = page.viewportSize();
+  const controls = page.locator(
+    ".seq-fields input, .seq-fields button, .seq-target input, .seq-target button",
+  );
+  const sizes = () =>
+    controls.evaluateAll((nodes) =>
+      nodes.map((el) => {
+        const { width, height } = el.getBoundingClientRect();
+        return [width, height];
+      }),
+    );
+  const field = (name) => page.locator("#seq-" + name);
+  for (const viewport of [
+    { width, height },
+    { width: 320, height: 640 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await checkLayout(page);
+    const before = await sizes();
+    for (const sign of ["+", "-", "−"]) {
+      const displayed = sign === "+" ? "" : "−";
+      const bound = sign + "100000000/1000000",
+        goal = sign + "1000000000000/1000000";
+      await edit("first", bound);
+      await edit("step", bound);
+      await edit("target", goal);
+      await expect(field("first")).toHaveValue(bound);
+      await expect(field("step")).toHaveValue(bound);
+      await expect(field("target")).toHaveValue(goal);
+      await values(displayed + "400", displayed + "1000");
+      await expect(read("answer")).toHaveText("d = " + displayed + "333300");
+      await expect(
+        page.getByRole("button", { name: "代入解一" }),
+      ).toBeDisabled();
+      await checkLayout(page);
+      expect(await sizes()).toEqual(before);
+    }
+    await edit("target", "-1000000000001/1000000");
+    await expect(field("target")).toHaveAttribute("aria-invalid", "true");
+    await expect(read("answer")).toHaveText("暂不反求");
+    await field("target").press("Escape");
+    await expect(field("target")).toHaveValue("−1000000000000/1000000");
+    await edit("first", "+100000001/1000000");
+    await expect(field("first")).toHaveAttribute("aria-invalid", "true");
+    await values("−400", "−1000");
+    await field("first").press("Escape");
+    await choose("首项 a₁变号");
+    await expect(field("first")).toHaveValue("100");
+    await choose("目标值变号");
+    await expect(field("target")).toHaveValue("1000000");
+    await choose("重置");
+    await values("11", "26");
+    expect(await sizes()).toEqual(before);
+  }
+});
+
 test("数列基础 · 真正横拖选点、触摸点按、键盘切换与列表高亮双向联动", async ({
   page,
 }, info) => {

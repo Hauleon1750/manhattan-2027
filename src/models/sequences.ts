@@ -186,6 +186,13 @@ export const sequences: Model = {
 
     let lastTarget = target.value;
     function reverse() {
+      // Every edit, undo and reset reaches this point. Fit signed fractions
+      // without resizing their controls or rounding their original text.
+      for (const field of [fields[0], fields[1], target])
+        field.classList.toggle(
+          "seq-wide",
+          field.value.length >= field.maxLength - 1,
+        );
       const goal = parseTerm(target.value, "target");
       if (goal) lastTarget = target.value;
       const sum = mode === "sum";
@@ -278,7 +285,7 @@ export const sequences: Model = {
       field.id = "seq-" + names[i];
       field.parentElement!.querySelector("label")!.htmlFor = field.id;
       field.inputMode = i === 2 ? "numeric" : "text";
-      field.maxLength = i === 2 ? 3 : 17;
+      field.maxLength = i === 2 ? 3 : 18;
       field.oninput = () => edit(i);
       field.onkeydown = (e) => {
         if (e.key === "Enter") field.blur();

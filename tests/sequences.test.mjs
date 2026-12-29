@@ -32,6 +32,9 @@ test("数列输入接受六位小数和整数分数，归一化符号并精确�
     ["−0", "0"],
     [" 1 / 2 ", "1/2"],
     ["100000000/1000000", "100"],
+    ["+100000000/1000000", "100"],
+    ["-100000000/1000000", "−100"],
+    ["−100000000/1000000", "−100"],
     ["-100", "−100"],
     ["0.1", "1/10"],
   ]) {
@@ -63,6 +66,14 @@ test("数列输入接受六位小数和整数分数，归一化符号并精确�
 
 test("数列项数必须为正整数，非法参数不能输入计算引擎", () => {
   assert.equal(parseTerm("1000000", "target").value, 1000000);
+  for (const sign of ["+", "-", "−"]) {
+    assert.equal(
+      value(sign + "1000000000000/1000000", "target").value,
+      sign === "+" ? 1000000 : -1000000,
+    );
+    assert.equal(parseTerm(sign + "100000001/1000000"), null);
+    assert.equal(parseTerm(sign + "1000000000001/1000000", "target"), null);
+  }
   assert.equal(parseTerm("-1000000.000001", "target"), null);
   assert.equal(parseCount("1"), 1);
   assert.equal(parseCount(String(countLimit)), countLimit);
