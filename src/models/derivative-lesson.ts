@@ -16,7 +16,7 @@ const shift = (x: number) => (x ? "(x" + sign(-x) + magnitude(x) + ")" : "x");
 
 // Only write an equals sign for a complete decimal or reduced fraction.
 // This also preserves the last digit of the cube of a six-place input.
-function exactText(q: Fraction) {
+export function exactText(q: Fraction) {
   let n = q.num < 0n ? -q.num : q.num,
     d = q.den;
   const whole = n / d;
