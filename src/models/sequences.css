@@ -106,6 +106,10 @@
   color: var(--ink);
   font-family: Arial, "Liberation Sans", sans-serif;
 }
+.seq-panel input.seq-wide {
+  padding-inline: 1px;
+  letter-spacing: -0.047em;
+}
 .seq-panel .coeff + .coeff {
   color: var(--rust);
   accent-color: var(--rust);
