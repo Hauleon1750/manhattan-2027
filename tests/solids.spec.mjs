@@ -294,7 +294,7 @@ test("立体几何 · 由例题载入圆台，检验内切临界值和外接球"
   await expect(page.locator('.sl-plot [data-sp="ball"]')).toBeVisible();
   await expect(page.locator(".lesson[open] summary")).toContainText("圆台");
   await page.locator("#sl-size-2").fill("4.000001");
-  await expect(page.locator(".sl-relation")).toContainText("不存在");
+  await expect(page.locator(".sl-relation")).toContainText("不存在同轴内切球");
   await expect(page.locator('.sl-plot [data-sp="ball"]')).toHaveCount(0);
   await act(pick(page, ".sl-relations", 2), info);
   await expect(page.locator('.sl-plot [data-sp="ball"]')).toBeVisible();

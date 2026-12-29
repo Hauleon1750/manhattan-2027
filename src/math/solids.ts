@@ -208,7 +208,9 @@ export interface Companion {
   cubeEdge?: number;
 }
 
-// Inner means the sphere is tangent to every face, not merely contained.
+// Inner means tangent to every face. For solids of revolution take
+// only the coaxial sphere tangent to the side along a complete circle.
+// A ball shifted off-axis can instead touch the side at a single point.
 // Do not replace exact existence checks by a drawing-size tolerance.
 export function spherePartner(
   s: Solid,

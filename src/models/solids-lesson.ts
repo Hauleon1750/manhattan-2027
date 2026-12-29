@@ -131,6 +131,9 @@ const rules = {
 };
 
 function comparison(s: Solid, mode: SphereRelation | null) {
+  const axial = s.id === "cylinder" || s.id === "cone" || s.id === "frustum";
+  if (!mode && axial)
+    return "这里只研究球心在轴上、与底面相切且与侧面沿整圆相切的内切球。ρ 表示球半径。";
   if (!mode)
     return "内切球要与各面都相切，外接球经过各顶点或底面圆周。点上方按钮检验当前尺寸，ρ 表示配球的半径。";
   const pair = spherePartner(s, mode);
@@ -141,9 +144,9 @@ function comparison(s: Solid, mode: SphereRelation | null) {
         : s.id === "box"
           ? "需长、宽、高三者相等，才能都等于同一个球的直径。"
           : s.id === "cylinder"
-            ? "需 h = 2R。球既要切上下底，还要切圆柱侧面。"
+            ? "需 h = 2R。球要切两底，且与侧面沿整圆相切。"
             : "需 h² = 4Rr。轴截面内切时，母线长须等于 R + r。";
-    return "不存在内切球。" + reason;
+    return (axial ? "不存在同轴内切球。" : "不存在内切球。") + reason;
   }
   if (pair.cubeEdge) {
     return mode === "inner"
@@ -158,9 +161,9 @@ function comparison(s: Solid, mode: SphereRelation | null) {
       s.r === 0
         ? "取过轴及底边中点的截面，设底面内切圆半径为 d。等距条件给出 ρ = dh/(d + ℓ)。"
         : "球同时切上下底，直径等于高。ρ = h/2。";
-    if (s.id === "cone") rule = "轴截面内切圆的面积分割法给出 ρ = Rh/(R + ℓ)。";
-    if (s.id === "frustum")
-      rule = "h² = 4Rr，轴截面可内切圆。球切两底，ρ = h/2。";
+    if (s.id === "cylinder") rule = "同轴内切球与侧面沿整圆相切，ρ = R = h/2。";
+    if (s.id === "cone") rule = "同轴内切球的轴截面为内切圆，ρ = Rh/(R + ℓ)。";
+    if (s.id === "frustum") rule = "h² = 4Rr，同轴内切球切两底，ρ = h/2。";
   } else if (s.id === "cube" || s.id === "box") {
     rule =
       s.id === "cube"
