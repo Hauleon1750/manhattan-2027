@@ -432,7 +432,7 @@ test("空间向量 · 实际滑块拖动同步数值，逐帧核对六模式、�
     const result = await page.locator(".experiment").evaluate(async (root) => {
       const all = (q) => Array.from(root.querySelectorAll(q));
       const nodes = all(
-        ".sv-board,.sv-plot,.sv-metrics,.sv-metrics .readout,.sv-panel,.sv-modes,.sv-tools,.sv-points,.sv-fields,.sv-fields .coeff,.sv-fields input,.sv-fields button,.coeff-note,.sv-proof,.sv-steps section,.sv-steps .readout,.sv-block,.sv-modes button,.sv-tools button",
+        ".sv-board,.sv-plot,.sv-plot svg,.sv-metrics,.sv-metrics .readout,.sv-panel,.sv-modes,.sv-tools,.sv-points,.sv-fields,.sv-fields .coeff,.sv-fields input,.sv-fields button,.coeff-note,.sv-proof,.sv-steps section,.sv-steps .readout,.sv-block,.sv-modes button,.sv-tools button",
       );
       const fields = all(
         ".readout,button,.coeff label,input[type=text],.sv-steps h3,.sv-board .toolbar",

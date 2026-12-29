@@ -1,3 +1,4 @@
+import { commitSpaceFrame } from "../ui/space-frame.ts";
 import {
   movePoint,
   pointGroups,
@@ -118,6 +119,7 @@ export function mountSpatial(root: HTMLElement, example?: string) {
       return spatialPlot(scene, frame, selected, axes, labels);
     },
     true,
+    commitSpaceFrame,
   );
   function render() {
     const lesson = spatialLesson(state, mode, operation);
