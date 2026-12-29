@@ -214,6 +214,7 @@
   flex: none;
 }
 .sl-check .readout {
+  flex: 1;
   --lines: 2;
   font-family: var(--serif);
   font-size: 1.03rem;

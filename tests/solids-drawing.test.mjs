@@ -144,3 +144,56 @@ test("三维绘图 · 正方体和球改变尺寸时可见大小连续变化，�
     }
   }
 });
+
+test("三维绘图 · 圆柱、圆锥和圆台共享边只画一次，轮廓面积等于全部可见曲面片之和", () => {
+  const area = (points) =>
+    points.reduce((sum, [x, y], i) => {
+      const [u, v] = points[(i + 1) % points.length];
+      return sum + (x * v - y * u) / 2;
+    }, 0);
+  for (const id of ["cylinder", "cone", "frustum"]) {
+    const s = solveSolid(id, solidsData[id].defaults);
+    for (const perspective of [false, true]) {
+      for (const view of ["home", "front", "top"]) {
+        const p = projector3(
+          350,
+          260,
+          [0, 0, 0],
+          s.radius,
+          camera3(view, perspective),
+        );
+        const html = drawMesh3(s.mesh, p, { smooth: true });
+        const d =
+          html.match(/<path d="([^"]+)" fill="url\(#sp-side\)"/)?.[1] ?? "";
+        const loops = d.split("M").filter(Boolean);
+        assert.ok(loops.length <= 2, "侧面只允许一条外轮廓和至多一条内轮廓");
+        const projected = s.mesh.vertices.map((v) => {
+          const { x, y } = p.project(v);
+          return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
+        });
+        const reference = s.mesh.faces
+          .filter(
+            (f) =>
+              f.indices.length <= 4 &&
+              dot3(f.normal, p.towardEye(f.center)) > 1e-11,
+          )
+          .reduce(
+            (sum, f) => sum + area(f.indices.map((i) => projected[i])),
+            0,
+          );
+        const actual = loops.reduce(
+          (sum, loop) =>
+            sum +
+            area(
+              loop
+                .slice(0, -1)
+                .split("L")
+                .map((xy) => xy.split(" ").map(Number)),
+            ),
+          0,
+        );
+        close(reference, actual);
+      }
+    }
+  }
+});

@@ -71,6 +71,10 @@ export function drawMesh3(
     points = mesh.vertices.map(p.project);
   const visible: Mesh3["edges"] = [],
     rear: Mesh3["edges"] = [];
+  // Each edge used by exactly one visible lateral facet lies on the
+  // projected boundary. Orient those edges consistently so the hole of
+  // an annulus gets the opposite winding without drawing internal seams.
+  const rim = new Map<number, number>();
   for (const edge of mesh.edges) {
     const show = edge.faces.some((i) => facing[i]);
     if (
@@ -79,21 +83,39 @@ export function drawMesh3(
       (!show || edge.faces.every((i) => facing[i]))
     )
       continue;
+    if (smooth && show) {
+      const lateral = edge.faces.filter(
+        (i) => facing[i] && mesh.faces[i].indices.length <= 4,
+      );
+      if (lateral.length === 1) {
+        const { a, b } = edge;
+        const face = mesh.faces[lateral[0]].indices;
+        if (face[(face.indexOf(a) + 1) % face.length] === b) rim.set(a, b);
+        else rim.set(b, a);
+      }
+    }
     (show ? visible : rear).push(edge);
   }
   let fill = "",
     curved = "";
+  while (rim.size) {
+    let index = rim.keys().next().value!;
+    const cycle: Screen3[] = [];
+    while (rim.has(index)) {
+      cycle.push(points[index]);
+      const next = rim.get(index)!;
+      rim.delete(index);
+      index = next;
+    }
+    curved += trace(cycle, true);
+  }
   for (const [i, f] of mesh.faces.entries()) {
-    if (!facing[i]) continue;
+    if (!facing[i] || (smooth && f.indices.length <= 4)) continue;
     const d = trace(
       f.indices.map((j) => points[j]),
       true,
     );
     const cap = Math.abs(f.normal[2]) > 0.999999999;
-    if (smooth && f.indices.length <= 4) {
-      curved += d;
-      continue;
-    }
     const tint = cap
       ? "var(--gold)"
       : Math.abs(f.normal[1]) >= Math.abs(f.normal[0])
@@ -229,12 +251,12 @@ export function labels3(p: Projector3, labels: readonly Label3[]) {
       for (const shift of [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6]) {
         const a = out + (shift * Math.PI) / 6;
         const X = Math.max(
-          w + 1,
-          Math.min(p.width - w - 1, x + (dist + w - 6) * Math.cos(a)),
+          w + 2,
+          Math.min(p.width - w - 2, x + (dist + w - 6) * Math.cos(a)),
         );
-        const Y = Math.max(11, Math.min(p.height - 11, y + dist * Math.sin(a)));
+        const Y = Math.max(15, Math.min(p.height - 15, y + dist * Math.sin(a)));
         const collisions = placed.filter(
-          (q) => Math.abs(q.x - X) < q.w + w && Math.abs(q.y - Y) < 19,
+          (q) => Math.abs(q.x - X) < q.w + w && Math.abs(q.y - Y) < 24,
         ).length;
         const covered = tags.filter(
           (q) => Math.abs(q.x - X) < w + 3 && Math.abs(q.y - Y) < 12,
