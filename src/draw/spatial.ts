@@ -125,6 +125,7 @@ export function spatialScene(
   mode: SpatialMode,
   operation: Operation3 = "add",
   auxiliary = true,
+  probe = false,
 ) {
   const {
     points: { A, B, C, P, Q, R },
@@ -347,6 +348,10 @@ export function spatialScene(
       }
     }
   }
+  if (mode !== "vectors" && probe) {
+    draw("probe", A, s.probe, green, true, true);
+    mark(s.probe, "T", green);
+  }
   for (const name of names)
     spots.push({
       name,
@@ -388,6 +393,7 @@ export function spatialScene(
     faces,
     spots,
     arc,
+    framePoints,
     axisEnds,
     axisStep,
     center,
@@ -401,7 +407,33 @@ export function spatialFrame(
   scene: SpatialScene,
   camera: Camera3,
 ) {
-  return projector3(width, height, scene.center, scene.radius, camera, 24);
+  // In a shallow landscape viewport the circumsphere alone would
+  // shrink a nearly horizontal scene to a few dozen pixels. Fit the
+  // true projected endpoints with a single scale for both axes.
+  const base = projector3(
+    width,
+    height,
+    scene.center,
+    scene.radius,
+    { ...camera, zoom: 1 },
+    18,
+  );
+  const fit = scene.framePoints.reduce((k, v) => {
+    const { x, y } = base.project(v);
+    return Math.min(
+      k,
+      (width / 2 - 18) / Math.abs(x - width / 2),
+      (height / 2 - 18) / Math.abs(y - height / 2),
+    );
+  }, 1.75);
+  return projector3(
+    width,
+    height,
+    scene.center,
+    scene.radius,
+    { ...camera, zoom: camera.zoom * Math.max(1, fit) },
+    18,
+  );
 }
 
 // Convert a dragged screen point back into the plane through its start

@@ -119,21 +119,6 @@
   padding-inline: 1px;
   letter-spacing: -0.2px;
 }
-.sv-fields .sv-coordinate,
-.sv-fields .sv-passive > * {
-  display: none;
-}
-.sv-fields .sv-passive .sv-coordinate {
-  display: block;
-  grid-column: 1/-1;
-  text-align: center;
-  background: var(--bg);
-  color: var(--accent);
-  border-radius: 6px;
-  font-size: 0.93rem;
-  --lines: 2;
-  block-size: 44px;
-}
 .sv-panel .sv-intro,
 .sv-fields .coeff-note .readout {
   --lines: 2;

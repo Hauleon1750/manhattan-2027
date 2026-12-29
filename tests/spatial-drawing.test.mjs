@@ -184,3 +184,20 @@ test("空间向量绘图 · 不让过远交点损坏图板，拖动期间保留�
   );
   assert.doesNotThrow(() => spatialPlot(huge, p, "B"));
 });
+test("空间向量绘图 · 用参数点 T 复核直线方向和延长线上的垂足", () => {
+  const state = solveSpatial({ ...normal, P: [6, 3, 4] }, 1.5);
+  for (const mode of ["lines", "linePlane", "planes", "dihedral", "distance"]) {
+    const scene = spatialScene(state, mode, "add", true, true);
+    const mark = scene.spots.find((k) => k.text === "T");
+    point(mark.point, state.distances.line.foot);
+    point(line(scene, "probe").to, mark.point);
+    point(line(scene, "probe").from, normal.A);
+  }
+  const reversed = solveSpatial(
+    { ...normal, A: [1, 1, 1], B: [2, 1, 1] },
+    -0.25,
+  );
+  point(reversed.probe, [0.75, 1, 1]);
+  const zero = solveSpatial({ ...normal, B: normal.A }, 100);
+  point(zero.probe, normal.A);
+});

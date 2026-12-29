@@ -262,6 +262,7 @@ export function solveSpatial(points: SpacePoints, lambda: number) {
   return {
     points,
     lambda,
+    probe: real(add(mul(A, S), multiple), S * S),
     u: real(u),
     v: real(v),
     w: real(w),

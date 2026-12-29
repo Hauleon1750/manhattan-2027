@@ -38,6 +38,11 @@ const exact = (v: Integer3, digits = 6) =>
 const approx = (v: V3) => "≈ " + tuple(v.map(short));
 const coordinate = (v: V3) => tuple(v.map((n) => signed(String(n))));
 const distance = (n: number) => (n === 0 ? "= 0" : "≈ " + short(n));
+export function probeText(s: SpatialState) {
+  return s.exact.uSquared
+    ? "T = A + λu " + approx(s.probe)
+    : "A 与 B 重合，u 为零向量，T 始终在 A 处。";
+}
 export function angleText(a: SpaceAngle | null) {
   if (!a) return "无定义";
   switch (a.kind) {

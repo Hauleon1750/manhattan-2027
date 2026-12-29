@@ -19,9 +19,10 @@ import { watchPlot } from "../ui/controls.ts";
 import { bindOrbit3 } from "../ui/orbit.ts";
 import { bindParameters } from "../ui/parameters.ts";
 import { spatialKeys, spatialMarkup, spatialModes } from "../ui/spatial.ts";
-import { spatialLesson } from "./spatial-lesson.ts";
+import { spatialLesson, probeText } from "./spatial-lesson.ts";
 import { activePreset, spatialPreset } from "./spatial-presets.ts";
 
+const firstScene: SpacePoints = { ...initialSpatial, C: [1, 2, 2] };
 const views: View3[] = ["home", "front", "side", "top"];
 const operations: Operation3[] = ["add", "subtract", "scale", "dot"];
 function write(node: Element, value: string) {
@@ -34,7 +35,7 @@ function mark(button: HTMLButtonElement, on: boolean) {
 }
 
 export function mountSpatial(root: HTMLElement, example?: string) {
-  let points: SpacePoints = initialSpatial;
+  let points: SpacePoints = firstScene;
   let mode: SpatialMode = "vectors",
     operation: Operation3 = "add",
     selected: PointName = "B";
@@ -44,6 +45,7 @@ export function mountSpatial(root: HTMLElement, example?: string) {
     scene = spatialScene(state, mode, operation);
   let axes = true,
     labels = true,
+    probe = false,
     auxiliary = true;
   let frame: Projector3, locked: Projector3 | undefined;
   let active = true;
@@ -89,10 +91,8 @@ export function mountSpatial(root: HTMLElement, example?: string) {
       return { row, field, range, sign };
     },
   );
-  const coordinate = document.createElement("span");
-  coordinate.className = "sv-coordinate readout";
-  inputs[3].row.append(coordinate);
-
+  const hint = find(".sv-fields .hint"),
+    baseHint = hint.textContent!;
   const plot = watchPlot(
     node,
     (width) => {
@@ -131,15 +131,22 @@ export function mountSpatial(root: HTMLElement, example?: string) {
     projection.forEach((b, i) => mark(b, Boolean(i) === camera.perspective));
     layers.forEach((b, i) => mark(b, [axes, labels, auxiliary][i]));
     write(
-      coordinate,
-      selected + " (" + points[selected].join(", ").replace(/-/g, "−") + ")",
+      hint,
+      mode === "vectors"
+        ? baseHint
+        : probe
+          ? probeText(state)
+          : "调 λ 在 AB 上取点 T = A + λu。可输入 −100 至 100 的数，最多六位小数。",
     );
-    scene = spatialScene(state, mode, operation, auxiliary);
+    scene = spatialScene(state, mode, operation, auxiliary, probe);
     if (!locked) plot.render();
   }
 
   const replace = bindParameters(fields, values, (changed) => {
-    if (changed === 3) operation = "scale";
+    if (changed === 3) {
+      if (mode === "vectors") operation = "scale";
+      else probe = true;
+    }
     points = { ...points, [selected]: [values[0], values[1], values[2]] };
     state = solveSpatial(points, values[3]);
     render();
@@ -225,10 +232,7 @@ export function mountSpatial(root: HTMLElement, example?: string) {
     pointSelectors.forEach((b, i) => {
       b.disabled = !names.includes(pointKeys[i]);
     });
-    const k = inputs[3],
-      passive = mode !== "vectors";
-    k.row.classList.toggle("sv-passive", passive);
-    k.field.disabled = k.range.disabled = k.sign.disabled = passive;
+    probe = false;
     select(names.includes(name) ? name : names[0], lambda);
   }
   modes.forEach(
@@ -246,6 +250,7 @@ export function mountSpatial(root: HTMLElement, example?: string) {
           operation = operations[i];
           render();
         } else {
+          probe = false;
           points = spatialPreset(mode, i);
           Object.assign(camera, camera3("home", camera.perspective));
           select("P");
@@ -297,7 +302,7 @@ export function mountSpatial(root: HTMLElement, example?: string) {
   function load(index: number) {
     orbit.cancel();
     const item = spatialExamples[index];
-    points = item?.points ?? initialSpatial;
+    points = item?.points ?? firstScene;
     operation = item?.operation ?? "add";
     axes = labels = auxiliary = true;
     Object.assign(camera, camera3());
