@@ -210,9 +210,7 @@ function limitingLocus(s: ConicState["shape"], f: AnalyticPlane) {
       : s.status === "rays"
         ? segment(-uMax, -s.a) + segment(s.a, uMax) + ends
         : s.status === "bisector"
-          ? stroke(project(0, -wMax), project(0, wMax), rust, 3, "6 3") +
-            vertex(-s.b) +
-            vertex(s.b)
+          ? stroke(project(0, -wMax), project(0, wMax), rust, 3, "6 3")
           : s.status === "origin"
             ? vertex(0)
             : "";
@@ -225,13 +223,29 @@ export function conicGraph({ state, layers, motion }: Scene, f: AnalyticPlane) {
   const { shape: s, point: p } = state;
   const label =
     (s.kind === "ellipse" ? "椭圆" : "双曲线") + "的焦点、动点与辅助线";
-  if (!s.usable || !p)
+  if (!s.usable || !p) {
+    // On the perpendicular bisector the two foci are reference points,
+    // not additional solutions of the distance condition.
+    const refs: PlotMark[] =
+      s.status === "bisector"
+        ? [
+            { name: "F₁", point: orient(s.axis, -s.b, 0), color: green },
+            { name: "F₂", point: orient(s.axis, s.b, 0), color: green },
+          ]
+        : [];
+    const anchors = refs
+      .map(({ point, color }) => {
+        const q = f.project(point);
+        return dot(q.x, q.y, color, false, 3);
+      })
+      .join("");
     return svg(
       f.width,
       f.height,
-      f.grid + limitingLocus(s, f) + plotLabels(f, []),
+      f.grid + limitingLocus(s, f) + anchors + plotLabels(f, refs),
       "当前参数无法构成标准曲线",
     );
+  }
   const local = (u: number, w: number) => orient(s.axis, u, w);
   const marks: PlotMark[] = [];
   let guides = "",
@@ -241,8 +255,13 @@ export function conicGraph({ state, layers, motion }: Scene, f: AnalyticPlane) {
     if (!visible(f, point, r + 2)) return;
     const { x, y } = f.project(point);
     marks.push({ name, point, color: c });
-    markers +=
-      '<g data-cn-point="' + id + '">' + dot(x, y, c, true, r) + "</g>";
+    markers =
+      '<g data-cn-point="' +
+      id +
+      '">' +
+      dot(x, y, c, true, r) +
+      "</g>" +
+      markers;
   };
   const guide = (key: string, a: Vec, b: Vec, c: string, dash: string) => {
     guides +=
@@ -291,7 +310,11 @@ export function conicGraph({ state, layers, motion }: Scene, f: AnalyticPlane) {
       for (const sign of [-1, 1])
         infinite("directrix", local(sign * s.directrix, 0), local(1, 0), green);
       const H = f.project(p.foot);
-      guides += stroke(P, H, green, 1.5, "3 4");
+      const edge = v(
+        Math.max(0, Math.min(f.width, H.x)),
+        Math.max(0, Math.min(f.height, H.y)),
+      );
+      guides += stroke(P, edge, green, 1.5, "3 4");
       mark("H", "H", p.foot, green, 2.6);
     }
   }

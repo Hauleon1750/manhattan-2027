@@ -240,3 +240,18 @@ test("椭圆双曲线绘图 · 极远准线支持全景，退化时不保留旧�
       assert.match(svg, /data-cn-degenerate/);
   }
 });
+test("椭圆双曲线绘图 · 等距轨迹只含垂直平分线，焦点不被误标为轨迹上的点", () => {
+  for (const axis of ["x", "y"]) {
+    const { svg, frame } = plot(solveConic("hyperbola", axis, [0, 3, 0]));
+    const locus = svg.match(/<g data-cn-degenerate="bisector">(.+?)<\/g>/)[1];
+    assert.doesNotMatch(locus, /<circle/);
+    for (const i of ["1", "2"]) {
+      const p = frame.unproject(v(attr(locus, "x" + i), attr(locus, "y" + i)));
+      near(p[axis], 0);
+      near(
+        Math.hypot(p[axis] - 3, p[axis === "x" ? "y" : "x"]),
+        Math.hypot(p[axis] + 3, p[axis === "x" ? "y" : "x"]),
+      );
+    }
+  }
+});
