@@ -190,11 +190,11 @@ test("椭圆与双曲线 · 图上投影回代，过原点、分支切换和近�
         assert.equal(opposite.branch, -branch);
         assert.ok(opposite.parameter > 0);
       }
-    const near = projectConic(
+    const projected = projectConic(
       hyper(3, 4, 0.25, 1, axis),
       orient(axis, 3, 1000),
     );
-    assert.equal(near.parameter, 4);
+    assert.equal(projected.parameter, 4);
     assert.equal(projectConic(ellipse(5, 3, 90, axis), origin).parameter, 90);
   }
 });
