@@ -4,6 +4,7 @@ import {
   positionBoard,
   moveVertex,
   vectorPoint,
+  derivativePoint,
 } from "./geometry-actions.mjs";
 
 // Follow every animation frame, including frames between Playwright actions.
@@ -16,11 +17,11 @@ async function measure(page, interact) {
       await new Promise(requestAnimationFrame);
       const boxes = [
         ...root.querySelectorAll(
-          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail, .cx-editors, .cx-power, .cx-dial, .cx-cycle, .cx-stepper, .cx-detail, .cx-ops, .cx-samples",
+          ".board, .plot, .sign-line, .segments, output, .panel, input[type=range], .interval-header, .infinity, .endpoint button, .transform-panel button, .transform-panel input[type=text], .transform-rules, .exp-log-panel button, .exp-log-panel input[type=text], .base-properties, .base-properties table, .base-formulas, .property-panel button, .property-values, .parity-test, .property-formula, .probe-row, .trig-heading, .circle-section, .unit-circle, .trig-values, .trig-panel button, .trig-panel input[type=text], .trig-panel .coeff-note, .terminal, .trig-panel table, .sine-board button, .curve-options, .phase-options, .five-points, .sine-panel .coeff-note, .sine-panel dd, .triangle-board button, .triangle-panel button, .triangle-panel input[type=text], .triangle-panel .readout, .triangle-board .readout, .tri-quick span, .tri-pairs, .tri-guides, .tri-section, .tri-table, .tri-equations, .vector-board button, .vector-panel button, .vector-panel input[type=text], .vector-panel .readout, .vector-board .readout, .v-pick, .v-relation, .v-section, .vector-panel .coeff-note, .v-result, .v-detail, .cx-editors, .cx-power, .cx-dial, .cx-cycle, .cx-stepper, .cx-detail, .cx-ops, .cx-samples, .dt-board .toolbar, .dt-board button, .dt-panel button, .dt-panel input, .dt-part, .dt-table, .dt-slopes, .dt-approach, .dt-board .readout, .dt-panel .readout, .dt-data > div",
         ),
       ];
       const readouts = root.querySelectorAll(
-        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td, .vector-board button, .vector-panel button, .vector-panel .coeff label, .v-solution, .v-detail",
+        ".readout, .endpoint b, input[type=text], .transform-panel .coeff-note, .transform-result span, .exp-log-panel .coeff-note, .inverse-result span, .property-result span, .trig-panel .coeff-note, .sine-board .formula, .sine-board .sine-now, .sine-board .sine-period, .sine-panel .coeff label, .tri-pairs button, .tri-modes button, .triangle-panel .coeff label, .tri-quick span, .tri-table td, .vector-board button, .vector-panel button, .vector-panel .coeff label, .v-solution, .v-detail, .dt-panel button, .dt-board button, .dt-panel .coeff label",
       );
       const positions = () => [
         scrollX,
@@ -1242,4 +1243,183 @@ test("复数 · 触摸拖动、重合点分离、除数进入原点与恢复的�
       await press(".reset");
     }),
   ]);
+});
+
+const dtFields = ".dt-panel input[type=text]";
+const dtRead = (page, key) => page.locator('[data-dt="' + key + '"]');
+const dtClick = (page, selector, index = 0) =>
+  page
+    .locator(selector)
+    .nth(index)
+    .evaluate(async (el) => {
+      el.click();
+      await new Promise(requestAnimationFrame);
+    });
+
+test("导数 · 两滑块连续往返、长分数和长小数、零增量及定义域切换时逐帧稳定", async ({
+  page,
+}) => {
+  await layouts(page, "derivative", async () => {
+    const sliders = page.locator(".dt-panel input[type=range]");
+    const results = [];
+    for (const i of [0, 1]) {
+      await dtClick(page, ".dt-board .reset");
+      const trial = await drag(page, sliders.nth(i));
+      expect(Math.min(...trial.values)).toBeLessThan(0);
+      expect(Math.max(...trial.values)).toBeGreaterThan(0);
+      results.push(trial);
+    }
+    await positionBoard(page);
+    results.push(
+      await measure(page, async () => {
+        for (const [i, pairs] of [
+          [
+            0,
+            [
+              [-4, -8],
+              [4, 8],
+            ],
+          ],
+          [
+            1,
+            [
+              [-3.999999, -7.999999],
+              [1, 0],
+              [1, -0.000001],
+            ],
+          ],
+          [
+            2,
+            [
+              [-3.999999, -7.999999],
+              [3.999999, 7.999999],
+              [0, 0.000001],
+            ],
+          ],
+          [
+            3,
+            [
+              [-3.999999, -7.999999],
+              [3.999999, 4.000001],
+              [-0.000001, 0.000002],
+              [0, 1],
+              [1, -1],
+            ],
+          ],
+          [
+            4,
+            [
+              [-3.999999, -7.999999],
+              [3.999999, 0.000001],
+            ],
+          ],
+          [
+            5,
+            [
+              [0.000001, 0.000001],
+              [3.999999, -3.999998],
+              [-0.000001, -0.000001],
+            ],
+          ],
+          [
+            6,
+            [
+              [-1.570796, -0.000001],
+              [-3.999999, -7.999999],
+            ],
+          ],
+          [
+            7,
+            [
+              [-0.000001, 0.000002],
+              [0, 0],
+              [0, -1],
+            ],
+          ],
+        ]) {
+          await dtClick(page, ".dt-presets button", i);
+          for (const pair of pairs) {
+            await input(page, dtFields, pair);
+            await expect(page.locator(".dt-panel .error")).toBeEmpty();
+            if (i === 2 && pair[0] === -3.999999)
+              await expect(dtRead(page, "delta")).toHaveText(
+                "= −1663.999184000131999993",
+              );
+            if (i === 3 && !pair[0])
+              await expect(dtRead(page, "briefDerivative")).toHaveText(
+                "无定义",
+              );
+            if (i === 7 && !pair[0])
+              await expect(dtRead(page, "briefDerivative")).toHaveText(
+                "不可导",
+              );
+          }
+        }
+        await input(page, dtFields, ["-", "8.000001"]);
+        await expect(page.locator(".dt-panel .error")).toContainText(
+          "x₀、h 输入无效",
+        );
+        await dtClick(page, ".dt-board .reset");
+      }),
+    );
+    return results;
+  });
+});
+
+test("导数 · 曲线双点拖动、重合后分离、左右趋近和暂停恢复时逐帧稳定", async ({
+  page,
+}, info) => {
+  await layouts(page, "derivative", async () => {
+    await positionBoard(page);
+    const point = (key) => derivativePoint(page, key);
+    const move = async (key, dx, dy) =>
+      moveVertex(
+        page,
+        await point(key),
+        dx,
+        dy,
+        info.project.name === "android",
+      );
+    const h = page.locator("#num-h"),
+      x = page.locator("#num-x");
+    return [
+      await measure(page, async () => {
+        await move("P", -27, 12);
+        await expect(x).not.toHaveValue("1");
+        await expect(dtRead(page, "q")).toHaveText("= 2");
+        const anchor = await x.inputValue();
+        const p = await point("P"),
+          q = await point("Q");
+        await move("Q", p.x - q.x, p.y - q.y);
+        await expect(h).toHaveValue("0");
+        await expect(dtRead(page, "briefSecant")).toHaveText("无定义");
+        await move("Q", -32, 15);
+        await expect(x).toHaveValue(anchor);
+        expect(Number(await h.inputValue())).toBeLessThan(0);
+        await move("P", 17, -23);
+        await expect(x).not.toHaveValue(anchor);
+        await dtClick(page, ".dt-board .reset");
+      }),
+      await measure(page, async () => {
+        // Observe the real timer across a change of sign, pause and resume.
+        for (const i of [0, 1]) {
+          await dtClick(page, ".dt-approach [data-side]", i);
+          const sign = i ? 1 : -1;
+          await expect
+            .poll(async () => Number(await h.inputValue()) * sign)
+            .toBeLessThan(1);
+          expect(Number(await h.inputValue()) * sign).toBeGreaterThan(0);
+          await dtClick(page, ".dt-approach [data-side]", i);
+          await expect(dtRead(page, "notice")).toContainText("已暂停");
+          await dtClick(page, ".dt-approach [data-side]", i);
+          await expect(dtRead(page, "notice")).toContainText("趋近中");
+          await expect(dtRead(page, "briefDerivative")).toHaveText("= 2");
+        }
+        await dtClick(page, "[data-zero]");
+        await expect(page.locator(".dt-secant")).toHaveCount(0);
+        await input(page, dtFields, [1, 0.000001]);
+        await expect(dtRead(page, "secant")).toHaveText("= 2.000001");
+      }),
+    ];
+  });
 });
