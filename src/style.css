@@ -4087,6 +4087,28 @@ dd {
   background: var(--sand);
   color: var(--accent);
 }
+.ex-table tfoot {
+  display: none;
+}
+.ex-table[data-count="1"] tfoot,
+.ex-signs:is([data-count="2"], [data-count="3"]) tfoot {
+  display: table-footer-group;
+}
+.ex-table tfoot td {
+  height: 7.7rem;
+  padding: 10px 8px;
+  color: var(--muted);
+  text-align: left;
+  font: 0.9rem/1.55 var(--serif);
+}
+.ex-signs[data-count="1"] tfoot td {
+  height: 11rem;
+}
+.ex-table tfoot b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
 .ex-signs {
   height: 19.75rem;
 }

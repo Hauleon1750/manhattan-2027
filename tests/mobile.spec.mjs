@@ -4274,6 +4274,8 @@ test("导数应用 · 两图共用横坐标，拖动任一观察点或切换图�
   await expect(probe).toHaveCount(2);
   await expect(read("y")).toHaveText("= −1.375");
   await expect(read("slope")).toHaveText("= −2.25");
+  await expect(read("signCheck")).toBeHidden();
+  await expect(read("rangeCheck")).toBeHidden();
   await expect(active).toHaveText(["(−1, 1)", "−", "↘ 递减"]);
   for (const i of [0, 1]) {
     const from = await probe.nth(i).boundingBox();
@@ -4387,6 +4389,8 @@ test("导数应用 · 精确分数与六位小数区分，二次降次、窗外�
   await expect(read("proof")).toContainText("窗外");
   await set("a", 0);
   await expect(read("formula")).toHaveText("f(x) = −2x");
+  await expect(read("signCheck")).toBeVisible();
+  await expect(read("signCheck")).toContainText("二次项消失");
   await expect(read("decreasing")).toHaveText("ℝ");
   await set("a", "4.000001");
   await set("x", "0.0000001");
@@ -4440,6 +4444,8 @@ test("导数应用 · 绝对值折点不可导但为极值，常函数与单点�
     "= −3",
     "均取",
   ]);
+  await expect(read("rangeCheck")).toBeVisible();
+  await expect(read("rangeCheck")).toContainText("两个端点");
   await expect(read("min")).toHaveText("= −3，x = 2");
   await expect(read("max")).toHaveText("= −3，x = 2");
 });

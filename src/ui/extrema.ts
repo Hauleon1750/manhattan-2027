@@ -56,7 +56,7 @@ function table(id: string, label: string, cols: string[], count: number) {
     cols.map((s) => '<th scope="col">' + s + "</th>").join("") +
     "</tr></thead><tbody>" +
     ("<tr>" + cells + "</tr>").repeat(count) +
-    "</tbody></table>"
+    `</tbody><tfoot><tr><td colspan="${cols.length}"><b>试一试</b><span data-ex="${id === "signs" ? "signCheck" : "rangeCheck"}"></span></td></tr></tfoot></table>`
   );
 }
 

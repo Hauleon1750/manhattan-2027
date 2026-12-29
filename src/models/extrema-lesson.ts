@@ -1,3 +1,4 @@
+import { extremaChecks } from "../content.ts";
 import { ticks, scale } from "../math/derivative.ts";
 import type { Trend, TrendPoint, Cut, Sign } from "../math/extrema.ts";
 import type { Bound, RangeResult } from "../math/extrema-range.ts";
@@ -283,6 +284,12 @@ export function lesson(m: Trend, p: TrendPoint, b: RangeResult) {
           : "不可导"
         : reading(p.d, p.slope, true),
     notice,
+    signCheck: extremaChecks[m.id],
+    rangeCheck: !b.domain.length
+      ? "把一个端点移入定义域，再检查另一个端点能否代入原函数。"
+      : b.l === b.r
+        ? "把两个端点向两边分开，再检查有无驻点或折点落在它们之间。"
+        : "检查未列入表中的端点。函数在这里有定义吗？再从区间内部靠近它，观察函数值的变化。",
     domain: list(m.domain),
     roots,
     proof:
