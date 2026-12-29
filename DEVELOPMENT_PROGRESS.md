@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.4.2 · main · `80e78026e95374724f72bf4a4a8eab7d3aaab48a`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943) 成功。
-- 当前开发 V0.5.0 · `dev/sequence-basics`。本次记录前的提交 `467d26ea8065bb0bc4c7ad273e3b02f6aa715c6a`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-basics` 交叉核对。
-- 本地全量验收通过。249/249 项单元、类型检查和生产构建通过，375/375 项浏览器测试通过。稳定性日志共 20540 帧，最大位移 0 CSS px。其中新增实验室矩阵的 44 组双引擎视口共 1827 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。手算七道例题。独立分数复算覆盖 346 组条件、8,266 行项值与前缀和、2,076 组反求。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+- 最新正式版 V0.5.0 · main · `c6e9ce1949ddbd4dee3961eb99333425f61c8a80`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993) 成功。
+- 当前开发 V0.5.1 · `dev/sequence-methods`。本次记录前的提交 `aee0eb10c073580e007e0ca3c79a28d237e1ed6d`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-methods` 交叉核对。
+- PR #14 首轮工作流 52624215576 的 275 项单元通过，浏览器 400/401 项通过。WebKit 的“14/23 步”在 320 像素窄屏换行。切换数字字体后，两引擎均复现 14 像素纵向溢出。按字号分配步数、标题和列号的最小空间，增加双位进度与备用字体回归。修订后生产构建通过，针对性 8/8，938 帧意外位移 0 CSS px。下一步同步执行本地与 PR 全量复验。
 
 ## 接续顺序
 
@@ -29,6 +29,7 @@
 | 版本 | 正式提交 | PR 与检查 | 单元 | 浏览器 | 本地逐帧记录与最大位移 | 发布与线上回归 |
 | --- | --- | --- | ---: | ---: | --- | --- |
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
+| 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
 
 ## 待集成的并行分支
 
@@ -36,7 +37,6 @@
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.5.1 | `dev/sequence-methods` | [`b3d78be995fbc15e952805096bc37491cdd195e3`](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md) |
 | 0.6.0 | `dev/solid-geometry` | [`e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md) |
 | 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
 | 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
@@ -78,3 +78,16 @@
 - **0.5.0 · 接入数列基础与动态数列实验室及逐帧验收，更新 V0.5.0 文档**（上一开发提交 `ab8982026c5693874830c2a5ff64d6be4cba6e2a`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 7/7 项通过，新图板双引擎 22 组视口共 910 帧，所有监测项意外变化均为 0 CSS px。首项和步长保留精确分数，支持反求与正负双解。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
 
 - **0.5.0 · 记录 V0.5.0 本地全量验收和逐帧数据**（上一开发提交 `467d26ea8065bb0bc4c7ad273e3b02f6aa715c6a`）本地全量验收通过。249/249 项单元、类型检查和生产构建通过，375/375 项浏览器测试通过。稳定性日志共 20540 帧，最大位移 0 CSS px。其中新增实验室矩阵的 44 组双引擎视口共 1827 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。手算七道例题。独立分数复算覆盖 346 组条件、8,266 行项值与前缀和、2,076 组反求。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+
+
+### V0.5.1 · 数列求和与递推实验室
+
+- 接续 `dev/sequence-methods` 的专项开发提交 `b3d78be995fbc15e952805096bc37491cdd195e3`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md)。
+
+- **0.5.1 · 让数列项值图使用可比较的纵轴刻度，保留精确分数计算**（上一开发提交 `d697b4cebb051558caac885bd0883140bd566ccc`）接入前两引擎均复现同一问题。系数同号变化时，图板纵轴恰好按项值同比变化，连续拖动只产生两幅不同的图。先增加同号系数 1 和 1.25 时的点位回归，再让纵轴取 1、2、5 的十进制倍数，显示量值与参考线。专项单元 26/26，类型检查与构建、两引擎逐帧及散点拖动和公式窗边界 8/8 通过。接下来提交学习入口与矩阵，尚未合入主线。
+
+- **0.5.1 · 接入数列求和与递推实验室及逐帧验收，更新 V0.5.1 文档**（上一开发提交 `dc00a282dab1a159366e809519ea61272ec08043`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 8/8 项通过，新图板双引擎 22 组视口共 936 帧，所有监测项意外变化均为 0 CSS px。全部八种解法可载入例题及完整推导。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.5.1 · 记录 V0.5.1 本地全量验收和逐帧数据**（上一开发提交 `18ddde478f8e4c962d85ba137159a188cde44576`）本地全量验收通过。275/275 项单元、类型检查和生产构建通过，401/401 项浏览器测试通过。稳定性日志共 21439 帧，最大位移 0 CSS px。其中新增实验室矩阵的 66 组双引擎视口共 2762 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。手算八道例题。独立分数复算 2,768 组八法演算，含 93 组原分母为零的情况，24,283 行有效读数一致。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+
+- **0.5.1 · 为双位推导步数和列号预留宽数字字体所需的空间**（上一开发提交 `aee0eb10c073580e007e0ca3c79a28d237e1ed6d`）PR #14 首轮工作流 52624215576 的 275 项单元通过，浏览器 400/401 项通过。WebKit 的“14/23 步”在 320 像素窄屏换行。切换数字字体后，两引擎均复现 14 像素纵向溢出。按字号分配步数、标题和列号的最小空间，增加双位进度与备用字体回归。修订后生产构建通过，针对性 8/8，938 帧意外位移 0 CSS px。下一步同步执行本地与 PR 全量复验。

@@ -74,6 +74,35 @@ const cases = {
       ["#seq-step", "-1/3"],
     ],
   },
+  sums: {
+    range: ".sum-fields .coeff:first-child input[type=range]",
+    controls: ".sum-fields",
+    formula: ".sum-line",
+    watch:
+      ".sum-board, .sum-methods, .sum-position, .sum-step, .sum-timeline, .sum-closed, .sum-list, .sum-player, .sum-board .readout, .sum-panel .readout",
+    actions: [
+      ["#sum-y", "+100000000/1000000"],
+      ["#sum-n", "16"],
+      ["#sum-x", "−99999999/1000000"],
+      ["#sum-y", "-1"],
+      ["#sum-y", "1"],
+      ["#sum-y", "0"],
+      ["#sum-y", "-0.999999"],
+      ["#sum-progress", "2"],
+      [".sum-methods button:nth-child(2)"],
+      ["#sum-y", "-3"],
+      ["#sum-y", "-3.000001"],
+      [".sum-methods button:nth-child(4)"],
+      ["#sum-n", "15"],
+      [".sum-methods button:nth-child(6)"],
+      ["#sum-y", "-1"],
+      [".sum-methods button:nth-child(7)"],
+      ["#sum-y", "1"],
+      [".sum-methods button:nth-child(8)"],
+      ["#sum-n", "1"],
+      ["#sum-n", "16"],
+    ],
+  },
 };
 
 test.use({ deviceScaleFactor: 1 });
