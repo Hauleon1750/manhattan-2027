@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.4.1 · main · `c172985a8d2963383126338a76a8870dc27766f8`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52578871358](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52578871358) 成功。
-- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `436e91463323046094f65caed22572452063ea72`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
-- 已完成导数综合应用的数学、双图、交互、教学、四个入口及全部新增检查。226/226 单元、类型及生产构建通过。正在执行全站浏览器回归，WebKit 项目 118/118 通过，等待 Chromium 手机与桌面结果。未发现待修缺陷，尚未合入或发布。
+- 当前开发 V0.4.2 · `dev/derivative-applications`。本次记录前的提交 `de096673c99cb630eca611c779026a7f07ebfee7`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/derivative-applications` 交叉核对。
+- 首轮全量通过 226 项单元、352 项浏览器，记录 21,879 帧，最大位移 0 CSS px。独立按值域核对 11,060 组判定和七道例题，语义正确。审图后将已取到的极值改为实心、标记投影重叠的不同交点，并按八位小数显示极小近似根。三项新增测试先复现缺陷，修正后导数综合应用 20/20 项专项单元通过。下一步在最终构建复核浏览器、逐帧及全站用例，随后申请合并。尚未发布。
 
 ## 接续顺序
 
@@ -28,13 +28,13 @@
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.5.0 | `dev/sequence-basics` | [`3a82cef26aff1398ac8d7230126f9a8db2525366`](https://github.com/Hauleon1750/manhattan-2027/blob/3a82cef26aff1398ac8d7230126f9a8db2525366/DEVELOPMENT_PROGRESS.md) |
-| 0.5.1 | `dev/sequence-methods` | [`1bb7bc7b911552459c26e0114745618a79ec02c8`](https://github.com/Hauleon1750/manhattan-2027/blob/1bb7bc7b911552459c26e0114745618a79ec02c8/DEVELOPMENT_PROGRESS.md) |
+| 0.5.0 | `dev/sequence-basics` | [`def6d2c686cedf6045191cc758a07b677eec16ca`](https://github.com/Hauleon1750/manhattan-2027/blob/def6d2c686cedf6045191cc758a07b677eec16ca/DEVELOPMENT_PROGRESS.md) |
+| 0.5.1 | `dev/sequence-methods` | [`b3d78be995fbc15e952805096bc37491cdd195e3`](https://github.com/Hauleon1750/manhattan-2027/blob/b3d78be995fbc15e952805096bc37491cdd195e3/DEVELOPMENT_PROGRESS.md) |
 | 0.6.0 | `dev/solid-geometry` | [`2577156602de0ac86a11592c32335ba8dd55e13e`](https://github.com/Hauleon1750/manhattan-2027/blob/2577156602de0ac86a11592c32335ba8dd55e13e/DEVELOPMENT_PROGRESS.md) |
-| 0.6.1 | `dev/spatial-sections` | [`d7ed18f1b681b564823d619055cb1d95acdad637`](https://github.com/Hauleon1750/manhattan-2027/blob/d7ed18f1b681b564823d619055cb1d95acdad637/DEVELOPMENT_PROGRESS.md) |
-| 0.6.2 | `dev/space-vectors` | [`90da14d1afdc383b25e8f515301e174e6fd4e3b5`](https://github.com/Hauleon1750/manhattan-2027/blob/90da14d1afdc383b25e8f515301e174e6fd4e3b5/DEVELOPMENT_PROGRESS.md) |
+| 0.6.1 | `dev/spatial-sections` | [`6a70fd825ae0474ba69439f7d434478f65119b7e`](https://github.com/Hauleon1750/manhattan-2027/blob/6a70fd825ae0474ba69439f7d434478f65119b7e/DEVELOPMENT_PROGRESS.md) |
+| 0.6.2 | `dev/space-vectors` | [`95e33f3a94efb9453b9bed1b748117ac70a18e81`](https://github.com/Hauleon1750/manhattan-2027/blob/95e33f3a94efb9453b9bed1b748117ac70a18e81/DEVELOPMENT_PROGRESS.md) |
 | 0.7.0 | `dev/lines-circles` | [`eba18654089c6ecbca93227932440585f91870e8`](https://github.com/Hauleon1750/manhattan-2027/blob/eba18654089c6ecbca93227932440585f91870e8/DEVELOPMENT_PROGRESS.md) |
-| 0.7.1 | `dev/ellipse-hyperbola` | [`8f2aab49d4b26f85204ab8ea1da916759081f5d9`](https://github.com/Hauleon1750/manhattan-2027/blob/8f2aab49d4b26f85204ab8ea1da916759081f5d9/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`84e55caa2e77dac7102b45e27e5cd2c15ca85ae3`](https://github.com/Hauleon1750/manhattan-2027/blob/84e55caa2e77dac7102b45e27e5cd2c15ca85ae3/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -53,3 +53,5 @@
 - **0.4.2 · 建立两种引擎的九宽度和双横屏逐帧验收，补全 V0.4.2 文档**（上一开发提交 `a0b839053aba0ab4492d4682288495d4c819a275`）本地 11 种视口 × 2 引擎共 889 帧，所有监测尺寸、滚动和位置的最大意外变化均为 0 CSS px，未见横向溢出。更新六份设计、架构、模型、使用与版本说明。正在执行 npm run check。
 
 - **0.4.2 · 核对七个独立开发分支并记录 V0.4.2 全站 WebKit 验收**（上一开发提交 `436e91463323046094f65caed22572452063ea72`）WebKit 手机模拟的 118 项全站交互与布局测试完成。核对并记录已存在的 7 个并行分支，详见上表。下一步等待本次全量检查的 Chromium 部分，再提交 PR。
+
+- **0.4.2 · 区分极值与缺口，标清极近的两个交点并保留八位小数标识**（上一开发提交 `de096673c99cb630eca611c779026a7f07ebfee7`）首轮全量通过 226 项单元、352 项浏览器，记录 21,879 帧，最大位移 0 CSS px。独立按值域核对 11,060 组判定和七道例题，语义正确。审图后将已取到的极值改为实心、标记投影重叠的不同交点，并按八位小数显示极小近似根。三项新增测试先复现缺陷，修正后导数综合应用 20/20 项专项单元通过。下一步在最终构建复核浏览器、逐帧及全站用例，随后申请合并。尚未发布。

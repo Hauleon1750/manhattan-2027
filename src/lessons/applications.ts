@@ -152,7 +152,13 @@ export function explain(m: Analysis) {
         return (
           name +
           " x " +
-          (r.exact ? "= " + n(r.x) : "≈ " + n(Number(r.x.toFixed(8))))
+          (r.exact
+            ? "= " + n(r.x)
+            : "≈ " +
+              r.x
+                .toFixed(8)
+                .replace(/\.?0+$/, "")
+                .replace("-", "−"))
         );
       })
       .join("；") || "无交点，在指定范围内没有零点。";

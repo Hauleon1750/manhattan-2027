@@ -35,6 +35,9 @@ test("导数综合 · 三次基准、端点取等、重根与严格比较", asyn
     await expect(read(page, "someNow")).toHaveText(
       some ? "能成立" : "不能成立",
     );
+    await expect(
+      page.locator(".ap-upper text").filter({ hasText: "2点" }),
+    ).toHaveCount(n === "1.999999" ? 1 : 0);
     if (count === 2) {
       await expect(page.locator('[data-ap-root="endpoint"]')).toHaveCount(1);
       await expect(page.locator('[data-ap-root="tangent"]')).toHaveCount(1);
@@ -81,6 +84,9 @@ test("导数综合 · 指数与对数的趋近、临界参数和输入恢复", a
   await input.fill("-0.000001");
   await expect(slider).toHaveValue("-0.000001");
   await expect(page.locator("[data-ap-root=cross]")).toHaveCount(2);
+  await expect(
+    page.locator(".ap-upper text").filter({ hasText: "2点" }),
+  ).toBeVisible();
   await choose(page, "对数");
   await expect(read(page, "roots")).toContainText("无交点");
   await page.getByRole("button", { name: "a 变号" }).click();

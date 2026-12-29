@@ -99,7 +99,7 @@ const html = `<section class="board ex-board ap-board">
     <p>令 g(x) = f(x) − a。解 f(x) = 0 就是找 g(x) 与水平线 y = −a 的交点。上下两图横坐标对齐，纵轴分别定标。</p>
     <dl class="ex-facts">${fact("参考线", "level")}${fact("临界 a", "critical")}${fact("交点", "roots")}</dl>
     <p class="hint">连续且严格单调的一段，只有水平线高度进入它的值域才有一个交点。相邻段共用的极值点只算一次，空心端点不计。≈ 表示近似坐标，四舍五入到小数点后八位，末尾的零省略。</p>
-    <p class="hint">交点很近时图上可能看似重合。先用导数和端点证明个数，再用二分法不断缩小所在区间求坐标。</p>
+    <p class="hint">交点很近时，“2点”表示这里有两个不同的交点。相切的双环只表示一个交点。先用导数和端点证明个数，再用二分法不断缩小所在区间求坐标。</p>
   </section>
   <section class="ex-part">
     <h2>四　载入例题</h2>

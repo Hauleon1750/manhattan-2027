@@ -54,3 +54,16 @@ test("近似坐标标注精度，精确读数和负号不受小数尾差影响",
     /0\.000001/,
   );
 });
+
+test("极小交点的坐标按八位小数舍入，保留数学负号且不混用指数记号", () => {
+  for (const [a, expected] of [
+    [0.000001, "0.00000033"],
+    [-0.000001, "−0.00000033"],
+    [0.000002, "0.00000067"],
+    [-0.000002, "−0.00000067"],
+  ]) {
+    const roots = explain(analyzeApplication("cubic", a)).roots;
+    assert.equal(roots.split("；")[1], "相交 x ≈ " + expected);
+    assert.doesNotMatch(roots, /[e-]/);
+  }
+});

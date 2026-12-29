@@ -133,7 +133,7 @@ function layer(f: Frame, m: Analysis, derivative: boolean) {
     avoid.push([x, y]);
     marks +=
       line(x, 0, x, height, "var(--accent)", 1, "2 4") +
-      dot(x, y, "var(--accent)", false, f.compact ? 2.5 : 3.6);
+      dot(x, y, "var(--accent)", true, f.compact ? 2.5 : 3.6);
   }
   if (!derivative) {
     curves += line(0, lineY, width, lineY, rust, 2, "7 4");
@@ -182,6 +182,27 @@ function layer(f: Frame, m: Analysis, derivative: boolean) {
     "var(--accent)",
     14,
   );
+  if (!derivative) {
+    // A point's radius is measured on screen. Never merge distinct roots or
+    // change their mathematical type just because the markers overlap.
+    for (let i = 1; i < m.roots.length; i++) {
+      const left = X(m.roots[i - 1].x),
+        right = X(m.roots[i].x);
+      if (right - left >= (f.compact ? 9 : 12)) continue;
+      const center = (left + right) / 2;
+      labels += place(
+        "2点",
+        [
+          [center, lineY - 18],
+          [center, lineY + 28],
+          [center + 29, lineY + 5],
+          [center - 29, lineY + 5],
+        ],
+        rust,
+        12,
+      );
+    }
+  }
   if (!f.compact) {
     if (!derivative)
       labels += place(
