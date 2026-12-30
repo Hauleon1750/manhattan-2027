@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.5.0 · main · `c6e9ce1949ddbd4dee3961eb99333425f61c8a80`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993) 成功。
-- 当前开发 V0.5.1 · `dev/sequence-methods`。本次记录前的提交 `aee0eb10c073580e007e0ca3c79a28d237e1ed6d`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/sequence-methods` 交叉核对。
-- PR #14 首轮工作流 52624215576 的 275 项单元通过，浏览器 400/401 项通过。WebKit 的“14/23 步”在 320 像素窄屏换行。切换数字字体后，两引擎均复现 14 像素纵向溢出。按字号分配步数、标题和列号的最小空间，增加双位进度与备用字体回归。修订后生产构建通过，针对性 8/8，938 帧意外位移 0 CSS px。下一步同步执行本地与 PR 全量复验。
+- 最新正式版 V0.5.1 · main · `6d6e32b25fac6de69ac863497ea4760c57c55617`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331) 成功。
+- 当前开发 V0.6.0 · `dev/solid-geometry`。本次记录前的提交 `0ff71e2b6fac8cab6c8a493d7630453336960a4b`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/solid-geometry` 交叉核对。
+- PR #15 首轮工作流 52642166972 通过 303 项单元与 438/439 项浏览器测试。复现 WebKit 在 320 像素下小球半径 0.000001、宽字体造成两个科学记数法读数纵向溢出 14 像素。加入可选换行点与双行空间，保留有效位与指数。修订版 8/8 项针对性浏览器检查、884 帧及 440 个额外宽字体布局状态均通过。修订后三维独立脚本与样式 gzip 约 16.69、1.81 kB。将复验本地与 PR 全量用例。
 
 ## 接续顺序
 
@@ -30,6 +30,7 @@
 | --- | --- | --- | ---: | ---: | --- | --- |
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
+| 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
 
 ## 待集成的并行分支
 
@@ -37,7 +38,6 @@
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.6.0 | `dev/solid-geometry` | [`e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md) |
 | 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
 | 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
 | 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
@@ -91,3 +91,16 @@
 - **0.5.1 · 记录 V0.5.1 本地全量验收和逐帧数据**（上一开发提交 `18ddde478f8e4c962d85ba137159a188cde44576`）本地全量验收通过。275/275 项单元、类型检查和生产构建通过，401/401 项浏览器测试通过。稳定性日志共 21439 帧，最大位移 0 CSS px。其中新增实验室矩阵的 66 组双引擎视口共 2762 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。手算八道例题。独立分数复算 2,768 组八法演算，含 93 组原分母为零的情况，24,283 行有效读数一致。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 - **0.5.1 · 为双位推导步数和列号预留宽数字字体所需的空间**（上一开发提交 `aee0eb10c073580e007e0ca3c79a28d237e1ed6d`）PR #14 首轮工作流 52624215576 的 275 项单元通过，浏览器 400/401 项通过。WebKit 的“14/23 步”在 320 像素窄屏换行。切换数字字体后，两引擎均复现 14 像素纵向溢出。按字号分配步数、标题和列号的最小空间，增加双位进度与备用字体回归。修订后生产构建通过，针对性 8/8，938 帧意外位移 0 CSS px。下一步同步执行本地与 PR 全量复验。
+
+
+### V0.6.0 · 立体几何基础与三维实验室
+
+- 接续 `dev/solid-geometry` 的专项开发提交 `e10ddd167fa8422c1dd3eb339d3ad59e3abab23e`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/e10ddd167fa8422c1dd3eb339d3ad59e3abab23e/DEVELOPMENT_PROGRESS.md)。
+
+- **0.6.0 · 保证平板竖屏的三维图板不遮挡居中操作的滑块**（上一开发提交 `2dadaf4887caa06c356837e56b729bfca4571ba4`）逐帧检查在 768×1024 复现吸顶图板遮住已滚至屏幕中央的滑块。压缩 621 至 840 像素平板的图板间距，按视口高度给三维图板定上限。追加五个平板尺寸、每行上中下三点的可触性断言。生产构建和 5 项针对性检查通过，下一步核对四个学习入口，运行全站测试。
+
+- **0.6.0 · 接入立体几何基础与三维实验室及逐帧验收，更新 V0.6.0 文档**（上一开发提交 `ba23329a29f007f731f5641dec9b628bf9ba1eec`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 5/5 项通过，新图板双引擎 22 组视口共 891 帧，所有监测项意外变化均为 0 CSS px。三维图板独立加载，Vite 报告脚本压缩约 16.62 kB、样式约 1.80 kB。额外核对八组平板尺寸，WebKit 与 Chromium 的滑块整行都可触达。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.6.0 · 记录 V0.6.0 本地全量验收和逐帧数据**（上一开发提交 `db08e2a3fe476dcbfceddbc3137a383285829d24`）本地全量验收通过。303/303 项单元、类型检查和生产构建通过，439/439 项浏览器测试通过。稳定性日志共 22723 帧，最大位移 0 CSS px。其中新增实验室矩阵的 88 组双引擎视口共 3627 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立手算九道例题，15 组尺寸和 70 个展开状态共 6,009 次面积、外接半径与展开几何核对。明确只讨论同轴内切。本地连续旋转圆台 32 个不同视角，WebKit 手机 42.4、Chromium 手机 60.2、桌面 60.1 帧/秒，四轮切换后监测的手势、事件、观察器和排队帧均释放。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+
+- **0.6.0 · 为小球的科学记数法读数预留换行位置并验证双引擎宽字体**（上一开发提交 `0ff71e2b6fac8cab6c8a493d7630453336960a4b`）PR #15 首轮工作流 52642166972 通过 303 项单元与 438/439 项浏览器测试。复现 WebKit 在 320 像素下小球半径 0.000001、宽字体造成两个科学记数法读数纵向溢出 14 像素。加入可选换行点与双行空间，保留有效位与指数。修订版 8/8 项针对性浏览器检查、884 帧及 440 个额外宽字体布局状态均通过。修订后三维独立脚本与样式 gzip 约 16.69、1.81 kB。将复验本地与 PR 全量用例。

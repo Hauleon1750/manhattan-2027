@@ -103,6 +103,33 @@ const cases = {
       ["#sum-n", "16"],
     ],
   },
+  solids: {
+    range: ".sl-dimensions .coeff:first-child input[type=range]",
+    controls: ".sl-dimensions",
+    formula: ".sl-areaRule",
+    watch:
+      ".sl-board, .sl-views, .sl-choices, .sl-metrics, .sl-area, .sl-volume, .sl-volumeRule, .sl-block, .sl-block .readout, .sl-block button, .sl-block input, .sl-dimensions .coeff, .sl-dimensions .coeff:first-child input, .sl-dimensions .coeff-note .readout",
+    actions: [
+      ["#sl-size-0", "99.999999"],
+      ["#sl-size-0", "0.000001"],
+      ["#sl-size-0", "0"],
+      ["#sl-size-0", "-0.1"],
+      ["#sl-size-0", "4"],
+      [".sl-projection button:last-child"],
+      [".sl-relations button:nth-child(2)"],
+      [".sl-choices button:nth-child(2)"],
+      ["#sl-size-2", "0.000001"],
+      [".sl-choices button:nth-child(3)"],
+      [".sl-choices button:nth-child(4)"],
+      [".sl-choices button:nth-child(5)"],
+      [".sl-choices button:nth-child(6)"],
+      [".sl-choices button:nth-child(7)"],
+      [".sl-choices button:nth-child(8)"],
+      ["#sl-size-1", "0.000001"],
+      [".sl-choices button:last-child"],
+      ["#sl-size-0", "0.000001"],
+    ],
+  },
 };
 
 test.use({ deviceScaleFactor: 1 });

@@ -1,0 +1,360 @@
+.sl-board .toolbar h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.sl-badge {
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 500;
+  line-height: 1.45;
+  padding-inline: 7px;
+  border-left: 1px solid var(--border);
+  color: var(--accent);
+}
+.sl-board .sl-plot {
+  position: relative;
+  height: clamp(250px, 42vw, 418px);
+  background-image:
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sl-plot:active {
+  cursor: grabbing;
+}
+.sl-board .sl-plot svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  pointer-events: none;
+}
+.sl-views .segments,
+.sl-panel .segments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 10px 0;
+}
+.sl-views .segments {
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  margin: 8px 0;
+}
+.sl-panel .sl-choices .segments {
+  margin-top: 0;
+}
+.sl-projection .segments {
+  grid-template-columns: 1fr 1fr;
+}
+.sl-board .segments button,
+.sl-panel .segments button {
+  font-size: 0.9rem;
+  line-height: 1.35;
+  gap: 3px;
+}
+.sl-layers .segments button[aria-pressed="true"] {
+  background: var(--sand);
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.sl-layers button[aria-pressed="true"]::before {
+  content: "✓";
+  color: var(--green);
+}
+.sl-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.sl-metrics div {
+  background: var(--sand);
+  border-radius: 6px;
+  text-align: center;
+  min-width: 0;
+  padding: 3px;
+}
+.sl-metrics div > span:first-child {
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+  display: block;
+}
+.sl-metrics .readout {
+  color: var(--green);
+  font-weight: 700;
+  font-size: clamp(0.88rem, 4.4cqw, 1.14rem);
+}
+.sl-dimensions .coeff {
+  grid-template-columns: 4.55rem minmax(0, 1fr) 6.25rem;
+  gap: 7px;
+  margin-block: 8px;
+  block-size: 44px;
+}
+.sl-dimensions .coeff label {
+  font-family: inherit;
+  font-style: normal;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+.sl-dimensions .coeff i {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--blue);
+  margin-left: 6px;
+}
+.sl-dimensions .sl-extra {
+  display: none;
+  grid-column: 1/-1;
+  padding: 0 12px;
+  background: var(--bg);
+  border-radius: 5px;
+  block-size: 44px;
+  color: var(--accent);
+  font-size: 0.94rem;
+}
+.sl-dimensions .sl-passive > * {
+  display: none;
+}
+.sl-dimensions .sl-passive .sl-extra {
+  display: block;
+}
+.sl-bad-radii .coeff:nth-child(-n + 2) input[type="text"] {
+  border-color: var(--rust);
+}
+.sl-dimensions .coeff-note .readout {
+  --lines: 3;
+  font-family: inherit;
+}
+.sl-block {
+  padding-top: 18px;
+  margin-top: 18px;
+  border-top: 1px solid var(--border);
+}
+.experiment .sl-block h2 {
+  font-size: 1.13rem;
+  margin-bottom: 10px;
+}
+.sl-row {
+  display: grid;
+  grid-template-columns: 4.55rem minmax(0, 1fr) 3.4rem;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 0.93rem;
+}
+.sl-row input {
+  accent-color: var(--blue);
+}
+.sl-row :last-child {
+  text-align: right;
+}
+.sl-zoom {
+  grid-template-columns: 1fr 44px 3.5rem 44px;
+  margin-bottom: 8px;
+}
+.sl-zoom .sl-scale {
+  text-align: center;
+}
+.sl-zoom button {
+  padding: 0;
+  font-size: 1.17rem;
+}
+.sl-panel button:disabled,
+.sl-panel input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.sl-net-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.42fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.sl-net-actions button:nth-child(2):not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.sl-block .readout {
+  font-size: 0.94rem;
+  font-family: inherit;
+  line-height: 1.55;
+  --lines: 4;
+  block-size: calc(var(--lines) * 1.55em + 4px);
+}
+.sl-block .sl-reason {
+  --lines: 5;
+}
+.sl-block .sl-auxiliary {
+  --lines: 2;
+  color: var(--accent);
+}
+.sl-block .sl-scope {
+  --lines: 3;
+}
+.sl-block .sl-check {
+  width: 100%;
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  color: var(--blue);
+  background: var(--bg);
+  margin: 7px 0;
+}
+.sl-check svg,
+.sl-demos svg {
+  flex: none;
+}
+.sl-check .readout {
+  flex: 1;
+  --lines: 2;
+  font-family: var(--serif);
+  font-size: 1.03rem;
+}
+.sl-demos {
+  display: grid;
+  gap: 7px;
+}
+.sl-demos button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  text-align: left;
+  font-size: 0.94rem;
+  padding: 8px 10px;
+}
+.sl-demos b,
+.sl-demos svg {
+  color: var(--accent);
+}
+.sl-links {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--accent);
+}
+.sl-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.94rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sl-solution {
+  margin-top: 14px;
+}
+.sl-solution ol {
+  padding-left: 1.4em;
+}
+.sl-solution li {
+  margin-block: 8px;
+  overflow-wrap: anywhere;
+}
+@container (width < 28rem) {
+  .sl-metrics .readout {
+    --lines: 2;
+  }
+}
+@container (width < 25rem) {
+  .sl-block .sl-reason {
+    --lines: 6;
+  }
+  .sl-block .sl-relation {
+    --lines: 5;
+  }
+  .sl-block .sl-scope {
+    --lines: 4;
+  }
+}
+@container (width < 21rem) {
+  .sl-badge {
+    font-size: 0.76rem;
+    padding: 0 3px;
+  }
+  .sl-board .toolbar h2 {
+    gap: 6px;
+    font-size: 1.04rem;
+  }
+  .sl-metrics .readout {
+    font-size: 0.87rem;
+  }
+  .sl-dimensions .coeff-note .readout {
+    --lines: 4;
+  }
+  .sl-block .sl-reason {
+    --lines: 7;
+  }
+  .sl-panel .sl-layers button {
+    font-size: 0.82rem;
+    padding-inline: 1px;
+    gap: 2px;
+  }
+  .sl-net-actions button {
+    padding: 0 3px;
+  }
+}
+@media (min-width: 841px) and (min-height: 730px) {
+  .sl-board {
+    position: sticky;
+    top: 12px;
+  }
+}
+@media (max-width: 840px) and (min-height: 700px) {
+  .sl-board {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    box-shadow: 0 5px 12px #0c19220d;
+  }
+  .sl-board .sl-plot {
+    height: clamp(178px, calc(55svh - 210px), 314px);
+  }
+  .sl-panel :is(input, button, summary, a) {
+    scroll-margin-top: 57svh;
+  }
+}
+@media (min-width: 621px) and (max-width: 840px) and (max-height: 880px) {
+  .sl-board {
+    padding: 12px;
+  }
+}
+/* In the single-column tablet layout, a focused control can land
+   halfway down the viewport. Keep its full touch target accessible. */
+@media (min-width: 621px) and (max-width: 840px) and (min-height: 700px) {
+  .sl-board {
+    padding-block: 8px;
+  }
+  .sl-board .sl-plot {
+    height: clamp(148px, calc(50svh - 206px), 314px);
+    margin-block: 4px;
+  }
+  .sl-views .segments {
+    margin-block: 4px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .sl-board .sl-plot {
+    height: clamp(146px, calc(100svh - 202px), 268px);
+  }
+  .sl-board .toolbar h2 {
+    font-size: 1.05rem;
+  }
+  .sl-views .segments {
+    margin: 4px 0;
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .sl-board {
+    position: sticky;
+    top: 2px;
+  }
+}
