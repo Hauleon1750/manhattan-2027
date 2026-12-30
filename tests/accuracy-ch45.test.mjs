@@ -54,6 +54,11 @@ function comparison(mode, data, i, sign) {
   const { solutions } = solveTriangle(mode, data);
   assert.equal(solutions.length, 1);
   const text = identities(solutions[0], i);
+  // The drawing also uses the angle itself to choose an arc or right-angle mark.
+  assert.equal(
+    Math.sign(solutions[0].angles[i] - 90),
+    { "<": -1, "=": 0, ">": 1 }[sign],
+  );
   const [a, b, c] = [0, 1, 2].map((j) => "abc"[(i + j) % 3]);
   assert.equal(text.comparison, a + "² " + sign + " " + b + "² + " + c + "²");
   if (sign === "=") {
@@ -85,6 +90,14 @@ test("解三角形 · SAS 用 c − b cos A 的符号判断角 B，交换两边�
   comparison("SAS", [2, 1, 60], 1, "=");
 });
 
+test("解三角形 · SSA 确定唯一解后仍须单独判断角 C", () => {
+  // A = 60°. When a < √3 b, sin B > 1/2 and B > 30°, hence C < 90°.
+  assert.equal(88063572n ** 2n - 3n * 50843527n ** 2n, -3n);
+  comparison("SSA", [88.063572, 50.843527, 60], 2, "<");
+  comparison("SSA", [88.063573, 50.843527, 60], 2, ">");
+  comparison("SSA", [2, 2, 45], 2, "=");
+});
+
 test("正弦型 · 角频率为零时保留极小常值的符号，并区分真正的零函数", () => {
   for (const sign of [1, -1]) {
     const m = sine([sign * s, 0, phaseInput("5π/12"), -sign * r]);
@@ -93,6 +106,18 @@ test("正弦型 · 角频率为零时保留极小常值的符号，并区分真�
     nearNonzero(m.minimum, -sign * gap);
   }
   assert.equal(sine([2, 0, phaseInput("π/6"), -1]).minimum, 0);
+});
+
+test("正弦型 · 十进制初相也能区分消差后的正负常值", () => {
+  // Independent 70-digit references from mpmath using decimal strings.
+  nearNonzero(
+    sine([89.191539, 0, 1.5, -88.968113]).minimum,
+    -1.6645384732156226e-15,
+  );
+  nearNonzero(
+    sine([92.376031, 0, 3.141593, 0.000032]).minimum,
+    1.480455537682935e-15,
+  );
 });
 
 test("数量积 · 按模与夹角计算分配律，正的微小结果不应显示等于零", () => {

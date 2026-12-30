@@ -1,3 +1,4 @@
+import { angleSum } from "./angle-precision.ts";
 import { trig } from "./trig.ts";
 
 export const known = {
@@ -14,6 +15,8 @@ export type Vertices = Triple<Point>;
 export type Triangle = {
   sides: Triple;
   angles: Triple;
+  // 2bc cos A and its cyclic variants, before converting angles to degrees.
+  cosineTerms: Triple;
   points: Vertices;
   area: number;
   perimeter: number;
@@ -37,18 +40,25 @@ export function triple<T>(fn: (i: number) => T): Triple<T> {
 }
 const unit = 1e6;
 const scaled = (n: number) => Math.round(n * unit);
-const angleOf = (y: number, x: number) => (Math.atan2(y, x) * 180) / Math.PI;
+function angleOf(y: number, x: number) {
+  const angle = (Math.atan2(y, x) * 180) / Math.PI;
+  // At 90° consecutive doubles differ by 2⁻⁴⁶. A nonzero dot product
+  // decides the side of the boundary even when atan2 rounds to π/2.
+  return angle === 90 && x ? 90 - Math.sign(x) * 2 ** -46 : angle;
+}
 
 function triangle(
   sides: Triple,
   angles: Triple,
   points: Vertices,
   area: number,
+  cosineTerms: Triple,
 ): Triangle {
   const [a, b, c] = sides;
   return {
     sides,
     angles,
+    cosineTerms,
     points,
     area,
     perimeter: a + b + c,
@@ -64,6 +74,9 @@ function canonical(
   angles: Triple,
   x: number,
   y: number,
+  cosineTerms = triple(
+    (i) => 2 * sides[(i + 1) % 3] * sides[(i + 2) % 3] * trig(angles[i]).cos,
+  ),
   area = (y * sides[2]) / 2,
 ) {
   return triangle(
@@ -75,6 +88,7 @@ function canonical(
       { x, y },
     ],
     area,
+    cosineTerms,
   );
 }
 
@@ -122,6 +136,7 @@ function sss(sides: Triple): Result {
       angles,
       dot[0] / denominator,
       fourArea / denominator,
+      triple((i) => dot[i] / (factor * factor)),
       fourArea / (4 * factor * factor),
     ),
   );
@@ -129,12 +144,9 @@ function sss(sides: Triple): Result {
 
 function sas(b: number, c: number, A: number): Result {
   const { sin, cos } = trig(A);
-  // c − b cos A = (c − b) + 2b sin²(A/2) retains the small
-  // difference when b ≈ c and the included angle approaches zero.
-  const delta = (scaled(c) - scaled(b)) / unit;
-  const correction = 2 * trig(A / 2).sin ** 2;
-  const dx = A < 60 ? delta + b * correction : c - b * cos;
-  const dy = A < 60 ? -delta + c * correction : b - c * cos;
+  // Project on each adjacent side without first rounding the cosine.
+  const dx = angleSum(A, c, -b);
+  const dy = angleSum(A, b, -c);
   const a = Math.hypot(dx, b * sin);
   return ok(
     canonical(
@@ -142,6 +154,7 @@ function sas(b: number, c: number, A: number): Result {
       [A, angleOf(b * sin, dx), angleOf(c * sin, dy)],
       b * cos,
       b * sin,
+      [2 * b * c * cos, 2 * c * dx, 2 * b * dy],
     ),
   );
 }
@@ -167,39 +180,16 @@ export function ssaHeight(b: number, A: number) {
   return b * trig(A).sin;
 }
 
-// The sign of a − b sin A decides the number of intersections. A wide
-// epsilon here would erase valid pairs of very close roots. Only when
-// subtraction loses significant digits, evaluate the sine on [0, π/2]
-// in fixed point, using the original integer millionths of all inputs.
-function ssaGap(a: number, b: number, A: number, h: number) {
-  if (Math.abs(a - h) > 1e-7 * Math.max(a, h)) return a - h;
-  const alpha = Math.min(scaled(A), 180 * unit - scaled(A));
-  if (alpha === 30 * unit) return (2 * scaled(a) - scaled(b)) / (2 * unit);
-  if (alpha === 90 * unit) return (scaled(a) - scaled(b)) / unit;
-  const scale = 10n ** 36n;
-  const pi = 3141592653589793238462643383279502884n;
-  const x = (BigInt(alpha) * pi) / BigInt(180 * unit);
-  const square = (x * x) / scale;
-  let term = x,
-    sine = x;
-  for (let k = 2n; term !== 0n; k += 2n) {
-    term = (-term * square) / (scale * k * (k + 1n));
-    sine += term;
-  }
-  const gap = BigInt(scaled(a)) * scale - BigInt(scaled(b)) * sine;
-  return Number(gap) / (Number(scale) * unit);
-}
-
 function ssa(a: number, b: number, A: number): Result {
   if (A >= 90 && a <= b) return fail("opposite");
   const { sin, cos } = trig(A);
   const x = b * cos,
     h = b * sin;
-  const make = (c: number, B: number, C: number) =>
-    canonical([a, b, c], [A, B, C], x, h);
+  const make = (c: number, B: number, C: number, terms?: Triple) =>
+    canonical([a, b, c], [A, B, C], x, h, terms);
   // a = b at an acute angle leaves the other intersection at A itself.
   if (a === b) return ok(make(2 * x, A, (180 * unit - 2 * scaled(A)) / unit));
-  const gap = ssaGap(a, b, A, h);
+  const gap = angleSum(A, a, 0, -b);
   if (gap < 0) return fail("short");
   if (gap === 0) return ok(make(x, 90, (90 * unit - scaled(A)) / unit));
   // (c − b cos A)² = a² − h². The two roots have product b² − a².
@@ -210,8 +200,20 @@ function ssa(a: number, b: number, A: number): Result {
   const far = x >= 0 ? x + reach : product / (x - reach);
   // b − c cos A = h sin A − (c − x) cos A. Use the offset directly
   // when c and b are nearly equal and A is tiny.
-  const at = (c: number, offset: number) =>
-    make(c, angleOf(h, offset), angleOf(c * sin, h * sin - offset * cos));
+  const at = (c: number, offset: number) => {
+    // For acute A the far solution can also put C very close to 90°.
+    // Rationalise h sin A − offset cos A using offset² = a² − h².
+    // The numerator factors as (h − a cos A)(h + a cos A).
+    const adjacent =
+      offset * cos > 0
+        ? (angleSum(A, 0, -a, b) * (h + a * cos)) / (h * sin + offset * cos)
+        : h * sin - offset * cos;
+    return make(c, angleOf(h, offset), angleOf(c * sin, adjacent), [
+      2 * b * c * cos,
+      2 * c * offset,
+      2 * b * adjacent,
+    ]);
+  };
   const first = at(far, reach);
   return a < b ? ok(first, at(product / far, -reach)) : ok(first);
 }
@@ -260,16 +262,20 @@ export function fromVertices(points: Vertices): Triangle | null {
     const v = vector(points[(i + 1) % 3], points[(i + 2) % 3]);
     return Math.hypot(v.x, v.y);
   });
-  const angles = triple((i) =>
-    angleOf(
-      twice,
-      dot(
-        vector(points[i], points[(i + 1) % 3]),
-        vector(points[i], points[(i + 2) % 3]),
-      ),
+  const dots = triple((i) =>
+    dot(
+      vector(points[i], points[(i + 1) % 3]),
+      vector(points[i], points[(i + 2) % 3]),
     ),
   );
-  return triangle(sides, angles, points, twice / 2);
+  const angles = triple((i) => angleOf(twice, dots[i]));
+  return triangle(
+    sides,
+    angles,
+    points,
+    twice / 2,
+    triple((i) => 2 * dots[i]),
+  );
 }
 
 export function projectOnLine(point: Point, p: Point, q: Point): Point {

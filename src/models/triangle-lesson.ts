@@ -150,8 +150,8 @@ export function identities(m: Triangle, i: number) {
     v = "abc"[j],
     w = "abc"[k];
   const n = numberLabel;
-  const delta = 2 * b * c * trig(A).cos;
-  const relation = A === 90 ? " = " : A < 90 ? " < " : " > ";
+  const delta = m.cosineTerms[i];
+  const relation = delta === 0 ? " = " : delta > 0 ? " < " : " > ";
   return {
     sine: u + " / sin " + angle + " = 2R ≈ " + n(2 * m.radius),
     substitution: u + " ≈ " + n(a) + "，sin " + angle + " ≈ " + n(trig(A).sin),
@@ -161,9 +161,9 @@ export function identities(m: Triangle, i: number) {
     correction: "2" + v + w + " cos " + angle + " ≈ " + n(delta),
     comparison: u + "²" + relation + v + "² + " + w + "²",
     reason:
-      A === 90
+      delta === 0
         ? "夹角为 90°，余弦项为零，得到勾股定理。"
-        : A < 90
+        : delta > 0
           ? "锐角的余弦为正，需减去正数。"
           : "钝角的余弦为负，减去负数使结果增大。",
     area: "S = ½" + v + w + " sin " + angle + " = ½" + u + "h",
