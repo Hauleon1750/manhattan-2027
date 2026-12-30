@@ -40,6 +40,24 @@ test("直线与圆读数 · 极小有理数、负号配方、一般式与半径�
   assert.equal(info.formulas.at(-1)[1], "x² + y² − 4x − 2y − 20 = 0");
   assert.match(read("lineCircle", { c: [2, 1, -1] }).status, /无实圆/);
 });
+test("直线与圆读数 · 两圆只有相交时才有公共弦中点，相切仅保留切点", () => {
+  const at = (x) => read("circles", { c: [0, 0, 25], d: [x, 0, 9] });
+  const cut = at(4);
+  assert.equal(cut.foot, "≈ (4, 0)");
+  assert.equal(cut.measure, "公共弦长 ≈ 6");
+  for (const x of [2, 8]) {
+    const t = at(x);
+    assert.equal(t.x, "≈ (5, 0)");
+    assert.equal(t.y, "—");
+    assert.equal(t.foot, "—");
+    assert.equal(t.measure, "公共弦长 —");
+    assert.equal(t.formulas.at(-1)[0], "切点处公切线");
+  }
+  for (const x of [0, 1, 9]) assert.equal(at(x).foot, "—");
+  const line = read("lineCircle", { ab: [-4, 3, 4, 3], c: [0, 0, 9] });
+  assert.equal(line.foot, line.x);
+  assert.equal(line.foot, "≈ (0, 3)");
+});
 test("直线与圆读数 · 外点切线中竖直与非竖直方程均可精确代入验证", () => {
   const info = read("tangent", { ab: [3, 4, 0, 0], c: [0, 0, 9] });
   const lines = info.formulas.map((r) => r[1]);

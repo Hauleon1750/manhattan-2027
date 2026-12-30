@@ -184,6 +184,8 @@ test("直线与圆 · 两圆的八种位置及极近外切的严格判别", asyn
   await open(page, "6");
   await expect(read(page, "measure")).toContainText("6");
   await expect(page.locator('.lc-plot [data-guide="chord"]')).toHaveCount(1);
+  await expect(read(page, "foot")).toHaveText("≈ (4, 0)");
+  await expect(page.locator(".lc-hint")).toContainText("公共弦中点");
   for (const [x, state] of [
     [0, "同心"],
     [1, "内含"],
@@ -194,6 +196,16 @@ test("直线与圆 · 两圆的八种位置及极近外切的严格判别", asyn
   ]) {
     await update(page, { Dx: x });
     await expect(status(page)).toContainText(state);
+    if (state !== "相交") {
+      await expect(read(page, "foot")).toHaveText("—");
+      await expect(contact(page, "H")).toHaveCount(0);
+    }
+    if (state.endsWith("切")) {
+      await expect(page.locator(".lc-hint")).toContainText("切点 X");
+      await expect(read(page, "x")).toHaveText("≈ (5, 0)");
+      await expect(read(page, "y")).toHaveText("—");
+      await expect(page.locator('[data-line="common"]')).toHaveCount(1);
+    }
   }
   await update(page, { Dx: 0, s: 5 });
   await expect(status(page)).toContainText("重合");

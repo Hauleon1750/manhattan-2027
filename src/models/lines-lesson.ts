@@ -328,7 +328,8 @@ export function readLines(s: LinesState) {
       ];
   } else if (s.mode === "circles") {
     const { kind, axis, chord } = s.result;
-    foot = s.result.foot;
+    // At tangency the radical axis still has a foot, but XY is not a chord.
+    foot = kind === "secant" ? s.result.foot : null;
     if (kind === "separate") status = "外离 · 无交点";
     const valid = kind in compare;
     const rule = valid ? compare[kind as keyof typeof compare] : null;
