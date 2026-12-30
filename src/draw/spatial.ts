@@ -102,11 +102,16 @@ function arcPoints(
 ) {
   if (theta.kind === "same") return [];
   const x = unit3(a);
-  const plane = cross3(x, unit3(b));
-  const k =
-    norm3(plane) > 0 && theta.kind !== "opposite"
-      ? plane
-      : (axis ?? cross3(x, Math.abs(x[2]) < 0.7 ? axes[2] : axes[1]));
+  // Near 180° the cross product of rounded unit vectors can even point
+  // out of the intended plane. Prefer the oriented axis from the solver.
+  let k = axis;
+  if (!k) {
+    const plane = cross3(x, unit3(b));
+    k =
+      norm3(plane) > 0 && theta.kind !== "opposite"
+        ? plane
+        : cross3(x, Math.abs(x[2]) < 0.7 ? axes[2] : axes[1]);
+  }
   const y = unit3(cross3(k, x));
   return Array.from({ length: 37 }, (_, i) => {
     const angle = (((theta.degrees * Math.PI) / 180) * i) / 36;
@@ -180,6 +185,13 @@ export function spatialScene(
     draw("corner", a, c, ink, false, false, true);
     draw("corner", c, b, ink, false, false, true);
   };
+  const cornerAtH = (projection: typeof distances.line, source: V3) => {
+    if (!projection || projection.distance === 0) return;
+    // AB is only drawn as far as H. Turn the right-angle marker towards
+    // the farther endpoint, also when H is exactly at A or B.
+    const { foot: H, ratio } = projection;
+    right(H, sub3(ratio < 0.5 ? B : A, H), sub3(source, H));
+  };
   const angle = (p: V3, a: V3, b: V3, theta: SpaceAngle | null, k?: V3) => {
     if (!theta) return;
     const radius = Math.min(0.17 * span, 0.48 * norm3(a), 0.48 * norm3(b));
@@ -219,7 +231,7 @@ export function spatialScene(
         draw("projection", A, H, rust);
         helper("altitude", C, H);
         mark(H, "H", rust);
-        right(H, u, sub3(C, H));
+        if (!s.vectors.perpendicular) cornerAtH(s.vectors.footV, C);
       }
     } else {
       const delta =
@@ -240,7 +252,7 @@ export function spatialScene(
       draw("result", A, end, rust, true, operation === "scale");
       mark(end, "D", rust);
     }
-    angle(A, u, v, s.vectors.angle);
+    angle(A, u, v, s.vectors.angle, normals.alpha ?? undefined);
   }
   if (mode === "lines") {
     const I = s.lines.intersection;
@@ -316,12 +328,14 @@ export function spatialScene(
     infinite("u", A, B, u, ink, onEdge);
     if (armC && armP) {
       mark(M, "M");
+      // offset has the exact sign of (AB × AC) · AP. Removing components
+      // parallel to AB from AC and AP preserves this orientation.
       angle(
         M,
         mul3(unit3(armC), 0.45 * span),
         mul3(unit3(armP), 0.45 * span),
         s.dihedral.angle,
-        u,
+        (s.exact.offset ?? 0n) < 0n ? mul3(u, -1) : u,
       );
     }
   }
@@ -335,7 +349,7 @@ export function spatialScene(
         helper("extend", distances.line.ratio < 0 ? A : B, H, blue);
       draw("lineFoot", P, H, rust, false);
       mark(H, "H", rust);
-      if (auxiliary) right(H, u, sub3(P, H));
+      if (auxiliary) cornerAtH(distances.line, P);
     }
     if (K) {
       draw("planeFoot", P, K, green, false);
@@ -343,7 +357,7 @@ export function spatialScene(
       if (auxiliary) {
         const ray = mul3(unit3(u), 0.15 * span);
         helper("parallel", K, add3(K, ray), blue);
-        right(K, ray, sub3(P, K));
+        if (distances.plane?.distance) right(K, ray, sub3(P, K));
         if (H) helper("inPlane", K, H);
       }
     }
