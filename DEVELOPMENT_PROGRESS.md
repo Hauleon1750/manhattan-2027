@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.6.2 · main · `1b9fbcee098fe5ce60af6bbef976b4e3477f73c4`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52673624100](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52673624100) 成功。
-- 当前开发 V0.7.0 · `dev/lines-circles`。本次记录前的提交 `f311fa3ce1c06f1c2b6fb9280efc5681c557afeb`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/lines-circles` 交叉核对。
-- 本地全量验收通过。379/379 项单元、类型检查和生产构建通过，532/532 项浏览器测试通过。稳定性日志共 26260 帧，最大位移 0 CSS px。其中新增实验室矩阵的 154 组双引擎视口共 6737 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立复核 845 组条件共 5,412 次核对，覆盖四种模式、27 种结果。手算八道例题，另逐式代回检验 1,627 次。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+- 最新正式版 V0.7.0 · main · `6d7e3e3a15614c0ede67dbeb9b8ecb274b52916b`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52686690430](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52686690430) 成功。
+- 当前开发 V0.7.1 · `dev/ellipse-hyperbola`。本次记录前的提交 `212250967d8c220f6740cc9343060152790f66fb`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/ellipse-hyperbola` 交叉核对。
+- 本地全量验收通过。405/405 项单元、类型检查和生产构建通过，561/561 项浏览器测试通过。稳定性日志共 28046 帧，最大位移 0 CSS px。其中新增实验室矩阵的 176 组双引擎视口共 7690 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立采用 80 位十进制精度复算，1,024 组条件共 13,684 次核对全部通过。手算八道例题，另有 2,828 项方程、准线、分支与图形校验通过。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 ## 接续顺序
 
@@ -34,6 +34,7 @@
 | 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
 | 0.6.1 | [`348f999720cd6c4c3af08acf1950438747f375eb`](https://github.com/Hauleon1750/manhattan-2027/commit/348f999720cd6c4c3af08acf1950438747f375eb) | [#16](https://github.com/Hauleon1750/manhattan-2027/pull/16) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52658796568) | 324 | 468 | 23763 帧，0 CSS px | [52661487664](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52661487664)，316 |
 | 0.6.2 | [`1b9fbcee098fe5ce60af6bbef976b4e3477f73c4`](https://github.com/Hauleon1750/manhattan-2027/commit/1b9fbcee098fe5ce60af6bbef976b4e3477f73c4) | [#17](https://github.com/Hauleon1750/manhattan-2027/pull/17) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52670720769) | 349 | 506 | 25080 帧，0 CSS px | [52673624100](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52673624100)，342 |
+| 0.7.0 | [`6d7e3e3a15614c0ede67dbeb9b8ecb274b52916b`](https://github.com/Hauleon1750/manhattan-2027/commit/6d7e3e3a15614c0ede67dbeb9b8ecb274b52916b) | [#18](https://github.com/Hauleon1750/manhattan-2027/pull/18) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52684243848) | 379 | 532 | 26260 帧，0 CSS px | [52686690430](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52686690430)，360 |
 
 ## 待集成的并行分支
 
@@ -41,7 +42,6 @@
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
 | 0.7.2 | `dev/parabola-chords` | [`31a45b24cc136ae4799e8c8170fe56f34aff51fa`](https://github.com/Hauleon1750/manhattan-2027/blob/31a45b24cc136ae4799e8c8170fe56f34aff51fa/DEVELOPMENT_PROGRESS.md) |
 | 0.7.3 | `dev/site-review` | [`911cd10533ba3c7f95a539af2cf85e0a3caa123e`](https://github.com/Hauleon1750/manhattan-2027/blob/911cd10533ba3c7f95a539af2cf85e0a3caa123e/DEVELOPMENT_PROGRESS.md) |
 
@@ -140,3 +140,14 @@
 - **0.7.0 · 区分两圆的切点和公共弦中点，校对相切情形的图示与读数**（上一开发提交 `7093070cc032f2f7ca35ed3daa6328ed93e06f9b`）相切时公共点不组成弦。先复现 H 读数与图形矛盾，再让两圆仅在相交时给出公共弦中点，保留直线与圆相切时的垂足。30 项数学、绘图及读数检查、类型检查、生产构建与三端相切回归通过，336 个备用字体状态无溢出。旧构建的全量测试已主动中断，以下次完整结果为准。
 
 - **0.7.0 · 记录 V0.7.0 本地全量验收和逐帧数据**（上一开发提交 `f311fa3ce1c06f1c2b6fb9280efc5681c557afeb`）本地全量验收通过。379/379 项单元、类型检查和生产构建通过，532/532 项浏览器测试通过。稳定性日志共 26260 帧，最大位移 0 CSS px。其中新增实验室矩阵的 154 组双引擎视口共 6737 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立复核 845 组条件共 5,412 次核对，覆盖四种模式、27 种结果。手算八道例题，另逐式代回检验 1,627 次。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+
+
+### V0.7.1 · 椭圆与双曲线实验室
+
+- 接续 `dev/ellipse-hyperbola` 的专项开发提交 `0d26ea7427d4eba86ea2a1b8908edc03292df27e`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md)。
+
+- **0.7.1 · 给长焦半径与离心率留足稳定空间并验证宽字形**（上一开发提交 `56e6e00b1e980ff00b3f28efbbf01122c630b29e`）在宽字形下复现 412 和 812 像素时长读数比预留区多 15 像素的问题。焦半径、距离不变量和离心率按容器宽度保留两行，允许在科学计数法的乘号前自然折行，保留所有原始数字。三端专项用例、两端逐帧矩阵共 5 项通过，另在 506 个宽字形状态中未检出溢出。
+
+- **0.7.1 · 接入椭圆与双曲线实验室及逐帧验收，更新 V0.7.1 文档**（上一开发提交 `63f961966208d069617bc9479e47f5005ce622e6`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 5/5 项通过，新图板双引擎 22 组视口共 975 帧，所有监测项意外变化均为 0 CSS px。另核验四种手机和桌面视图。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.7.1 · 记录 V0.7.1 本地全量验收和逐帧数据**（上一开发提交 `212250967d8c220f6740cc9343060152790f66fb`）本地全量验收通过。405/405 项单元、类型检查和生产构建通过，561/561 项浏览器测试通过。稳定性日志共 28046 帧，最大位移 0 CSS px。其中新增实验室矩阵的 176 组双引擎视口共 7690 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立采用 80 位十进制精度复算，1,024 组条件共 13,684 次核对全部通过。手算八道例题，另有 2,828 项方程、准线、分支与图形校验通过。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。

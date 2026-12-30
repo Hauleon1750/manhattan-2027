@@ -231,6 +231,36 @@ const cases = {
       [".lc-samples button:last-child"],
     ],
   },
+  conics: {
+    range: ".cn-editor .coeff input[type=range]",
+    controls: ".cn-editor",
+    formula: ".cn-equation",
+    watch:
+      ".cn-board, .cn-mode, .cn-brief, .cn-playbar, .cn-axis, .cn-formulas, .cn-proof, .cn-part, .cn-panel .readout, .cn-board .readout",
+    actions: [
+      ["#cn-a", "−2"],
+      ["#cn-a", "100"],
+      ["#cn-b", "0.000001"],
+      ["#cn-θ", "-359.999999"],
+      ["#cn-b", "100"],
+      ["#cn-a", "3"],
+      ["#cn-b", "0"],
+      ["#cn-b", "2.999999"],
+      [".cn-axis button:last-child"],
+      [".cn-mode button:last-child"],
+      ["#cn-a", "0"],
+      ["#cn-b", "3"],
+      ["#cn-a", "0.000001"],
+      ["#cn-b", "99.999999"],
+      ["#cn-t", "-3.999999"],
+      [".cn-branch button:last-child"],
+      ["#cn-t", "0"],
+      ["#cn-b", "0"],
+      ["#cn-a", "0"],
+      ["#cn-a", "100"],
+      ["#cn-b", "0.000001"],
+    ],
+  },
 };
 
 test.use({ deviceScaleFactor: 1 });
