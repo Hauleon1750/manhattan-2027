@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.6.0 · main · `8167c9d0afa1b6b23b6e00cde3c00f899253c747`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076) 成功。
-- 当前开发 V0.6.1 · `dev/spatial-sections`。本次记录前的提交 `a9ea2414ed53e648e174a18cf9a2757730af9cd4`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/spatial-sections` 交叉核对。
-- 本地全量验收通过。324/324 项单元、类型检查和生产构建通过，468/468 项浏览器测试通过。稳定性日志共 23763 帧，最大位移 0 CSS px。其中新增实验室矩阵的 110 组双引擎视口共 4721 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。用有理数全点对求交、平面凸包和鞋带公式独立复算了 540 组截面。点、整棱、整面、无交点、三至六边形的判定和度量均吻合。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+- 最新正式版 V0.6.1 · main · `348f999720cd6c4c3af08acf1950438747f375eb`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52661487664](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52661487664) 成功。
+- 当前开发 V0.6.2 · `dev/space-vectors`。本次记录前的提交 `d43aa20bf35e0dad76be3d3e4b66e237dbe193fe`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/space-vectors` 交叉核对。
+- 本地全量验收通过。349/349 项单元、类型检查和生产构建通过，506/506 项浏览器测试通过。稳定性日志共 25080 帧，最大位移 0 CSS px。其中新增实验室矩阵的 132 组双引擎视口共 5670 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。复核十道例题、二十个位置示例、十种退化条件和 300 组六位小数，共 4,398 次标量检验，含角弧两端方向。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 ## 接续顺序
 
@@ -32,6 +32,7 @@
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
 | 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
 | 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
+| 0.6.1 | [`348f999720cd6c4c3af08acf1950438747f375eb`](https://github.com/Hauleon1750/manhattan-2027/commit/348f999720cd6c4c3af08acf1950438747f375eb) | [#16](https://github.com/Hauleon1750/manhattan-2027/pull/16) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52658796568) | 324 | 468 | 23763 帧，0 CSS px | [52661487664](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52661487664)，316 |
 
 ## 待集成的并行分支
 
@@ -39,11 +40,10 @@
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
 | 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
 | 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
 | 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
-| 0.7.3 | `dev/site-review` | [`a4fa3d888aac8551e2feca8fff1983303ff8d65d`](https://github.com/Hauleon1750/manhattan-2027/blob/a4fa3d888aac8551e2feca8fff1983303ff8d65d/DEVELOPMENT_PROGRESS.md) |
+| 0.7.3 | `dev/site-review` | [`c49eb7f92b6357cdab56e116eac53d3b3216a17b`](https://github.com/Hauleon1750/manhattan-2027/blob/c49eb7f92b6357cdab56e116eac53d3b3216a17b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -116,3 +116,14 @@
 - **0.6.1 · 接入空间位置关系与动态截面实验室及逐帧验收，更新 V0.6.1 文档**（上一开发提交 `a921adee0197f4558567d63631af6acefddb3616`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 2/2 项通过，新图板双引擎 22 组视口共 1072 帧，所有监测项意外变化均为 0 CSS px。另有五项导航、主题及宽度边界测试通过。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
 
 - **0.6.1 · 记录 V0.6.1 本地全量验收和逐帧数据**（上一开发提交 `a9ea2414ed53e648e174a18cf9a2757730af9cd4`）本地全量验收通过。324/324 项单元、类型检查和生产构建通过，468/468 项浏览器测试通过。稳定性日志共 23763 帧，最大位移 0 CSS px。其中新增实验室矩阵的 110 组双引擎视口共 4721 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。用有理数全点对求交、平面凸包和鞋带公式独立复算了 540 组截面。点、整棱、整面、无交点、三至六边形的判定和度量均吻合。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
+
+
+### V0.6.2 · 空间向量与立体几何综合实验室
+
+- 接续 `dev/space-vectors` 的专项开发提交 `a6cc21de6cc6cea006c38a956fe356dc382a5e8f`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md)。
+
+- **0.6.2 · 确保单栏平板的空间向量图板不遮挡坐标调节**（上一开发提交 `33addaabc5884e9d50936e7220d2f07877de3fac`）定位到单栏平板的三维图板会覆盖居中的坐标滑块。调整平板图板尺寸和对焦留白，已在 WebKit 和 Chromium 的八组平板尺寸分别检查滑块上中下触控点，全部可用。另有 506 个宽字体状态未发现读数溢出。下一步保存入口与验收矩阵。
+
+- **0.6.2 · 接入空间向量与立体几何综合实验室及逐帧验收，更新 V0.6.2 文档**（上一开发提交 `5835d102680a5b01fcba422dbdf8fd447f39413a`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 7/7 项通过，新图板双引擎 22 组视口共 970 帧，所有监测项意外变化均为 0 CSS px。已复核 320、375、812、1440 像素的线面角、二面角、两平面和垂足显示。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.6.2 · 记录 V0.6.2 本地全量验收和逐帧数据**（上一开发提交 `d43aa20bf35e0dad76be3d3e4b66e237dbe193fe`）本地全量验收通过。349/349 项单元、类型检查和生产构建通过，506/506 项浏览器测试通过。稳定性日志共 25080 帧，最大位移 0 CSS px。其中新增实验室矩阵的 132 组双引擎视口共 5670 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。复核十道例题、二十个位置示例、十种退化条件和 300 组六位小数，共 4,398 次标量检验，含角弧两端方向。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。

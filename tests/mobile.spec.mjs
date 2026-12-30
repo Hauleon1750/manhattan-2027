@@ -135,6 +135,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "sums",
     "solids",
     "sections",
+    "spatial",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -160,6 +161,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "sums",
         "solids",
         "sections",
+        "spatial",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -635,6 +637,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "sums",
       "solids",
       "sections",
+      "spatial",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -661,6 +664,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           sums: "数列求和与递推实验室",
           solids: "立体几何基础与三维实验室",
           sections: "空间位置关系与动态截面实验室",
+          spatial: "空间向量与立体几何综合实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -691,6 +695,10 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
         await fit(page);
       }
       if (id === "sections") {
+        await expect(page.locator(".plot svg").first()).toBeVisible();
+        await fit(page);
+      }
+      if (id === "spatial") {
         await expect(page.locator(".plot svg").first()).toBeVisible();
         await fit(page);
       }
