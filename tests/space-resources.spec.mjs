@@ -38,10 +38,15 @@ async function inspectScene(page) {
         key.set.call(this, markup);
       },
     });
-    window.sceneStats = () => ({
-      observed: observers.size,
-      renders: submissions.splice(0).map((s) => s.count),
-    });
+    window.sceneStats = () => {
+      // An explicit read separates consecutive inputs in the same task.
+      // The next draw must not append to an already returned batch.
+      current = undefined;
+      return {
+        observed: observers.size,
+        renders: submissions.splice(0).map((s) => s.count),
+      };
+    };
   });
 }
 

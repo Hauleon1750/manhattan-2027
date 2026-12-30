@@ -31,6 +31,12 @@ function syncElement(current: Element, fresh: Element) {
 // subscript labels follow the browser's parser exactly. No retained copy,
 // observers, element listeners or render frames need their own cleanup.
 export function commitSpaceFrame(host: HTMLElement, markup: string) {
+  // There is nothing to reconcile on first entry. The host is an HTML
+  // element, so its parser handles the SVG namespace and viewBox directly.
+  if (!host.firstElementChild) {
+    host.innerHTML = markup;
+    return;
+  }
   const pending = document.createElement("template");
   pending.innerHTML = markup;
   const fresh = pending.content.firstElementChild;

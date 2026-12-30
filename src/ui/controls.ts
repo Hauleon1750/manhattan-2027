@@ -1,4 +1,7 @@
-export type Mount = (root: HTMLElement, example?: string) => void | (() => void);
+export type Mount = (
+  root: HTMLElement,
+  example?: string,
+) => void | (() => void);
 export interface Model {
   id: string;
   title: string;
@@ -14,6 +17,7 @@ export function watchPlot(
   draw: (width: number) => string,
   fixedFrame = false,
   commit?: (host: HTMLElement, markup: string) => void,
+  firstFrame: "auto" | "manual" = "auto",
 ) {
   let previousWidth = -1;
   let previousHeight = -1;
@@ -39,7 +43,9 @@ export function watchPlot(
     }
   });
   observer.observe(node);
-  render();
+  // A model that selects its preset synchronously can provide the first
+  // frame itself, so the user never pays for an unused default drawing.
+  if (firstFrame === "auto") render();
   return {
     render,
     dispose() {

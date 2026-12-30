@@ -108,6 +108,7 @@ export function mountSolids(root: HTMLElement, example?: string) {
     },
     true,
     commitSpaceFrame,
+    "manual",
   );
 
   function playbackUI() {

@@ -120,6 +120,7 @@ export function mountSpatial(root: HTMLElement, example?: string) {
     },
     true,
     commitSpaceFrame,
+    "manual",
   );
   function render() {
     const lesson = spatialLesson(state, mode, operation);
