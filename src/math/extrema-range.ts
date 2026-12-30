@@ -2,7 +2,7 @@ import { combine, contains } from "./sets.ts";
 import { pointAt, type Trend, type TrendPoint } from "./extrema.ts";
 import { scale, ticks, validParameter } from "./derivative.ts";
 
-export type Candidate = Pick<TrendPoint, "x" | "cut" | "exact"> & {
+export type Candidate = Pick<TrendPoint, "x" | "cut" | "exact" | "decimal"> & {
   source: "left" | "right" | "single" | "inside";
   y: number;
 };
@@ -83,8 +83,8 @@ export function analyzeRange(m: Trend, u: number, v: number) {
   const candidates: Candidate[] = [];
   function add(x: number, source: Candidate["source"]) {
     if (!domain.some((i) => contains(i, x))) return;
-    const { y, cut, exact } = pointAt(m, x);
-    if (y !== null) candidates.push({ x, source, cut, y, exact });
+    const { y, cut, exact, decimal } = pointAt(m, x);
+    if (y !== null) candidates.push({ x, source, cut, y, exact, decimal });
   }
   add(l, l === r ? "single" : "left");
   for (const c of m.cuts)

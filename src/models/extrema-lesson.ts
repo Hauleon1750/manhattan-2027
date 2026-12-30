@@ -1,5 +1,6 @@
 import { extremaChecks } from "../content.ts";
 import { ticks, scale } from "../math/derivative.ts";
+import { decimalNumber } from "../math/extrema-decimal.ts";
 import type { Trend, TrendPoint, Cut, Sign } from "../math/extrema.ts";
 import type { Bound, RangeResult } from "../math/extrema-range.ts";
 import { contains, formatInterval, type Interval } from "../math/sets.ts";
@@ -112,7 +113,7 @@ function proof({ id, a, roots }: Trend) {
   }
 }
 
-type Value = { y: number | null; exact: Fraction | null; x: number };
+type Value = Pick<Cut, "x" | "y" | "exact" | "decimal">;
 function reading(y: number, exact: Fraction | null, brief: boolean) {
   if (exact) {
     const text = exactText(exact);
@@ -124,6 +125,15 @@ function ordinate(m: Trend, p: Value, brief = false) {
   if (p.y === null) return "无定义";
   if (!brief && m.id === "cubic" && !p.exact) {
     return "= " + coefficient(scaled(m.a, p.x < 0 ? 2 : -2)) + "√" + n(m.a);
+  }
+  if (p.decimal !== undefined) {
+    // Match the existing ordinary/scientific formats, but round in base 10
+    // before numberText would discard the digits that distinguish the sides.
+    const magnitude = Math.abs(p.y);
+    const scientific =
+      magnitude < (brief ? 0.01 : 1e-6) || magnitude >= (brief ? 1e4 : 1e12);
+    const digits = brief ? (scientific ? 2 : 4) : scientific ? 10 : 12;
+    return "≈ " + numberText(decimalNumber(p.decimal, digits), brief);
   }
   return reading(p.y, p.exact, brief);
 }
