@@ -19,19 +19,27 @@ const heights = {
 export function propertyPlane(width: number, id: Preset, compact = false) {
   // All selectable points fit. Moving a point never changes the scale.
   const height = compact ? 154 : Math.min(375, Math.max(196, width * 0.67));
-  return {
+  const ticks: { x: number; y: number; half: number }[] = [];
+  const plane = coordinatePlane(
+    width,
     height,
-    ...coordinatePlane(width, height, 2.5, heights[id], compact),
-  };
+    2.5,
+    heights[id],
+    compact,
+    12,
+    undefined,
+    (x, y, value) => {
+      ticks.push({ x, y, half: 4 * String(value).length });
+      return label(x, y, value);
+    },
+  );
+  return { height, ...plane, ticks };
 }
 
 export function propertyGraph(width: number, m: Properties, compact = false) {
   const { id, points, pieces } = m;
-  const { height, X, Y, grid, labels, sx, sy, quadraticPath } = propertyPlane(
-    width,
-    id,
-    compact,
-  );
+  const { height, X, Y, grid, labels, sx, sy, quadraticPath, ticks } =
+    propertyPlane(width, id, compact);
   const edge = height / (2 * sy);
   const f = (x: number) => valueAt(id, x)!;
   const point = (x: number) => X(x) + " " + Y(f(x));
@@ -130,24 +138,65 @@ export function propertyGraph(width: number, m: Properties, compact = false) {
             ? `<rect x="${px - 4}" y="${py - 4}" width="8" height="8" fill="${color}" stroke="var(--paper)" stroke-width="1.4"/>`
             : dot(px, py, color, true, 5.3);
       const left = i ? a.x > b.x : a.x <= b.x;
-      // Keep the labels on opposite sides, even when the probes coincide.
-      // Prefer the side of the curve clear of the x-axis and its tick labels.
-      const dx = left ? -16 : 16;
-      const near = [-7, 0, 7].map((d) => valueAt(id, x + (dx + d) / sx));
-      const dy =
-        [-16, 16, -26, 26].find((d) => {
-          const cy = py + d;
-          return (
-            cy >= 9 &&
-            cy <= height - 9 &&
-            (cy < Y(0) - 8 || cy > Y(0) + 25) &&
-            near.every((v) => v === null || Math.abs(Y(v) - cy) >= 11)
+      // Separate nearby probes. When far apart, allow a label directly above
+      // its probe rather than moving the name across the vertical axis.
+      const spread = Math.abs(a.x - b.x) * sx;
+      const offsets =
+        spread > 44 ? [16, 8, 0, -8, 24, 32, 40, 48] : [16, 24, 32, 40, 48];
+      let tx = 0,
+        ty = 0,
+        best = Infinity;
+      // Tick positions come from the same unrounded coordinates as the grid.
+      for (const d of offsets) {
+        const dx = left ? -d : d,
+          cx = px + dx;
+        if (cx < 10 || cx > width - 10) continue;
+        const near = [-7, 0, 7].map((k) => valueAt(id, x + (dx + k) / sx));
+        for (const dy of [-16, 16, -24, 24, -32, 32, -40, 40, -48, 48]) {
+          const cy = py + dy;
+          if (cy < 10 || cy > height - 10) continue;
+          const clash = ticks.some(
+            (t) =>
+              Math.abs(t.x - cx) < t.half + 10 && Math.abs(t.y - (cy + 4)) < 20,
           );
-        }) ?? (py < 25 ? 16 : -16);
+          const onCurve = near.some(
+            (v) => v !== null && Math.abs(Y(v) - cy) < 11,
+          );
+          const onAxis = Math.abs(cy - Y(0)) < 10 || Math.abs(cx - X(0)) < 9;
+          const cost =
+            Math.hypot(dx, dy) +
+            (clash ? 1000 : 0) +
+            (onCurve ? 90 : 0) +
+            (onAxis ? 36 : 0) +
+            (x * (cx - X(0)) < 0 ? 28 : 0);
+          if (cost < best) {
+            tx = cx;
+            ty = cy + 4;
+            best = cost;
+          }
+        }
+      }
+      const dx = tx - px,
+        dy = ty - 4 - py,
+        dist = Math.hypot(dx, dy);
+      if (dist > 28) {
+        s +=
+          '<g opacity=".64">' +
+          line(
+            px + (dx * 7) / dist,
+            py + (dy * 7) / dist,
+            tx - (dx * 10) / dist,
+            ty - 4 - (dy * 10) / dist,
+            color,
+            1.2,
+            "2 3",
+          ) +
+          "</g>";
+      }
       s += `<g data-probe="${i}">${marker}</g>`;
       s +=
         '<g class="ticks">' +
-        label(px + dx, py + dy + 4, i ? "x₂" : "x₁", color, 14) +
+        label(tx, ty, i ? "x₂" : "x₁", color, 14) +
         "</g>";
     });
   }

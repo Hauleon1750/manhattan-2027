@@ -84,7 +84,7 @@ export function coordinatePlane(
   ymax: number,
   compact = false,
   xInset = 12,
-  originOffset = -9,
+  originOffset?: number,
   // Interactive plots may position tick labels after placing their markers.
   axisLabel = label,
 ) {
@@ -111,16 +111,19 @@ export function coordinatePlane(
     if (i && !compact)
       labels += axisLabel(
         X(0) - (Math.abs(i * dy) > 99 ? 24 : 14),
-        y + 4,
+        Math.max(17, y + 4),
         tick(i * dy),
       );
   }
+  // A short y step puts the first negative tick immediately below zero.
+  // In that case label the origin on the other side of the vertical axis.
+  const origin = originOffset ?? (!compact && sy * dy < 32 ? 9 : -9);
   s +=
     line(3, Y(0), width - 5, Y(0)) +
     line(X(0), height - 3, X(0), 4) +
-    axisLabel(X(0) + originOffset, Y(0) + 16, "0") +
+    axisLabel(X(0) + origin, Y(0) + 16, "0") +
     axisLabel(width - 8, Y(0) - 8, "x") +
-    axisLabel(X(0) + 12, 14, "y");
+    axisLabel(X(0) + 12, 17, "y");
   s += `<path d="M${width - 11} ${Y(0) - 4}l6 4-6 4M${X(0) - 4} 10l4-6 4 6"/>`;
   function quadraticPath(l: number, r: number, f: (x: number) => number) {
     const mid = (l + r) / 2,
