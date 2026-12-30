@@ -1,7 +1,8 @@
+import "./quadratic.css";
 import { inequalityPitfalls } from "../content.ts";
 import { graph } from "../draw/curve.ts";
 import { signLine } from "../draw/inequality.ts";
-import { fmt, polynomial } from "../math/curve.ts";
+import { polynomial } from "../math/curve.ts";
 import {
   relations,
   solveInequality,
@@ -16,6 +17,8 @@ import {
   coefficientInputs,
   bindCoefficients,
   displayRoots,
+  displayPrecision,
+  precisionPanel,
   rootValues,
   type Coefficients,
 } from "../ui/quadratic.ts";
@@ -96,7 +99,8 @@ export const inequality: Model = {
       <h2>函数系数</h2>
       ${coefficientInputs(values)}
       <div class="roots readout">${rootValues}</div>
-      <p class="hint">绿色粗线标出解集，实心点包含，空心点不含。数轴按零点顺序分段，不按距离绘制。上方的正负号表示函数值的符号。数值最多显示 12 位有效数字，端点取舍按舍入前的零点判断。</p>
+      <p class="hint">绿色粗线标出解集，实心点包含，空心点不含。数轴按零点顺序分段，不按距离绘制。上方的正负号表示函数值的符号。</p>
+      ${precisionPanel(true)}
       <section class="set-guide" aria-label="不等式解题指导">
         <details class="working" open><summary>本题解法</summary><ol>
           <li><span class="readout"></span></li><li><span class="readout"></span></li><li><span class="readout"></span></li>
@@ -117,14 +121,28 @@ export const inequality: Model = {
 
     function update() {
       solution = solveInequality(...values, op);
-      const { delta, intervals, kind } = solution;
+      const { intervals, kind } = solution;
       root.querySelector(".formula")!.textContent =
         polynomial(...values) + " " + op + " 0";
       root.querySelector(".kind")!.textContent = kind;
-      root.querySelector(".discriminant")!.textContent =
-        delta === undefined ? "判别式不适用" : "判别式 Δ = " + fmt(delta);
-      displayRoots(root, solution);
-      const answer = solutionText(intervals);
+      const readings = displayRoots(root, solution, values);
+      const delta = readings.delta;
+      root.querySelector(".discriminant")!.textContent = delta
+        ? (delta.exact === delta.decimal ? "判别式 Δ = " : "判别式 Δ ≈ ") +
+          delta.decimal
+        : "判别式不适用";
+      const indexed = solutionText(intervals, solution, "indexed");
+      displayPrecision(root, solution, readings, indexed);
+      const brief = solutionText(intervals, solution, "short");
+      const approximate = brief !== solutionText(intervals, solution);
+      // A rounded singleton might not satisfy the inequality at all.
+      const useName =
+        approximate &&
+        intervals.length === 1 &&
+        intervals[0].l === intervals[0].r;
+      const answer = useName ? indexed : brief;
+      root.querySelector(".answer-title")!.textContent =
+        approximate && !useName ? "解集≈" : "解集";
       const text =
         answer === "ℝ"
           ? "ℝ（全体实数）"

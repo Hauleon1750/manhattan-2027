@@ -1,0 +1,38 @@
+.quad-precision {
+  margin-block: 14px 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.experiment .quad-precision h2 {
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+.quad-precision .quad-equations {
+  --lines: 4;
+  font-size: 0.96rem;
+  margin-block: 4px;
+}
+.quad-equations span {
+  display: inline-block;
+  white-space: pre;
+}
+.quad-precision .quad-indexed {
+  --lines: 1;
+  color: var(--green);
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+@container (width < 32rem) {
+  .quad-precision .quad-equations {
+    --lines: 6;
+  }
+}
+@container (width < 20rem) {
+  .quad-precision .quad-equations {
+    --lines: 7;
+    font-size: 0.92rem;
+  }
+  .quad-precision .quad-indexed {
+    --lines: 2;
+  }
+}
