@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.6.2 · main · `1b9fbcee098fe5ce60af6bbef976b4e3477f73c4`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52673624100](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52673624100) 成功。
-- 当前开发 V0.7.0 · `dev/lines-circles`。本次记录前的提交 `7093070cc032f2f7ca35ed3daa6328ed93e06f9b`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/lines-circles` 交叉核对。
-- 相切时公共点不组成弦。先复现 H 读数与图形矛盾，再让两圆仅在相交时给出公共弦中点，保留直线与圆相切时的垂足。30 项数学、绘图及读数检查、类型检查、生产构建与三端相切回归通过，336 个备用字体状态无溢出。旧构建的全量测试已主动中断，以下次完整结果为准。
+- 当前开发 V0.7.0 · `dev/lines-circles`。本次记录前的提交 `f311fa3ce1c06f1c2b6fb9280efc5681c557afeb`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/lines-circles` 交叉核对。
+- 本地全量验收通过。379/379 项单元、类型检查和生产构建通过，532/532 项浏览器测试通过。稳定性日志共 26260 帧，最大位移 0 CSS px。其中新增实验室矩阵的 154 组双引擎视口共 6737 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立复核 845 组条件共 5,412 次核对，覆盖四种模式、27 种结果。手算八道例题，另逐式代回检验 1,627 次。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 ## 接续顺序
 
@@ -42,8 +42,8 @@
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
 | 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
-| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
-| 0.7.3 | `dev/site-review` | [`c49eb7f92b6357cdab56e116eac53d3b3216a17b`](https://github.com/Hauleon1750/manhattan-2027/blob/c49eb7f92b6357cdab56e116eac53d3b3216a17b/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`31a45b24cc136ae4799e8c8170fe56f34aff51fa`](https://github.com/Hauleon1750/manhattan-2027/blob/31a45b24cc136ae4799e8c8170fe56f34aff51fa/DEVELOPMENT_PROGRESS.md) |
+| 0.7.3 | `dev/site-review` | [`911cd10533ba3c7f95a539af2cf85e0a3caa123e`](https://github.com/Hauleon1750/manhattan-2027/blob/911cd10533ba3c7f95a539af2cf85e0a3caa123e/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -138,3 +138,5 @@
 - **0.7.0 · 接入直线与圆实验室及逐帧验收，更新 V0.7.0 文档**（上一开发提交 `a9a7eb97a48aff70501d40f7e158f1ffc5f0f2c3`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 2/2 项通过，新图板双引擎 22 组视口共 1083 帧，所有监测项意外变化均为 0 CSS px。另有导航主题及横竖屏等五项检查通过。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
 
 - **0.7.0 · 区分两圆的切点和公共弦中点，校对相切情形的图示与读数**（上一开发提交 `7093070cc032f2f7ca35ed3daa6328ed93e06f9b`）相切时公共点不组成弦。先复现 H 读数与图形矛盾，再让两圆仅在相交时给出公共弦中点，保留直线与圆相切时的垂足。30 项数学、绘图及读数检查、类型检查、生产构建与三端相切回归通过，336 个备用字体状态无溢出。旧构建的全量测试已主动中断，以下次完整结果为准。
+
+- **0.7.0 · 记录 V0.7.0 本地全量验收和逐帧数据**（上一开发提交 `f311fa3ce1c06f1c2b6fb9280efc5681c557afeb`）本地全量验收通过。379/379 项单元、类型检查和生产构建通过，532/532 项浏览器测试通过。稳定性日志共 26260 帧，最大位移 0 CSS px。其中新增实验室矩阵的 154 组双引擎视口共 6737 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立复核 845 组条件共 5,412 次核对，覆盖四种模式、27 种结果。手算八道例题，另逐式代回检验 1,627 次。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
