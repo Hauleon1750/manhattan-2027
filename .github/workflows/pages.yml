@@ -16,7 +16,8 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Keep the full browser matrix as each new lab joins the regression suite.
+    timeout-minutes: 45
     outputs:
       index_sha256: ${{ steps.version.outputs.index_sha256 }}
     steps:
