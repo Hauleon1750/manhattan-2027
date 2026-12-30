@@ -11,8 +11,13 @@ export function sinePlane(
   m: Sine,
   view = initialView,
   compact = false,
+  frameHeight?: number,
 ) {
-  const height = compact ? 154 : Math.min(356, Math.max(185, width * 0.63));
+  // The tick rows and the numbered extrema need 82 logical pixels between
+  // them. Keep at least 70 more for the curve on short landscape screens.
+  const height = compact
+    ? 154
+    : Math.max(152, frameHeight ?? Math.min(356, Math.max(185, width * 0.63)));
   const left = compact ? 4 : 34,
     right = width - (compact ? 4 : 12);
   // Keep a full text row between the numbered peaks/troughs and axis labels.
@@ -65,6 +70,7 @@ export function sineGraph(
   m: Sine,
   view = initialView,
   compact = false,
+  frameHeight?: number,
 ) {
   const {
     height,
@@ -81,7 +87,7 @@ export function sineGraph(
     low,
     high,
     dense,
-  } = sinePlane(width, m, view, compact);
+  } = sinePlane(width, m, view, compact, frameHeight);
   const grid = "var(--grid)",
     muted = "var(--muted)";
   let s = "",

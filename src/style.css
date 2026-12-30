@@ -1477,12 +1477,24 @@ dd {
   }
 }
 @media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  /* Give the longest signed terms the same three lines at 667px as at
+     800px, leaving the second column at least 44px for the slider. */
+  .experiment:has(> .transform-board) {
+    grid-template-columns: minmax(320px, 1fr) 1fr;
+    column-gap: 10px;
+  }
   .transform-board {
     position: sticky;
     top: 4px;
   }
+  /* Match the viewBox width to the short landscape frame. This prevents
+     shrinking the tick labels along with unused horizontal space. */
+  .transform-board .plot {
+    max-width: 80vh;
+    margin-inline: auto;
+  }
   .transform-board .plot svg {
-    max-height: 42vh;
+    max-height: min(49vh, max(132px, calc(100vh - 206px)));
   }
   .transform-board output {
     margin-top: 6px;
@@ -1657,8 +1669,12 @@ dd {
     position: sticky;
     top: 4px;
   }
+  .exp-log-board .plot {
+    max-width: 92vh;
+    margin-inline: auto;
+  }
   .exp-log-board .plot svg {
-    max-height: 44vh;
+    max-height: min(57vh, calc(100vh - 158px));
   }
   .exp-log-board output {
     margin-top: 6px;
@@ -1870,8 +1886,12 @@ dd {
     position: sticky;
     top: 4px;
   }
+  .property-board .plot {
+    max-width: 96vh;
+    margin-inline: auto;
+  }
   .property-board .plot svg {
-    max-height: 45vh;
+    max-height: min(57vh, calc(100vh - 162px));
   }
   .property-board output {
     margin-top: 5px;
@@ -2204,8 +2224,12 @@ dd {
     text-align: right;
     font-size: 0.93rem;
   }
+  .trig-board .waves {
+    max-width: 88vh;
+    margin-inline: auto;
+  }
   .trig-board .plot svg {
-    max-height: 25vh;
+    max-height: 28vh;
   }
   .trig-board .point-coordinates,
   .trig-board .waves {
@@ -2224,6 +2248,12 @@ dd {
 }
 .sine-board .plot {
   margin: 4px 0 10px;
+  /* Keep the frame independent of its SVG, even during rotation. */
+  height: clamp(185px, 63cqi, 356px);
+}
+.sine-board .plot svg {
+  height: 100%;
+  max-height: none;
 }
 .curve-options {
   display: grid;
@@ -2433,7 +2463,7 @@ dd {
   }
 }
 @media (max-width: 620px) and (min-height: 700px) {
-  .sine-board .plot svg {
+  .sine-board .plot {
     max-height: min(26vh, calc(54vh - 250px));
   }
 }
@@ -2448,9 +2478,7 @@ dd {
   }
   .sine-board .plot {
     margin: 0 0 4px;
-  }
-  .sine-board .plot svg {
-    max-height: min(49vh, calc(100vh - 224px));
+    max-height: min(49vh, max(106px, calc(100vh - 224px)));
   }
   .sine-board .sine-result {
     margin-top: 4px;

@@ -78,6 +78,20 @@ test("手机横屏 · 转屏后复核实际刻度字号、刻度间隔和图板�
       [915, 412],
     ]) {
       await page.setViewportSize({ width, height });
+      // Wait for watchPlot's resize observer to replace the portrait SVG.
+      // Reading earlier measures the old viewBox inside the new CSS frame.
+      await page.waitForFunction(
+        ([w, h]) => {
+          const plot = document.querySelector(".experiment .plot");
+          return (
+            innerWidth === w &&
+            innerHeight === h &&
+            plot.querySelector("svg").viewBox.baseVal.width ===
+              Math.max(260, plot.clientWidth)
+          );
+        },
+        [width, height],
+      );
       const result = await page
         .locator(".experiment .board")
         .evaluate(async (board) => {

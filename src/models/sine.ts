@@ -134,16 +134,22 @@ export const sineTransformation: Model = {
     const rows = root.querySelectorAll<HTMLButtonElement>(
       ".five-points button",
     );
-    const plot = watchPlot(root.querySelector(".plot")!, (w) => {
-      const { dense } = sinePlane(w, m, view);
-      write(
-        ".sine-now",
-        !view.image && !view.base
-          ? "两条曲线均已隐藏，点上方按钮显示"
-          : summary(m, dense),
-      );
-      return sineGraph(w, m, view);
-    });
+    const chart = root.querySelector<HTMLElement>(".plot")!;
+    const plot = watchPlot(
+      chart,
+      (w) => {
+        const h = chart.clientHeight;
+        const { dense } = sinePlane(w, m, view, false, h);
+        write(
+          ".sine-now",
+          !view.image && !view.base
+            ? "两条曲线均已隐藏，点上方按钮显示"
+            : summary(m, dense),
+        );
+        return sineGraph(w, m, view, false, h);
+      },
+      true,
+    );
 
     function update() {
       m = sine(values);
