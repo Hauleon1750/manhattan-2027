@@ -292,3 +292,18 @@ test("单位圆绘图 · 插值曲线逐段采样核对，正弦、余弦峰值�
     }
   }
 });
+
+test("微度刻度先整数约化再求三角值，非网格角保持原有精度", () => {
+  const d = trig(0.000001);
+  for (let k = -9; k <= 9; k++) {
+    const t = trig((k * 360000000 + 1) / 1e6);
+    assert.equal(t.normalized, d.normalized);
+    for (const key of ["sin", "cos", "tan", "location"])
+      assert.equal(t[key], d[key]);
+  }
+  assert.equal(trig(90.000000001).cos, -Math.sin(1e-9 * (Math.PI / 180)));
+  assert.equal(trig(359.999999999).sin, trig(-1e-9).sin);
+  const small = 90 + 1e-11;
+  assert.equal(trig(small).cos, -Math.sin((small - 90) * (Math.PI / 180)));
+  assert.notEqual(trig(small).tan, null);
+});

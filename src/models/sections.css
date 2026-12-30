@@ -1,0 +1,317 @@
+.sc-board .sc-formula {
+  min-width: 0;
+  flex: 1;
+  color: var(--green);
+  font: italic bold 1.2rem/1.35 var(--serif);
+}
+.sc-formula small {
+  display: block;
+  color: var(--accent);
+  font-size: 0.87rem;
+  letter-spacing: 0.09em;
+}
+.sc-formula .readout {
+  --lines: 2;
+}
+.sc-plot {
+  position: relative;
+  height: clamp(296px, 78cqi, min(62vh, 492px));
+  margin: 6px 0 10px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  background: radial-gradient(ellipse at center, var(--sand), transparent 74%);
+  border-radius: 10px;
+}
+.sc-plot svg {
+  height: 100%;
+  max-height: none;
+}
+.sc-plot [data-sc-grip],
+.sc-plot [data-sc-section] {
+  cursor: ns-resize;
+}
+.sc-plot [data-sc-marker] {
+  cursor: move;
+}
+.sc-plot[data-view="flat"] {
+  cursor: default;
+}
+.sc-numbers .readout {
+  --lines: 2;
+  --extra: 4px;
+  line-height: 1.25;
+  font-size: 1rem;
+}
+.sc-numbers > div:first-child {
+  color: var(--green);
+  flex: 0.83;
+}
+.sc-board .segments,
+.sc-panel .segments,
+.sc-options,
+.sc-presets,
+.sc-choices,
+.sc-play,
+.sc-axis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  gap: 6px;
+}
+.sc-board .segments {
+  margin-top: 5px;
+}
+.sc-panel .sc-bodies .segments {
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
+  gap: 4px;
+}
+.sc-panel .sc-presets,
+.sc-options {
+  grid-template-columns: repeat(4, minmax(44px, 1fr));
+  margin-top: 10px;
+}
+.sc-panel :is(.sc-presets, .sc-options, .sc-play, .segments) button {
+  font-size: 0.91rem;
+  padding-inline: 1px;
+}
+.sc-presets button[aria-pressed="true"],
+.sc-options button[aria-pressed="true"] {
+  background: var(--sand);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.sc-perspective:disabled {
+  opacity: 0.56;
+}
+.sc-panel .coeff {
+  margin: 5px 0;
+}
+.sc-panel .sc-motion .coeff {
+  grid-template-columns: 1.25rem minmax(44px, 1fr) 6rem;
+}
+.sc-panel .sc-plane .coeff label {
+  color: var(--green);
+}
+.sc-plane input[type="range"] {
+  accent-color: var(--green);
+}
+.sc-motion input[type="range"] {
+  accent-color: var(--rust);
+}
+.sc-panel .coeff-note .readout {
+  --lines: 3;
+}
+.sc-axis {
+  grid-template-columns: 1.18fr 1fr;
+  align-items: center;
+}
+.sc-axis .readout {
+  color: var(--green);
+  font-style: italic;
+  --lines: 2;
+  text-align: center;
+}
+.sc-angles > div {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(44px, 1fr) 8.25rem;
+  align-items: center;
+  gap: 4px;
+}
+.sc-angles input {
+  accent-color: var(--accent);
+}
+.sc-angles output {
+  display: block;
+  margin: 0;
+  padding: 4px 5px;
+  text-align: right;
+  font: 0.94rem var(--serif);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.sc-panel .ex-facts .readout {
+  --lines: 2;
+  --extra: 5px;
+  text-align: left;
+}
+.sc-panel .ex-facts [data-sc="points"] {
+  --lines: 3;
+}
+.sc-table {
+  height: 22rem;
+  margin: 12px 0;
+}
+.sc-table tr th:first-child {
+  width: 16%;
+}
+.sc-table tr th:nth-child(2) {
+  width: 17%;
+}
+.sc-table td {
+  font: 0.91rem/1.35 var(--serif);
+  color: var(--green);
+}
+.sc-table th {
+  height: 2.5rem;
+}
+.sc-derivation .readout,
+.sc-explain .readout {
+  --lines: 3;
+  --extra: 8px;
+  line-height: 1.35;
+  font: 1rem/1.35 var(--serif);
+}
+.sc-choices label {
+  color: var(--accent);
+  display: grid;
+  gap: 4px;
+  font-size: 0.91rem;
+  min-width: 0;
+}
+.sc-choices {
+  margin: 10px 0;
+}
+.sc-choices label:first-child {
+  color: var(--blue);
+}
+.sc-choices label:nth-child(2) {
+  color: var(--rust);
+}
+.sc-choices select {
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: 1.1rem var(--serif);
+  background: var(--bg);
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  min-height: 44px;
+}
+.sc-related {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  min-height: 44px;
+  margin-top: 12px;
+  text-decoration: underline;
+}
+@container (width < 24rem) {
+  .sc-table {
+    height: 28rem;
+  }
+  .sc-board .segments button {
+    font-size: 0.9rem;
+  }
+  .sc-board .sc-formula {
+    font-size: 1.02rem;
+  }
+  .sc-numbers .readout {
+    font-size: 0.94rem;
+  }
+  .sc-axis {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .sc-axis .readout {
+    --lines: 1;
+    --extra: 8px;
+  }
+  .sc-panel .ex-facts [data-sc="points"] {
+    --lines: 4;
+  }
+  .sc-derivation .readout,
+  .sc-explain .readout {
+    --lines: 4;
+  }
+}
+@container (width < 19rem) {
+  .sc-board .sc-formula {
+    font-size: 0.94rem;
+  }
+  .sc-panel :is(.sc-options, .sc-presets, .sc-play, .segments) button {
+    font-size: 0.84rem;
+    padding-inline: 0;
+  }
+  .sc-panel .sc-plane .coeff {
+    grid-template-columns: 1rem minmax(44px, 1fr) 44px 6.3rem;
+    gap: 4px;
+  }
+  .sc-panel .ex-facts [data-sc="points"] {
+    --lines: 5;
+  }
+  .sc-panel .ex-facts [data-sc="trajectory"],
+  .sc-panel .ex-facts [data-sc="coplanar"] {
+    --lines: 3;
+  }
+  .sc-derivation .readout,
+  .sc-explain .readout {
+    --lines: 5;
+  }
+  .sc-numbers .readout {
+    font-size: 0.87rem;
+  }
+  .sc-table td {
+    font-size: 0.88rem;
+  }
+}
+@container (width < 15rem) {
+  .sc-angles > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sc-angles input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .sc-panel .sc-bodies .segments {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* The single-column tablet view keeps the slice in sight, with the
+   graph and its moving labels above the full height of the slider. */
+@media (min-width: 621px) and (max-width: 840px) and (min-height: 700px) {
+  .sc-board {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 8px;
+    box-shadow: 0 5px 12px #0c19220d;
+  }
+  .sc-board .sc-formula {
+    font-size: 1.02rem;
+  }
+  .sc-board .sc-formula .readout {
+    --lines: 1;
+  }
+  .sc-board .sc-plot {
+    height: clamp(130px, calc(50svh - 232px), 320px);
+    margin-block: 2px;
+  }
+  .sc-board .ex-values {
+    margin-top: 0;
+  }
+  .sc-panel :is(button, input, select, summary, a) {
+    scroll-margin-top: 50svh;
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .sc-plot {
+    height: clamp(161px, calc(55vh - 242px), 287px);
+  }
+  .sc-panel :is(button, input, select) {
+    scroll-margin-top: min(56vh, 540px);
+  }
+}
+@media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  .sc-plot {
+    height: clamp(148px, calc(100vh - 212px), 276px);
+    margin: 0;
+  }
+  .sc-board .sc-formula {
+    font-size: 1rem;
+  }
+  .sc-board .ex-values {
+    margin-top: 0;
+  }
+}

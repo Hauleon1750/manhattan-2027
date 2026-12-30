@@ -291,3 +291,32 @@ test("椭圆与双曲线 · 离心率动画固定 a，严守有效输入域并�
   assert.equal(sweepBounds(ellipse(0.000001, 0.000001).shape), null);
   assert.ok(sweepBounds(hyper(0.000001, 0.000001).shape));
 });
+
+test("椭圆微度输入在四个轴向附近保持整周一致，焦半径与角度也不漂移", () => {
+  const d = 0.000001;
+  const sine = Math.sin((d * Math.PI) / 180);
+  for (const axis of ["x", "y"]) {
+    for (const [a, b] of [
+      [100, 0.000001],
+      [5, 3],
+      [1, 1],
+    ]) {
+      for (const t of [
+        d,
+        89.999999,
+        90.000001,
+        179.999999,
+        180.000001,
+        269.999999,
+        270.000001,
+        359.999999,
+      ]) {
+        const p = ellipse(a, b, t, axis).point;
+        const q = ellipse(a, b, Math.round(t * 1e6 - 360e6) / 1e6, axis).point;
+        assert.deepEqual(p, q);
+        const small = Math.round(t / 90) % 2 ? p.u / a : p.w / b;
+        relative(Math.abs(small), sine, 1e-14);
+      }
+    }
+  }
+});

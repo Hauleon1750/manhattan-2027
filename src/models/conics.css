@@ -256,6 +256,10 @@
   font-weight: 600;
 }
 @container (width < 27rem) {
+  /* Keep room for the exponent and the full six-place difference. */
+  .cn-brief .readout {
+    --lines: 2;
+  }
   .cn-panel .hint.readout,
   .cn-panel .error.readout {
     --lines: 3;
@@ -309,9 +313,6 @@
   }
   .cn-brief {
     padding: 2px;
-  }
-  .cn-brief .readout {
-    --lines: 2;
   }
   .cn-editor .coeff,
   .cn-editor .coeff:nth-child(3) {

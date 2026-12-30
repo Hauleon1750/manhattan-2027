@@ -26,6 +26,7 @@ import { bindPlotHandles } from "../ui/analytic.ts";
 import { conicsMarkup } from "../ui/conics.ts";
 import { watchPlot, type Model } from "../ui/controls.ts";
 import { bindParameters, type ParameterRules } from "../ui/parameters.ts";
+import { writeReadout as write } from "../ui/readout.ts";
 import { readConic } from "./conics-lesson.ts";
 import "./conics.css";
 
@@ -34,9 +35,6 @@ const kinds = ["ellipse", "hyperbola"] as const;
 const axes = ["x", "y"] as const;
 const motions = ["trace", "eccentricity"] as const;
 const layerKeys = ["axes", "triangle", "guides", "wide"] as const;
-const write = (node: Element, s: string) => {
-  if (node.textContent !== s) node.textContent = s;
-};
 const pressed = (node: Element, active: boolean) =>
   node.setAttribute("aria-pressed", String(active));
 
