@@ -137,6 +137,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "sections",
     "spatial",
     "lines",
+    "conics",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -164,6 +165,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "sections",
         "spatial",
         "lines",
+        "conics",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -641,6 +643,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "sections",
       "spatial",
       "lines",
+      "conics",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -669,6 +672,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           sections: "空间位置关系与动态截面实验室",
           spatial: "空间向量与立体几何综合实验室",
           lines: "直线与圆实验室",
+          conics: "椭圆与双曲线实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -707,6 +711,10 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
         await fit(page);
       }
       if (id === "lines") {
+        await expect(page.locator(".plot svg").first()).toBeVisible();
+        await fit(page);
+      }
+      if (id === "conics") {
         await expect(page.locator(".plot svg").first()).toBeVisible();
         await fit(page);
       }
