@@ -43,6 +43,20 @@ test("直线与圆 · 图板、五种方程、变号、输入撤销与重置", a
   await expect(status(page)).toContainText("相交");
   await expect(formula(page, 6)).toHaveText("3x − 4y − 5 = 0");
   await expect(read(page, "measure")).toContainText("7.745966692");
+  await update(page, {
+    Ax: 99.1,
+    Ay: 99,
+    Bx: 99.099999,
+    By: -100,
+    Cx: 99,
+    Cy: 99,
+    r: 0.1,
+  });
+  await expect(status(page)).toHaveText("相交 · 2 个交点");
+  expect(await read(page, "x").textContent()).not.toEqual(
+    await read(page, "y").textContent(),
+  );
+  await page.locator(".reset").click();
   await field(page, "Ax").fill("−6.123456");
   await expect(page.getByRole("slider", { name: "A 横坐标滑块" })).toHaveValue(
     "-6.123456",
@@ -170,6 +184,8 @@ test("直线与圆 · 两圆的八种位置及极近外切的严格判别", asyn
   await open(page, "6");
   await expect(read(page, "measure")).toContainText("6");
   await expect(page.locator('.lc-plot [data-guide="chord"]')).toHaveCount(1);
+  await expect(read(page, "foot")).toHaveText("≈ (4, 0)");
+  await expect(page.locator(".lc-hint")).toContainText("公共弦中点");
   for (const [x, state] of [
     [0, "同心"],
     [1, "内含"],
@@ -180,6 +196,16 @@ test("直线与圆 · 两圆的八种位置及极近外切的严格判别", asyn
   ]) {
     await update(page, { Dx: x });
     await expect(status(page)).toContainText(state);
+    if (state !== "相交") {
+      await expect(read(page, "foot")).toHaveText("—");
+      await expect(contact(page, "H")).toHaveCount(0);
+    }
+    if (state.endsWith("切")) {
+      await expect(page.locator(".lc-hint")).toContainText("切点 X");
+      await expect(read(page, "x")).toHaveText("≈ (5, 0)");
+      await expect(read(page, "y")).toHaveText("—");
+      await expect(page.locator('[data-line="common"]')).toHaveCount(1);
+    }
   }
   await update(page, { Dx: 0, s: 5 });
   await expect(status(page)).toContainText("重合");
