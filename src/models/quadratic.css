@@ -36,3 +36,31 @@
     --lines: 2;
   }
 }
+
+/* Allocate the label's own row at the widths where the longest root
+   plus its comma, an approximation sign and the label cannot fit. */
+@container (width < 24rem) {
+  .curve-board .roots {
+    --lines: 3;
+    flex-direction: column;
+    gap: 0;
+    padding-inline: 6px;
+  }
+}
+@container (width < 17.5rem) {
+  .experiment :is(.curve-board, .inequality-board) .formula {
+    --lines: 4;
+  }
+  .properties div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .properties dd {
+    text-align: left;
+    --lines: 1;
+  }
+  .properties dd.vertex {
+    --lines: 2;
+  }
+}

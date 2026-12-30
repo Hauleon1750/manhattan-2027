@@ -190,3 +190,34 @@ test("对应对象 · 复数乘除的旋转、水平线上的对应点与线性�
   await expect(page.locator(".v-proof")).toContainText("≈ −10000");
   await visibleReadings(page);
 });
+
+test("窄屏和横屏边界尺寸 · 宽字体下长小数零点、分数轴与顶点都能完整阅读", async ({
+  page,
+}) => {
+  await open(page, "curve");
+  await page.addStyleTag({
+    content:
+      'html:root{--serif: "DejaVu Serif", serif;font-family: "DejaVu Sans", "Noto Sans CJK SC", sans-serif;}',
+  });
+  for (const [width, height] of [
+    [320, 640],
+    [360, 800],
+    [375, 812],
+    [412, 915],
+    [800, 360],
+    [812, 375],
+    [930, 980],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => document.fonts.ready);
+    for (const values of [
+      [0.000003, -99.993333, -0.000103],
+      [99.999999, 0.000231, 0],
+      [-99.999997, 99.999998, 99.999999],
+      [9, -6, 1],
+    ]) {
+      await edit(page, "abc", values);
+      await visibleReadings(page);
+    }
+  }
+});

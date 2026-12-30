@@ -25,7 +25,7 @@ export const curve: Model = {
     const values: Coefficients = [...defaults];
     let fixed = false;
     let solution = solve(...values);
-    root.innerHTML = `<section class="board"><div class="toolbar"><h2 class="formula readout"></h2><button class="reset">${icon("reset")}重置</button></div>
+    root.innerHTML = `<section class="board curve-board"><div class="toolbar"><h2 class="formula readout"></h2><button class="reset">${icon("reset")}重置</button></div>
 <div class="plot"></div><div class="toolbar"><span class="kind"></span><button class="view" aria-pressed="false">固定视野</button></div>
 <output class="roots readout">${rootValues}</output></section>
 <section class="panel"><h2>函数系数</h2>${coefficientInputs(values)}
