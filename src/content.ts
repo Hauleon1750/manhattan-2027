@@ -6,6 +6,7 @@ import { sectionsExamples } from "./lessons/sections.ts";
 import { spatialExamples } from "./lessons/spatial.ts";
 import { linesExamples } from "./lessons/lines.ts";
 import { conicsExamples } from "./lessons/conics.ts";
+import { parabolaExamples } from "./lessons/parabola.ts";
 
 export const chapters = [
   "集合与常用逻辑用语、不等式",
@@ -790,4 +791,5 @@ export const methods = [
   ...spatialExamples,
   ...linesExamples,
   ...conicsExamples,
+  ...parabolaExamples,
 ];
