@@ -73,6 +73,21 @@ export function reflect([h, k, b, a]: Parameters, axis: "x" | "y"): Parameters {
 export function numberText(n: number) {
   return fmt(n).replace("-", "−");
 }
+
+// A horizontal line is invariant under horizontal shifts, but its marked
+// image of (1, 1) still has abscissa h + 1/b whenever b is nonzero.
+export function translation({ h, k, point, vertex }: Transform) {
+  const moves = [];
+  if (h && point)
+    moves.push(
+      (vertex ? "" : "◇ ") +
+        (h > 0 ? "右移 " : "左移 ") +
+        numberText(Math.abs(h)),
+    );
+  if (k) moves.push((k > 0 ? "上移 " : "下移 ") + numberText(Math.abs(k)));
+  return moves.join("，") || "不平移";
+}
+
 function offset(n: number) {
   return n === 0 ? "" : (n > 0 ? " + " : " − ") + fmt(Math.abs(n));
 }

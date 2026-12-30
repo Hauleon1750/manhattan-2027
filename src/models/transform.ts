@@ -8,6 +8,7 @@ import {
   reflect,
   shiftedX,
   transform,
+  translation,
   type Family,
   type Parameters,
   type Transform,
@@ -28,7 +29,7 @@ function coordinates(point: [number, number]) {
 
 function horizontalRule({ h, a, b, coincident }: Transform) {
   if (!b) return "b = 0，原函数只取 f(0) = 0";
-  if (!a) return "a = 0，函数值只由 k 决定";
+  if (!a) return h ? "a = 0，横移只改变菱形点" : "a = 0，函数值只由 k 决定";
   if (coincident) return "两图重合，虚实线相叠";
   if (!h) return "h = 0，不作水平平移";
   return shiftedX(h) + (h > 0 ? " = 0，向右平移" : " = 0，向左平移");
@@ -48,13 +49,6 @@ function scaleRule(n: number, horizontal: boolean) {
       ? "长度不变"
       : (ratio > 1 ? "伸长到 " : "压缩到 ") + factor + " 倍";
   return stretch + (n < 0 ? (horizontal ? "，左右翻转" : "，上下翻转") : "");
-}
-function translation({ h, k, vertex }: Transform) {
-  const moves = [];
-  if (h && vertex)
-    moves.push((h > 0 ? "右移 " : "左移 ") + numberText(Math.abs(h)));
-  if (k) moves.push((k > 0 ? "上移 " : "下移 ") + numberText(Math.abs(k)));
-  return moves.join("，") || "不平移";
 }
 
 export const transformation: Model = {
@@ -90,7 +84,7 @@ export const transformation: Model = {
           <div><dt>对称轴</dt><dd class="readout symmetry"></dd></div>
           <div><dt>◇ (1, 1) →</dt><dd class="readout point"></dd></div>
         </dl>
-        <p class="hint">圆点标出顶点，菱形标出一对对应点。空心标记在原图上，实心标记在变换图上。两轴会自动调整刻度，坐标最多显示 12 位有效数字。</p>
+        <p class="hint">圆点标出顶点，菱形标出一对对应点。空心标记在原图上，实心标记在变换图上。若 a = 0 且 b ≠ 0，横移时实心菱形沿 y = k 移动，水平直线的位置不变。两轴会自动调整刻度，坐标最多显示 12 位有效数字。</p>
       </section>
       <section class="set-guide" aria-label="图像变换知识速查">${transformNotes.map(({ title, lines }) => `<details><summary>${title}</summary>${lines.map((line) => "<p>" + line + "</p>").join("")}</details>`).join("")}</section>
     </section>`;
