@@ -75,3 +75,26 @@ test("立体几何教学 · 等号只用于输入网格上的完整十进制结�
     /略小于 360/,
   );
 });
+
+test("立体几何教学 · 内切球要求同轴并与侧面沿整圆相切，排除偏轴单点接触", () => {
+  const s = solveSolid("cylinder", [3, 4]);
+  const offCenter = [1, 0, 0],
+    rho = 2;
+  // This off-axis ball touches both bases and one side point.
+  assert.equal(s.h / 2 - offCenter[2], rho);
+  assert.equal(s.h / 2 + offCenter[2], rho);
+  assert.equal(s.R - offCenter[0], rho);
+  assert.ok(s.R + offCenter[0] > rho);
+  assert.equal(spherePartner(s, "inner"), null);
+  for (const body of [s, solveSolid("frustum", [4, 1, 3])]) {
+    assert.match(solidLesson(body, "inner").relation, /不存在同轴内切球/);
+    assert.match(solidLesson(body, null).relation, /轴上.*整圆/);
+  }
+  for (const e of solidsExamples.slice(5, 8)) {
+    assert.match(e.steps.join(""), /同轴/);
+    const body = solveSolid(e.id, e.values);
+    const ball = spherePartner(body, "inner");
+    assert.deepEqual(ball.center.slice(0, 2), [0, 0]);
+    assert.match(solidLesson(body, "inner").relation, /同轴/);
+  }
+});

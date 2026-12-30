@@ -1,3 +1,5 @@
+import { writeReadout as write } from "../ui/readout.ts";
+import { commitSpaceFrame } from "../ui/space-frame.ts";
 import { plotSolid } from "../draw/solids.ts";
 import { solidsExamples } from "../lessons/solids.ts";
 import { camera3, type View3 } from "../math/space.ts";
@@ -16,9 +18,6 @@ import { solidLesson } from "./solids-lesson.ts";
 
 const views: View3[] = ["home", "front", "side", "top"];
 const relations: (SphereRelation | null)[] = [null, "inner", "outer"];
-function write(node: Element, value: string) {
-  if (node.textContent !== value) node.textContent = value;
-}
 function mark(button: HTMLButtonElement, on: boolean) {
   button.setAttribute("aria-pressed", String(on));
 }
@@ -108,6 +107,7 @@ export function mountSolids(root: HTMLElement, example?: string) {
       });
     },
     true,
+    commitSpaceFrame,
   );
 
   function playbackUI() {
