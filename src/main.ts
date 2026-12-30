@@ -2,6 +2,7 @@ import "./style.css";
 import { models } from "./models";
 import { chapters, chapter, methods } from "./content";
 import { icon } from "./ui/icons";
+import { companion, lesson, library } from "./ui/study.ts";
 import type { Model } from "./ui/controls";
 const main = document.querySelector("main")!;
 const nav = document.querySelector("nav")!;
@@ -78,14 +79,6 @@ function catalog() {
 function bar(title: string, link: string, text: string) {
   return `<div class="bar"><h2>${title}</h2><a href="#${link}">${icon(link === "models" ? "grid" : "catalog")}${text}</a></div>`;
 }
-function library() {
-  return methods
-    .map(
-      (m) =>
-        `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol><a href="#${m.model}${"example" in m ? "?example=" + m.example : ""}">${icon("play")}用实验验证</a></details>`,
-    )
-    .join("");
-}
 const intro = (title: string, desc: string) =>
   `<div class="intro"><h1>${title}</h1><p>${desc}</p></div>`;
 let dispose: (() => void) | void;
@@ -106,13 +99,10 @@ function route() {
   document.title = (model?.title ?? routes[active]) + " · 数学超级工厂";
   if (model) {
     main.innerHTML =
-      `<div class="crumb"><a href="#models">模型工厂</a> / ${chapter(model.chapter)}${model.section ? " · " + model.section : ""}</div><h1>${model.title}</h1><div class="experiment"></div><div class="bar"><h2>相关方法</h2></div>` +
+      `<div class="crumb"><a href="#models">模型工厂</a> / ${chapter(model.chapter)}${model.section ? " · " + model.section : ""}</div><h1>${model.title}</h1><div class="experiment"></div>${companion(model.id, models)}<div class="bar"><h2>相关方法</h2></div>` +
       methods
         .filter((m) => m.model === model.id)
-        .map(
-          (m) =>
-            `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol></details>`,
-        )
+        .map((m) => lesson(m))
         .join("");
     mount(model, example);
   } else if (active === "home") {
@@ -129,21 +119,27 @@ function route() {
     main.innerHTML =
       intro(routes[active], "选择一个模型，动手验证数学规律。") +
       featureCards();
-  else if (active === "methods")
+  else if (active === "methods") {
     main.innerHTML =
-      intro(routes[active], "从解题步骤出发，结合实例验证方法。") + library();
-  else {
+      intro(routes[active], "查找解题步骤和名词解释，带着问题去做实验。") +
+      '<div class="study-library"></div>';
+    library(main.querySelector(".study-library")!, models);
+  } else {
     main.innerHTML =
       intro(routes.lab, "自由切换实验，切换时参数恢复默认值。") +
       '<div class="tabs">' +
       models.map((m) => "<button>" + m.title + "</button>").join("") +
-      '</div><div class="experiment"></div>';
+      '</div><div class="experiment"></div><div class="lab-study"></div>';
     const tabs = main.querySelectorAll<HTMLButtonElement>(".tabs button");
     function choose(i: number) {
       tabs.forEach((btn, k) =>
         btn.setAttribute("aria-pressed", String(k === i)),
       );
       mount(models[i]);
+      main.querySelector(".lab-study")!.innerHTML = companion(
+        models[i].id,
+        models,
+      );
     }
     tabs.forEach(
       (btn, i) =>
