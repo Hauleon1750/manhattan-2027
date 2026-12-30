@@ -4,6 +4,7 @@ import { sumsExamples } from "./lessons/sums.ts";
 import { solidsExamples } from "./lessons/solids.ts";
 import { sectionsExamples } from "./lessons/sections.ts";
 import { spatialExamples } from "./lessons/spatial.ts";
+import { linesExamples } from "./lessons/lines.ts";
 
 export const chapters = [
   "集合与常用逻辑用语、不等式",
@@ -786,4 +787,5 @@ export const methods = [
   ...solidsExamples,
   ...sectionsExamples,
   ...spatialExamples,
+  ...linesExamples,
 ];
