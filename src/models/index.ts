@@ -17,6 +17,7 @@ import { sequences } from "./sequences.ts";
 import { sums } from "./sums.ts";
 import { solids } from "./solids.ts";
 import { sections } from "./sections.ts";
+import { spatial } from "./spatial.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -38,4 +39,5 @@ export const models: Model[] = [
   sums,
   solids,
   sections,
+  spatial,
 ];

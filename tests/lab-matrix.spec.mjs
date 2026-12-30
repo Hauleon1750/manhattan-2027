@@ -166,6 +166,36 @@ const cases = {
     ],
     readouts: ".coeff label,.sc-angles output",
   },
+  spatial: {
+    range: ".sv-fields .coeff:first-child input[type=range]",
+    controls: ".sv-fields",
+    formula: ".sv-proof",
+    watch:
+      ".sv-board, .sv-views, .sv-modes, .sv-metrics, .sv-intro, .sv-tools, .sv-selection, .sv-steps, .sv-steps .readout, .sv-points, .sv-fields .readout",
+    actions: [
+      ["#sv-x", "0"],
+      ["#sv-y", "0"],
+      ["#sv-z", "0"],
+      [".sv-tools button:last-child"],
+      ["#sv-x", "0.000001"],
+      ["#sv-y", "-99.999999"],
+      ["#sv-z", "99.999999"],
+      ["#sv-factor", "−99.999999"],
+      [".sv-tools button:nth-child(2)"],
+      [".sv-modes button:nth-child(2)"],
+      [".sv-modes button:nth-child(3)"],
+      ["#sv-factor", "0.000001"],
+      [".sv-modes button:nth-child(4)"],
+      [".sv-modes button:nth-child(5)"],
+      [".sv-modes button:nth-child(6)"],
+      [".sv-points button:nth-child(3)"],
+      ["#sv-x", "100.000001"],
+      ["#sv-x", "0"],
+      ["#sv-y", "0"],
+      ["#sv-z", "0"],
+      [".sv-projection button:last-child"],
+    ],
+  },
 };
 
 test.use({ deviceScaleFactor: 1 });
