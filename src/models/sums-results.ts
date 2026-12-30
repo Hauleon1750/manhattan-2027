@@ -39,17 +39,18 @@ export function closedForm(s: Study) {
 }
 
 export function selectedValues(s: Study, k: number) {
+  if (!s.valid) k = s.badIndex;
   const name = s.goal === "sum" ? "S" : "a";
   const symbol = name + indexLabel(s.n);
   const row = s.rows[k - 1];
   return {
     selectedName: "当前项 a" + indexLabel(k),
     goalName: "所求 " + symbol,
-    selected: row ? readValue(row.term) : "—",
+    selected: row ? readValue(row.term) : "无定义",
     answer: s.valid ? readValue(s.answer) : "无定义",
     exactTerm: row
       ? "a" + indexLabel(k) + " = " + fractionText(row.term)
-      : "原式无定义。",
+      : "a" + indexLabel(k) + " 在原式中无定义。",
     exactSum: row ? "S" + indexLabel(k) + " = " + fractionText(row.sum) : "",
     exactClosed: row
       ? "公式复算 " + name + indexLabel(k) + " = " + fractionText(row.closed)

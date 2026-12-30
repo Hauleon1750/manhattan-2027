@@ -68,11 +68,21 @@ export function applicationFrame(
 }
 
 type Frame = ReturnType<typeof applicationFrame>;
+// On g(x) = x − 1 the root is (x, x) away from the open endpoint,
+// in either view. Only the presentation depends on their distance in pixels.
+function nearGap(f: Frame, m: Analysis) {
+  return (
+    m.id === "hole" &&
+    m.roots[0]?.kind === "cross" &&
+    m.roots[0].x * Math.hypot(f.upper.sx, f.upper.sy) < 11
+  );
+}
 function layer(f: Frame, m: Analysis, derivative: boolean) {
   const row = derivative ? f.lower : f.upper;
   const { width, height, X, Y, grid } = row;
   const shift = f.view === "base" ? 0 : m.a;
   const lineY = Y(f.view === "base" ? -m.a : 0);
+  const cluster = !derivative && nearGap(f, m);
   const name = derivative ? "f′" : f.view === "base" ? "g" : "f";
   let curves = "",
     marks = "";
@@ -122,7 +132,13 @@ function layer(f: Frame, m: Analysis, derivative: boolean) {
           '<g data-ap-limit="' +
           open +
           '">' +
-          dot(x, y, color, !open, f.compact ? 2.5 : 3.5) +
+          dot(
+            x,
+            y,
+            color,
+            !open,
+            open && cluster ? 8.5 : f.compact ? 2.5 : 3.5,
+          ) +
           "</g>";
       }
     }
@@ -158,7 +174,7 @@ function layer(f: Frame, m: Analysis, derivative: boolean) {
             '"/>'
           : r.kind === "tangent"
             ? dot(0, 0, rust, false, s + 1.5) + dot(0, 0, rust, true, 1.8)
-            : dot(0, 0, rust, true, s - 1.5);
+            : dot(0, 0, rust, true, cluster ? 2.5 : s - 1.5);
       marks +=
         '<g data-ap-root="' +
         r.kind +
@@ -183,6 +199,13 @@ function layer(f: Frame, m: Analysis, derivative: boolean) {
     14,
   );
   if (!derivative) {
+    if (cluster)
+      labels += place(
+        "0 不取，右侧 1 根",
+        [[X(0) + 79, Math.min(height - 8, lineY + 24)]],
+        rust,
+        12,
+      );
     // A point's radius is measured on screen. Never merge distinct roots or
     // change their mathematical type just because the markers overlap.
     for (let i = 1; i < m.roots.length; i++) {
@@ -249,6 +272,8 @@ export function applicationPlot(f: Frame, m: Analysis) {
     (f.view === "base" ? "上图为 g 与水平线 y = −a" : "上图为 f 与横轴") +
       "，共 " +
       m.roots.length +
-      " 个交点。下图为导函数，横坐标对齐。",
+      " 个交点。" +
+      (nearGap(f, m) ? "x = 0 不取，交点在缺口右侧。" : "") +
+      "下图为导函数，横坐标对齐。",
   );
 }

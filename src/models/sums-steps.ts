@@ -71,7 +71,11 @@ export function proof(s: Study): Proof {
       "invalid",
       "先检查分母",
       `b + ${j} = 0`,
-      `第 ${s.badIndex} 项用到的分母含 b + ${j}，代入 b = −${j} 后为零。即使分子也为零，原式仍无定义，不能先约分。请调整 b 或缩短项数。`,
+      `第 ${s.badIndex} 项用到的分母含 b + ${j}，代入 b = −${j} 后为零。即使分子也为零，原式仍无定义，不能先约分。` +
+        (s.badIndex === 1
+          ? "请调整 b。"
+          : `请调整 b，或缩短至前 ${s.badIndex - 1} 项。`),
+      s.badIndex,
     );
     return p;
   }
@@ -576,9 +580,11 @@ export function proof(s: Study): Proof {
       }
       add(
         "reduce",
-        "用平方差化简",
-        "aₙ = p(2n − 1)，n ≥ 2",
-        "因为 n² − (n − 1)² = [n − (n − 1)][n + (n − 1)] = 2n − 1，所以差分后只剩一次式。",
+        s.x.num ? "用平方差化简" : "两和均为常数",
+        s.x.num ? "aₙ = p(2n − 1)，n ≥ 2" : "aₙ = c − c = 0，n ≥ 2",
+        s.x.num
+          ? "因为 n² − (n − 1)² = [n − (n − 1)][n + (n − 1)] = 2n − 1，所以差分后只剩一次式。"
+          : "p = 0 时，每个正整数下标的前缀和都等于 c。首项为 c，从第二项起相邻两和之差恒为 0。",
         n,
       );
       end(

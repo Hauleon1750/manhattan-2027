@@ -218,7 +218,7 @@ export function sumDiagram(f: SumFrame, s: Study, p: Proof) {
         label(
           f.width / 2,
           f.height / 2 + 20,
-          "请调整 b 或缩短项数",
+          s.badIndex === 1 ? "请调整 b" : "请调整 b 或缩短项数",
           "var(--muted)",
           14,
         ),
