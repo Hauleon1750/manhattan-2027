@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.6.1 · main · `348f999720cd6c4c3af08acf1950438747f375eb`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52661487664](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52661487664) 成功。
-- 当前开发 V0.6.2 · `dev/space-vectors`。本次记录前的提交 `a6cc21de6cc6cea006c38a956fe356dc382a5e8f`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/space-vectors` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.6.2 · `dev/space-vectors`。本次记录前的提交 `33addaabc5884e9d50936e7220d2f07877de3fac`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/space-vectors` 交叉核对。
+- 定位到单栏平板的三维图板会覆盖居中的坐标滑块。调整平板图板尺寸和对焦留白，已在 WebKit 和 Chromium 的八组平板尺寸分别检查滑块上中下触控点，全部可用。另有 506 个宽字体状态未发现读数溢出。下一步保存入口与验收矩阵。
 
 ## 接续顺序
 
@@ -33,6 +33,17 @@
 | 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
 | 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
 | 0.6.1 | [`348f999720cd6c4c3af08acf1950438747f375eb`](https://github.com/Hauleon1750/manhattan-2027/commit/348f999720cd6c4c3af08acf1950438747f375eb) | [#16](https://github.com/Hauleon1750/manhattan-2027/pull/16) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52658796568) | 324 | 468 | 23763 帧，0 CSS px | [52661487664](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52661487664)，316 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
+| 0.7.3 | `dev/site-review` | [`c49eb7f92b6357cdab56e116eac53d3b3216a17b`](https://github.com/Hauleon1750/manhattan-2027/blob/c49eb7f92b6357cdab56e116eac53d3b3216a17b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -110,3 +121,5 @@
 ### V0.6.2 · 空间向量与立体几何综合实验室
 
 - 接续 `dev/space-vectors` 的专项开发提交 `a6cc21de6cc6cea006c38a956fe356dc382a5e8f`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md)。
+
+- **0.6.2 · 确保单栏平板的空间向量图板不遮挡坐标调节**（上一开发提交 `33addaabc5884e9d50936e7220d2f07877de3fac`）定位到单栏平板的三维图板会覆盖居中的坐标滑块。调整平板图板尺寸和对焦留白，已在 WebKit 和 Chromium 的八组平板尺寸分别检查滑块上中下触控点，全部可用。另有 506 个宽字体状态未发现读数溢出。下一步保存入口与验收矩阵。

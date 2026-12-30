@@ -320,6 +320,23 @@
     padding: 12px;
   }
 }
+/* On a portrait tablet the focused slider may be centered on screen.
+   Leave its whole 44px target clear of the pinned 3D view. */
+@media (min-width: 621px) and (max-width: 840px) and (min-height: 700px) {
+  .sv-board {
+    padding-block: 8px;
+  }
+  .sv-board .sv-plot {
+    height: clamp(128px, calc(50svh - 224px), 314px);
+    margin-block: 4px;
+  }
+  .sv-views .segments {
+    margin-block: 4px;
+  }
+  .sv-panel :is(input, button, summary, a) {
+    scroll-margin-top: 50svh;
+  }
+}
 @media (max-height: 490px) and (orientation: landscape) {
   .sv-board .sv-plot {
     height: clamp(140px, calc(100svh - 218px), 270px);
