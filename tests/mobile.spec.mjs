@@ -134,6 +134,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
     "sequences",
     "sums",
     "solids",
+    "sections",
   ]) {
     await page.goto("./#" + id);
     await expect(page.locator("h1")).toBeVisible();
@@ -158,6 +159,7 @@ test("导航、主题和横竖屏", async ({ page }, info) => {
         "sequences",
         "sums",
         "solids",
+        "sections",
       ].includes(id)
     ) {
       await expect(page.locator(".plot svg")).toBeVisible();
@@ -632,6 +634,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
       "sequences",
       "sums",
       "solids",
+      "sections",
       "catalog",
     ]) {
       await page.goto("./#" + id);
@@ -657,6 +660,7 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
           sequences: "数列基础与动态数列实验室",
           sums: "数列求和与递推实验室",
           solids: "立体几何基础与三维实验室",
+          sections: "空间位置关系与动态截面实验室",
           catalog: "知识目录",
         }[id],
       );
@@ -684,6 +688,10 @@ test("窄屏和横屏边界尺寸", async ({ page }, info) => {
         // The box exposes all three size editors in the same fixed rows.
         await page.locator(".sl-choices button").nth(1).evaluate((b) => b.click());
         await expect(page.locator(".sl-dimensions input:visible")).toHaveCount(6);
+        await fit(page);
+      }
+      if (id === "sections") {
+        await expect(page.locator(".plot svg").first()).toBeVisible();
         await fit(page);
       }
       const bad = await page

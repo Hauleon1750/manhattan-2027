@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.5.1 · main · `6d6e32b25fac6de69ac863497ea4760c57c55617`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331) 成功。
-- 当前开发 V0.6.0 · `dev/solid-geometry`。本次记录前的提交 `0ff71e2b6fac8cab6c8a493d7630453336960a4b`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/solid-geometry` 交叉核对。
-- PR #15 首轮工作流 52642166972 通过 303 项单元与 438/439 项浏览器测试。复现 WebKit 在 320 像素下小球半径 0.000001、宽字体造成两个科学记数法读数纵向溢出 14 像素。加入可选换行点与双行空间，保留有效位与指数。修订版 8/8 项针对性浏览器检查、884 帧及 440 个额外宽字体布局状态均通过。修订后三维独立脚本与样式 gzip 约 16.69、1.81 kB。将复验本地与 PR 全量用例。
+- 最新正式版 V0.6.0 · main · `8167c9d0afa1b6b23b6e00cde3c00f899253c747`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076) 成功。
+- 当前开发 V0.6.1 · `dev/spatial-sections`。本次记录前的提交 `a9ea2414ed53e648e174a18cf9a2757730af9cd4`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/spatial-sections` 交叉核对。
+- 本地全量验收通过。324/324 项单元、类型检查和生产构建通过，468/468 项浏览器测试通过。稳定性日志共 23763 帧，最大位移 0 CSS px。其中新增实验室矩阵的 110 组双引擎视口共 4721 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。用有理数全点对求交、平面凸包和鞋带公式独立复算了 540 组截面。点、整棱、整面、无交点、三至六边形的判定和度量均吻合。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 ## 接续顺序
 
@@ -31,6 +31,7 @@
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
 | 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
+| 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
 
 ## 待集成的并行分支
 
@@ -38,11 +39,11 @@
 
 | 版本 | 开发分支 | 已推送的独立检查点 |
 | --- | --- | --- |
-| 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
 | 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
 | 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
 | 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
 | 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
+| 0.7.3 | `dev/site-review` | [`a4fa3d888aac8551e2feca8fff1983303ff8d65d`](https://github.com/Hauleon1750/manhattan-2027/blob/a4fa3d888aac8551e2feca8fff1983303ff8d65d/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -104,3 +105,14 @@
 - **0.6.0 · 记录 V0.6.0 本地全量验收和逐帧数据**（上一开发提交 `db08e2a3fe476dcbfceddbc3137a383285829d24`）本地全量验收通过。303/303 项单元、类型检查和生产构建通过，439/439 项浏览器测试通过。稳定性日志共 22723 帧，最大位移 0 CSS px。其中新增实验室矩阵的 88 组双引擎视口共 3627 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立手算九道例题，15 组尺寸和 70 个展开状态共 6,009 次面积、外接半径与展开几何核对。明确只讨论同轴内切。本地连续旋转圆台 32 个不同视角，WebKit 手机 42.4、Chromium 手机 60.2、桌面 60.1 帧/秒，四轮切换后监测的手势、事件、观察器和排队帧均释放。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 - **0.6.0 · 为小球的科学记数法读数预留换行位置并验证双引擎宽字体**（上一开发提交 `0ff71e2b6fac8cab6c8a493d7630453336960a4b`）PR #15 首轮工作流 52642166972 通过 303 项单元与 438/439 项浏览器测试。复现 WebKit 在 320 像素下小球半径 0.000001、宽字体造成两个科学记数法读数纵向溢出 14 像素。加入可选换行点与双行空间，保留有效位与指数。修订版 8/8 项针对性浏览器检查、884 帧及 440 个额外宽字体布局状态均通过。修订后三维独立脚本与样式 gzip 约 16.69、1.81 kB。将复验本地与 PR 全量用例。
+
+
+### V0.6.1 · 空间位置关系与动态截面实验室
+
+- 接续 `dev/spatial-sections` 的专项开发提交 `909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md)。
+
+- **0.6.1 · 稳定截平面倾角读数和平板拖动，保留微小非零面积的幂次**（上一开发提交 `b540d4a96d269de4e5fc90682a18af0e0dc03bb3`）针对 768 像素 WebKit 页面滚动 217 CSS px 和负倾角读数溢出，固定单栏平板图板位置、保留完整触控区并加宽倾角读数。极小非零面积用七位有效数字与十的幂表示。截面专项单元 21/21、构建、双引擎 22 组视口 1072 帧通过，最大意外变化 0 CSS px。另用宽字体核对 672 个状态，未见读数溢出。待提交注册及版本文档。
+
+- **0.6.1 · 接入空间位置关系与动态截面实验室及逐帧验收，更新 V0.6.1 文档**（上一开发提交 `a921adee0197f4558567d63631af6acefddb3616`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 2/2 项通过，新图板双引擎 22 组视口共 1072 帧，所有监测项意外变化均为 0 CSS px。另有五项导航、主题及宽度边界测试通过。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.6.1 · 记录 V0.6.1 本地全量验收和逐帧数据**（上一开发提交 `a9ea2414ed53e648e174a18cf9a2757730af9cd4`）本地全量验收通过。324/324 项单元、类型检查和生产构建通过，468/468 项浏览器测试通过。稳定性日志共 23763 帧，最大位移 0 CSS px。其中新增实验室矩阵的 110 组双引擎视口共 4721 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。用有理数全点对求交、平面凸包和鞋带公式独立复算了 540 组截面。点、整棱、整面、无交点、三至六边形的判定和度量均吻合。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。

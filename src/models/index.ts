@@ -16,6 +16,7 @@ import { complex } from "./complex.ts";
 import { sequences } from "./sequences.ts";
 import { sums } from "./sums.ts";
 import { solids } from "./solids.ts";
+import { sections } from "./sections.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -36,4 +37,5 @@ export const models: Model[] = [
   sequences,
   sums,
   solids,
+  sections,
 ];
