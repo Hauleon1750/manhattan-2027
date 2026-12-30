@@ -62,3 +62,70 @@ test("图板刻度 · 函数探针、原点、正弦五点与横纵轴文字保�
     }
   }
 });
+
+test("手机横屏 · 转屏后复核实际刻度字号、刻度间隔和图板边界", async ({
+  page,
+}) => {
+  test.slow();
+  for (const id of ["sine", "transform", "properties", "exp-log", "trig"]) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("./#" + id);
+    await expect(page.locator(".experiment .plot svg")).toBeVisible();
+    for (const [width, height] of [
+      [800, 360],
+      [812, 375],
+      [667, 375],
+      [915, 412],
+    ]) {
+      await page.setViewportSize({ width, height });
+      const result = await page
+        .locator(".experiment .board")
+        .evaluate(async (board) => {
+          await document.fonts.ready;
+          board.scrollIntoView({ block: "start" });
+          await new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          );
+          const svg = board.querySelector(".plot svg");
+          const marks = [...svg.querySelectorAll("text")];
+          const sizes = marks.map((node) => {
+            const m = node.getScreenCTM();
+            return (
+              parseFloat(getComputedStyle(node).fontSize) * Math.hypot(m.c, m.d)
+            );
+          });
+          const frame = svg.getBoundingClientRect();
+          const rects = marks.map((node) => node.getBoundingClientRect());
+          return {
+            minSize: Math.min(...sizes),
+            count: marks.length,
+            bottom: board.getBoundingClientRect().bottom,
+            outside: rects.filter(
+              (r) =>
+                r.left < frame.left ||
+                r.top < frame.top ||
+                r.right > frame.right ||
+                r.bottom > frame.bottom,
+            ).length,
+            overlaps: rects.filter((a, i) =>
+              rects
+                .slice(i + 1)
+                .some(
+                  (b) =>
+                    a.left < b.right &&
+                    a.right > b.left &&
+                    a.top < b.bottom &&
+                    a.bottom > b.top,
+                ),
+            ).length,
+          };
+        });
+      const view = id + " " + width + "×" + height;
+      expect(result.count, view).toBeGreaterThanOrEqual(5);
+      expect(result.minSize, view).toBeGreaterThanOrEqual(10.5);
+      expect(result.bottom, view).toBeLessThanOrEqual(height);
+      expect(result.outside, view).toBe(0);
+      expect(result.overlaps, view).toBe(0);
+    }
+  }
+});
