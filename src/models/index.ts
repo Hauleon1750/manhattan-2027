@@ -18,6 +18,9 @@ import { sums } from "./sums.ts";
 import { solids } from "./solids.ts";
 import { sections } from "./sections.ts";
 import { spatial } from "./spatial.ts";
+import { lines } from "./lines.ts";
+import { conics } from "./conics.ts";
+import { parabola } from "./parabola.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
@@ -40,4 +43,7 @@ export const models: Model[] = [
   solids,
   sections,
   spatial,
+  lines,
+  conics,
+  parabola,
 ];
