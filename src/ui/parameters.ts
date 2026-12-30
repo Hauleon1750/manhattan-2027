@@ -47,6 +47,16 @@ export function parameterInputs(
 export const parameterNote = `<div class="coeff-note"><div class="error" role="alert"></div>
 <p class="hint">滑块默认范围为 −10 到 10。可输入 −100 到 100 的数，最多六位小数。点 ± 切换正负。</p></div>`;
 
+// A fraction or radical can lie between decimal ticks. Preserve it until a
+// slider gesture, then restore keyboard and pointer stepping together. The
+// DOM forbids stepUp()/stepDown() while step="any".
+export function resumeDecimalTicks(range: HTMLInputElement) {
+  if (range.step !== "any") return;
+  const tick = Math.round(range.valueAsNumber * 10) / 10;
+  range.step = "0.1";
+  range.value = String(tick);
+}
+
 export function bindParameters(
   root: HTMLElement,
   values: number[],
@@ -107,6 +117,7 @@ export function bindParameters(
     };
     const range = ranges[i];
     range.oninput = () => {
+      resumeDecimalTicks(range);
       // Skip an excluded tick (e.g. base 1) in the direction of travel.
       if (!rules.accepts(range.valueAsNumber, i)) {
         if (range.valueAsNumber > values[i]) range.stepUp();
@@ -114,10 +125,6 @@ export function bindParameters(
         if (!rules.accepts(range.valueAsNumber, i))
           range.value = String(values[i]);
       }
-      // A typed symbolic value can fall between decimal ticks. Keep it exact
-      // until the user moves the slider, then resume decimal steps.
-      if (range.step === "any")
-        range.value = String(Math.round(range.valueAsNumber * 10) / 10);
       setField(i, range.valueAsNumber);
       update(i);
     };

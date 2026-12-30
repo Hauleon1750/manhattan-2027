@@ -18,6 +18,7 @@ import {
   type Sequence,
 } from "../math/sequences.ts";
 import { watchPlot, type Model } from "../ui/controls.ts";
+import { resumeDecimalTicks } from "../ui/parameters.ts";
 import { sequenceMarkup } from "../ui/sequences.ts";
 import {
   indexLabel,
@@ -296,12 +297,8 @@ export const sequences: Model = {
       };
       const range = ranges[i];
       range.oninput = () => {
-        const v = range.valueAsNumber;
-        // Keep the scale fixed while dragging, including after an exact
-        // symbolic input that lies between two decimal ticks.
-        const n = i === 2 ? v : Math.round(v * 10) / 10;
-        if (range.step === "any") range.value = String(n);
-        field.value = String(n);
+        resumeDecimalTicks(range);
+        field.value = String(range.valueAsNumber);
         edit(i, true);
       };
       const sign = field.parentElement!.querySelector("button");
