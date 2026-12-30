@@ -2,10 +2,10 @@
 
 ## 当前状态
 
-- 最新正式版 V0.5.1 · main · `6d6e32b25fac6de69ac863497ea4760c57c55617`。已核对正式版本、公开页面和 revision.txt。
-- 发布工作流 [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331) 成功。
-- 当前开发 V0.6.0 · `dev/solid-geometry`。本次记录前的提交 `0ff71e2b6fac8cab6c8a493d7630453336960a4b`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/solid-geometry` 交叉核对。
-- PR #15 首轮工作流 52642166972 通过 303 项单元与 438/439 项浏览器测试。复现 WebKit 在 320 像素下小球半径 0.000001、宽字体造成两个科学记数法读数纵向溢出 14 像素。加入可选换行点与双行空间，保留有效位与指数。修订版 8/8 项针对性浏览器检查、884 帧及 440 个额外宽字体布局状态均通过。修订后三维独立脚本与样式 gzip 约 16.69、1.81 kB。将复验本地与 PR 全量用例。
+- 最新正式版 V0.6.0 · main · `8167c9d0afa1b6b23b6e00cde3c00f899253c747`。已核对正式版本、公开页面和 revision.txt。
+- 发布工作流 [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076) 成功。
+- 当前开发 V0.7.3 · `dev/site-review`。本次记录前的提交 `8167c9d0afa1b6b23b6e00cde3c00f899253c747`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/site-review` 交叉核对。
+- 已审阅第一至五章既有内容的独立复算，发现二次不等式边界取舍、平移说明、近驻点最值表、三角和向量消差、复数变换对象等问题。独立复核数据不计入自动通过项。此阶段只记录待修复情况，下一步先写可复现的边界测试，再按章修正。 此分支仅并行准备数学复核。V0.7.2 上线后再集成并验收全站，未发布 V0.7.3。
 
 ## 接续顺序
 
@@ -31,18 +31,7 @@
 | 0.4.2 | [`80e78026e95374724f72bf4a4a8eab7d3aaab48a`](https://github.com/Hauleon1750/manhattan-2027/commit/80e78026e95374724f72bf4a4a8eab7d3aaab48a) | [#12](https://github.com/Hauleon1750/manhattan-2027/pull/12) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52600155891) | 229 | 352 | 21774 帧，0 CSS px | [52602443943](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52602443943)，236 |
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
 | 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
-
-## 待集成的并行分支
-
-以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
-
-| 版本 | 开发分支 | 已推送的独立检查点 |
-| --- | --- | --- |
-| 0.6.1 | `dev/spatial-sections` | [`909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md) |
-| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
-| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
-| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
-| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
+| 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
 
 ## 阶段记录
 
@@ -104,3 +93,8 @@
 - **0.6.0 · 记录 V0.6.0 本地全量验收和逐帧数据**（上一开发提交 `db08e2a3fe476dcbfceddbc3137a383285829d24`）本地全量验收通过。303/303 项单元、类型检查和生产构建通过，439/439 项浏览器测试通过。稳定性日志共 22723 帧，最大位移 0 CSS px。其中新增实验室矩阵的 88 组双引擎视口共 3627 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。独立手算九道例题，15 组尺寸和 70 个展开状态共 6,009 次面积、外接半径与展开几何核对。明确只讨论同轴内切。本地连续旋转圆台 32 个不同视角，WebKit 手机 42.4、Chromium 手机 60.2、桌面 60.1 帧/秒，四轮切换后监测的手势、事件、观察器和排队帧均释放。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 - **0.6.0 · 为小球的科学记数法读数预留换行位置并验证双引擎宽字体**（上一开发提交 `0ff71e2b6fac8cab6c8a493d7630453336960a4b`）PR #15 首轮工作流 52642166972 通过 303 项单元与 438/439 项浏览器测试。复现 WebKit 在 320 像素下小球半径 0.000001、宽字体造成两个科学记数法读数纵向溢出 14 像素。加入可选换行点与双行空间，保留有效位与指数。修订版 8/8 项针对性浏览器检查、884 帧及 440 个额外宽字体布局状态均通过。修订后三维独立脚本与样式 gzip 约 16.69、1.81 kB。将复验本地与 PR 全量用例。
+
+
+### V0.7.3 前置独立数学复核
+
+- **0.7.3 · 记录既有章节数学复核发现并隔离开发分支**（上一开发提交 `8167c9d0afa1b6b23b6e00cde3c00f899253c747`）已审阅第一至五章既有内容的独立复算，发现二次不等式边界取舍、平移说明、近驻点最值表、三角和向量消差、复数变换对象等问题。独立复核数据不计入自动通过项。此阶段只记录待修复情况，下一步先写可复现的边界测试，再按章修正。
