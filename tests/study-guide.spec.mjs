@@ -129,3 +129,43 @@ test("知识索引 · 自由实验室、亮暗配色、窄屏与横屏不遮挡�
     await guide.locator("summary").click();
   }
 });
+test("知识索引 · 自由实验室按章直达，恢复全部时保留同一实验参数", async ({
+  page,
+}) => {
+  await page.goto("./#lab");
+  const scope = page.getByRole("combobox", { name: "选择实验章节" });
+  const shown = page.locator(".tabs button:visible");
+  const total = await shown.count();
+  const active = page.locator('.tabs [aria-pressed="true"]');
+  const guide = page.locator(".study-companion");
+  await scope.selectOption("6");
+  await expect(shown).toHaveCount(2);
+  await expect(active).toContainText("数列基础");
+  await expect(guide).toHaveAttribute("data-model", "sequences");
+  await page.locator("#seq-first").fill("-3/7");
+  await scope.selectOption("");
+  await expect(shown).toHaveCount(total);
+  await expect(page.locator("#seq-first")).toHaveValue("-3/7");
+  await scope.selectOption("6");
+  await expect(page.locator("#seq-first")).toHaveValue("-3/7");
+  await shown.last().click();
+  await expect(guide).toHaveAttribute("data-model", "sums");
+  await scope.selectOption("7");
+  await expect(shown).toHaveCount(3);
+  await expect(page.locator(".sl-plot svg")).toBeVisible();
+  await scope.selectOption("1");
+  await expect(shown).toHaveCount(2);
+  await expect(page.locator(".sl-plot")).toHaveCount(0);
+  await expect(guide).toHaveAttribute("data-model", "sets");
+  await page.goto("./#methods");
+  await page.getByRole("button", { name: "名词速查" }).click();
+  await page.getByRole("searchbox").fill("等比");
+  await expect(page.locator(".study-word:visible summary").first()).toHaveText(
+    "等比数列",
+  );
+  await expect(
+    page
+      .locator(".study-word:visible")
+      .filter({ has: page.locator("summary", { hasText: "等差数列" }) }),
+  ).toHaveCount(0);
+});

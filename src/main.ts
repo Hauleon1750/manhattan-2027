@@ -2,7 +2,7 @@ import "./style.css";
 import { models } from "./models";
 import { chapters, chapter, methods } from "./content";
 import { icon } from "./ui/icons";
-import { companion, lesson, library } from "./ui/study.ts";
+import { chapterOptions, companion, lesson, library } from "./ui/study.ts";
 import type { Model } from "./ui/controls";
 const main = document.querySelector("main")!;
 const nav = document.querySelector("nav")!;
@@ -121,16 +121,29 @@ function route() {
       featureCards();
   else if (active === "methods") {
     main.innerHTML =
-      intro(routes[active], "查找解题步骤和名词解释，带着问题去做实验。") +
+      intro(routes[active], "查解法、读释义，再用实验验证。") +
       '<div class="study-library"></div>';
     library(main.querySelector(".study-library")!, models);
   } else {
     main.innerHTML =
-      intro(routes.lab, "自由切换实验，切换时参数恢复默认值。") +
+      `<div class="intro lab-intro"><h1>${routes.lab}</h1><select class="study-chapter" aria-label="选择实验章节">${chapterOptions(models)}</select><p>自由切换实验，切换时参数恢复默认值。</p></div>` +
       '<div class="tabs">' +
       models.map((m) => "<button>" + m.title + "</button>").join("") +
       '</div><div class="experiment"></div><div class="lab-study"></div>';
     const tabs = main.querySelectorAll<HTMLButtonElement>(".tabs button");
+    const scope = main.querySelector<HTMLSelectElement>(".study-chapter")!;
+    scope.onchange = () => {
+      const visible: number[] = [];
+      tabs.forEach((btn, i) => {
+        btn.hidden = !!scope.value && String(models[i].chapter) !== scope.value;
+        btn.classList.remove("last-single");
+        if (!btn.hidden) visible.push(i);
+      });
+      if (visible.length % 2)
+        tabs[visible[visible.length - 1]].classList.add("last-single");
+      if (!visible.some((i) => tabs[i].getAttribute("aria-pressed") === "true"))
+        choose(visible[0]);
+    };
     function choose(i: number) {
       tabs.forEach((btn, k) =>
         btn.setAttribute("aria-pressed", String(k === i)),
@@ -147,6 +160,7 @@ function route() {
           if (btn.getAttribute("aria-pressed") !== "true") choose(i);
         }),
     );
+    if (tabs.length % 2) tabs[tabs.length - 1].classList.add("last-single");
     choose(0);
   }
   window.scrollTo(0, 0);

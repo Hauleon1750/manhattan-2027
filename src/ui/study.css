@@ -12,7 +12,8 @@
   gap: 8px;
   grid-template-columns: minmax(0, 1fr) 8rem auto;
 }
-.study-fields :is(input, select) {
+.study-fields input,
+.study-chapter {
   font: inherit;
   min-width: 0;
   min-height: 44px;
@@ -21,6 +22,36 @@
   border: 1px solid var(--border);
   border-radius: 7px;
   padding-inline: 12px;
+}
+.study-chapter {
+  appearance: none;
+  padding-right: 2.1rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--accent) 50%),
+    linear-gradient(135deg, var(--accent) 50%, transparent 50%);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  background-position:
+    right 17px center,
+    right 12px center;
+}
+.lab-intro {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+}
+.lab-intro p {
+  grid-column: 1 / -1;
+}
+.tabs button[hidden] {
+  display: none;
+}
+.crumb + h1,
+.lesson summary,
+.tabs button,
+.card h3 {
+  text-wrap: balance;
 }
 .study-fields input::placeholder {
   color: var(--muted);
@@ -98,7 +129,11 @@
   display: grid;
   gap: 4px 12px;
 }
+.study-companion dd {
+  text-align: start;
+}
 .study-companion dt {
+  white-space: normal;
   font-weight: 600;
   color: var(--accent);
 }
@@ -148,6 +183,9 @@
   }
 }
 @media (max-width: 620px) {
+  .tabs button.last-single {
+    grid-column: 1 / -1;
+  }
   .study-filter {
     gap: 8px;
     margin-bottom: 12px;

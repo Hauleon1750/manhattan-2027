@@ -69,16 +69,20 @@ export function companion(id: string, models: Model[]) {
   );
 }
 
-export function library(root: HTMLElement, models: Model[]) {
-  const byId = new Map(models.map((m) => [m.id, m]));
+export function chapterOptions(models: Model[]) {
   const options = [...new Set(models.map((m) => m.chapter))]
     .sort((a, b) => a - b)
     .map((n) => '<option value="' + n + '">' + chapter(n) + "</option>")
     .join("");
+  return '<option value="">全部章节</option>' + options;
+}
+
+export function library(root: HTMLElement, models: Model[]) {
+  const byId = new Map(models.map((m) => [m.id, m]));
   const prepare = (m: Model, markup: string, ...content: string[]) => ({
     markup,
     chapter: String(m.chapter),
-    key: studyKey(chapter(m.chapter), m.title, m.topic, ...content),
+    key: studyKey(chapter(m.chapter), m.title, ...content),
   });
   const lessons = methods.map((m) =>
     prepare(byId.get(m.model)!, lesson(m, true), m.title, ...m.steps),
@@ -105,7 +109,7 @@ export function library(root: HTMLElement, models: Model[]) {
     </div>
     <div class="study-fields">
       <input type="search" placeholder="输入关键词或公式" aria-label="搜索方法和名词" enterkeyhint="search">
-      <select aria-label="筛选章节"><option value="">全部章节</option>${options}</select>
+      <select class="study-chapter" aria-label="筛选章节">${chapterOptions(models)}</select>
       <button class="study-clear">清空筛选</button>
     </div>
     <div class="study-tally"><p class="study-total" role="status" aria-atomic="true"></p>
