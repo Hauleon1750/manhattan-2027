@@ -221,3 +221,71 @@ test("窄屏和横屏边界尺寸 · 宽字体下长小数零点、分数轴与�
     }
   }
 });
+test("临界读数 · 缺口右侧的近根和空心端点在同一视图可区分", async ({
+  page,
+}, info) => {
+  if (info.project.name !== "desktop")
+    await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "applications");
+  await page.getByRole("button", { name: "缺口", exact: true }).click();
+  await page.locator("#num-a").fill("0.999999");
+  for (const view of ["原函数", "水平线"]) {
+    await page.getByRole("button", { name: view, exact: true }).click();
+    const plot = page.locator(".ap-upper");
+    await expect(plot).toContainText("0 不取，右侧 1 根");
+    const [ring, dot] = await Promise.all([
+      plot.locator('[data-ap-limit="true"] circle').boundingBox(),
+      plot.locator('[data-ap-root="cross"] circle').boundingBox(),
+    ]);
+    expect(ring.width).toBeGreaterThan(dot.width);
+    expect(
+      Math.abs(ring.x + ring.width / 2 - dot.x - dot.width / 2),
+    ).toBeLessThan(0.1);
+    await visibleReadings(page);
+    await page.locator("#theme").click();
+  }
+  await page.locator("#num-a").fill("1");
+  await expect(page.locator(".ap-upper")).not.toContainText("右侧 1 根");
+  await expect(page.locator("[data-ap-root]")).toHaveCount(0);
+});
+
+test("临界读数 · 分数累加、零和条件、裂项与累乘首个无定义项", async ({
+  page,
+}, info) => {
+  if (info.project.name !== "desktop")
+    await page.setViewportSize({ width: 320, height: 640 });
+  await open(page, "sequences");
+  const pick = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await pick("等比与递推");
+  await page.locator("#seq-first").fill("392049/400000");
+  await page.locator("#seq-step").fill("1/50");
+  await page.locator("#seq-count").fill("11");
+  await pick("全览");
+  await expect(page.locator('[data-seq="addition"]')).toHaveText(
+    /上一步 ≈1\.00012，.*累计 ≈1\.00012$/,
+  );
+  await visibleReadings(page);
+  await page.locator("#seq-count").fill("10");
+  await page.locator("#seq-step").fill("-0.999999");
+  await pick("和求首项");
+  await page.locator("#seq-target").fill("0");
+  await expect(page.locator('[data-seq="rule"]')).toContainText("要求 a₁ = 0");
+  await visibleReadings(page);
+  await page.locator("#theme").click();
+  await open(page, "sums");
+  for (const [i, suffix] of [
+    [1, "₃"],
+    [5, "₅"],
+  ]) {
+    await page.locator(".sum-methods button").nth(i).click();
+    await page.locator("#sum-x").fill("1");
+    await page.locator("#sum-n").fill("5");
+    await page.locator("#sum-y").fill("-4");
+    await expect(page.locator('[data-sum="selectedName"]')).toHaveText(
+      "当前项 a" + suffix,
+    );
+    await expect(page.locator('[data-sum="selected"]')).toHaveText("无定义");
+    await visibleReadings(page);
+  }
+});
