@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.6.0 · main · `8167c9d0afa1b6b23b6e00cde3c00f899253c747`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076) 成功。
-- 当前开发 V0.6.1 · `dev/spatial-sections`。本次记录前的提交 `a921adee0197f4558567d63631af6acefddb3616`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/spatial-sections` 交叉核对。
-- 接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 2/2 项通过，新图板双引擎 22 组视口共 1072 帧，所有监测项意外变化均为 0 CSS px。另有五项导航、主题及宽度边界测试通过。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+- 当前开发 V0.6.1 · `dev/spatial-sections`。本次记录前的提交 `a9ea2414ed53e648e174a18cf9a2757730af9cd4`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/spatial-sections` 交叉核对。
+- 本地全量验收通过。324/324 项单元、类型检查和生产构建通过，468/468 项浏览器测试通过。稳定性日志共 23763 帧，最大位移 0 CSS px。其中新增实验室矩阵的 110 组双引擎视口共 4721 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。用有理数全点对求交、平面凸包和鞋带公式独立复算了 540 组截面。点、整棱、整面、无交点、三至六边形的判定和度量均吻合。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
 
 ## 接续顺序
 
@@ -43,6 +43,7 @@
 | 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
 | 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
 | 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
+| 0.7.3 | `dev/site-review` | [`a4fa3d888aac8551e2feca8fff1983303ff8d65d`](https://github.com/Hauleon1750/manhattan-2027/blob/a4fa3d888aac8551e2feca8fff1983303ff8d65d/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -113,3 +114,5 @@
 - **0.6.1 · 稳定截平面倾角读数和平板拖动，保留微小非零面积的幂次**（上一开发提交 `b540d4a96d269de4e5fc90682a18af0e0dc03bb3`）针对 768 像素 WebKit 页面滚动 217 CSS px 和负倾角读数溢出，固定单栏平板图板位置、保留完整触控区并加宽倾角读数。极小非零面积用七位有效数字与十的幂表示。截面专项单元 21/21、构建、双引擎 22 组视口 1072 帧通过，最大意外变化 0 CSS px。另用宽字体核对 672 个状态，未见读数溢出。待提交注册及版本文档。
 
 - **0.6.1 · 接入空间位置关系与动态截面实验室及逐帧验收，更新 V0.6.1 文档**（上一开发提交 `a921adee0197f4558567d63631af6acefddb3616`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 2/2 项通过，新图板双引擎 22 组视口共 1072 帧，所有监测项意外变化均为 0 CSS px。另有五项导航、主题及宽度边界测试通过。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
+
+- **0.6.1 · 记录 V0.6.1 本地全量验收和逐帧数据**（上一开发提交 `a9ea2414ed53e648e174a18cf9a2757730af9cd4`）本地全量验收通过。324/324 项单元、类型检查和生产构建通过，468/468 项浏览器测试通过。稳定性日志共 23763 帧，最大位移 0 CSS px。其中新增实验室矩阵的 110 组双引擎视口共 4721 帧，滑块、控制区、滚动、图板、公式与横向溢出各项最大变化均为 0 CSS px。用有理数全点对求交、平面凸包和鞋带公式独立复算了 540 组截面。点、整棱、整面、无交点、三至六边形的判定和度量均吻合。手机为浏览器模拟。下一步创建 PR，等待 GitHub Actions 全量验收后合入并核验线上版本。
