@@ -459,3 +459,55 @@ test("椭圆与双曲线 · 逐帧检查长公式、细长曲线、双支切换�
     );
   }
 });
+
+test("椭圆与双曲线 · 宽字形下的极小焦半径、距离差与离心率完整显示", async ({
+  page,
+}) => {
+  await open(page);
+  await page
+    .locator(".cn-board")
+    .evaluate((el) => el.style.setProperty("--serif", '"DejaVu Serif", serif'));
+  for (const [width, height] of [
+    [320, 640],
+    [412, 915],
+    [430, 932],
+    [812, 375],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await tap(button(page, "重置"));
+    const metrics = () =>
+      page.locator(".cn-brief").evaluate(async (el) => {
+        await document.fonts.ready;
+        await new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done)),
+        );
+        return {
+          height: el.getBoundingClientRect().height,
+          issues: [...el.querySelectorAll(".readout")]
+            .filter(
+              (n) =>
+                n.scrollHeight > n.clientHeight ||
+                n.scrollWidth > n.clientWidth,
+            )
+            .map((n) => n.textContent),
+        };
+      });
+    const initial = await metrics();
+    expect(initial.issues).toEqual([]);
+    await apply(page, { a: 100, b: 0.000001, θ: -359.999999 });
+    await expect(read(page, "d2")).toContainText("×10⁻¹⁴");
+    expect(await metrics(), width + " 焦半径").toEqual(initial);
+    await apply(page, { a: 3, b: 2.999999 });
+    await expect(read(page, "eShort")).toContainText("0.0008164965");
+    expect(await metrics(), width + " 离心率").toEqual(initial);
+    await tap(button(page, "双曲线"));
+    for (const a of [0.000001, 99.999999]) {
+      await apply(page, { a, b: 3, t: -3.999999 });
+      await expect(read(page, "invariant")).toHaveText(
+        "|PF₁ − PF₂| = " + (a < 1 ? "0.000002" : "199.999998"),
+      );
+      expect(await metrics(), width + " 距离差").toEqual(initial);
+    }
+  }
+});
