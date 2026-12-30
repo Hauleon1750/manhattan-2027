@@ -1,5 +1,5 @@
 import { numberText } from "./transform.ts";
-import { trig } from "./trig.ts";
+import { constantSine } from "./angle-precision.ts";
 
 export type SineParameters = [a: number, omega: number, phi: number, k: number];
 export const defaults = [2, 2, Math.PI / 2, 1] as const;
@@ -58,20 +58,16 @@ export function sine([a, omega, phi, k]: readonly [...SineParameters]) {
   }
   const params = { a, omega, phi, k };
   if (!a || !omega) {
-    const r = fraction(phi);
-    const s = r ? trig(((r.p % (2 * r.q)) * 180) / r.q).sin : Math.sin(phi);
-    // Exact half/integer sines allow exact cancellation at decimal inputs.
-    const c = Number.isInteger(2 * s)
-      ? (Math.round(a * 1e6) * s + Math.round(k * 1e6)) / 1e6
-      : a * s + k;
+    const constant = constantSine(a, fraction(phi) ?? phi, k);
     return {
       ...params,
+      constantExact: constant.exact,
       amplitude: 0,
       period: null,
       shift: null,
       axis: null,
-      minimum: c,
-      maximum: c,
+      minimum: constant.value,
+      maximum: constant.value,
       points: [],
     };
   }

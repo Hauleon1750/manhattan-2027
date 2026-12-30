@@ -10,6 +10,7 @@ import {
   type SineParameters,
 } from "../math/sine.ts";
 import { numberText } from "../math/transform.ts";
+import { numberText as valueText } from "./vector-lesson.ts";
 import { segments, watchPlot, type Model } from "../ui/controls.ts";
 import { icon } from "../ui/icons.ts";
 import {
@@ -45,7 +46,8 @@ function axes({ axis, period }: Sine) {
 }
 
 function summary(m: Sine, dense: boolean) {
-  if (m.period === null) return "常函数 y = " + numberText(m.minimum);
+  if (m.period === null)
+    return "常函数 y " + (m.constantExact ? "= " : "≈ ") + valueText(m.minimum);
   if (dense) return "原函数过密，蓝色带表示其值域";
   return "初相 " + radianText(m.phi) + " · " + movement(m.shift);
 }
@@ -159,8 +161,9 @@ export const sineTransformation: Model = {
           return node;
         }),
       );
-      const min = numberText(minimum),
-        max = numberText(maximum);
+      const approximate = m.period === null && !m.constantExact;
+      const min = valueText(minimum),
+        max = valueText(maximum);
       write(
         ".sine-data .mapping",
         period ? "ωx + φ = ω(x − h)，h = −φ/ω" : "常函数的图像是水平直线",
@@ -187,9 +190,14 @@ export const sineTransformation: Model = {
           : radianText(shift) + "（" + movement(shift) + "）",
       );
       write(".axes", axes(m));
-      write(".maximum", max);
-      write(".minimum", min);
-      write(".bounds", period ? "[" + min + ", " + max + "]" : "{" + min + "}");
+      write(".maximum", (approximate ? "≈ " : "") + max);
+      write(".minimum", (approximate ? "≈ " : "") + min);
+      write(
+        ".bounds",
+        period
+          ? "[" + min + ", " + max + "]"
+          : (approximate ? "约为 " : "") + "{" + min + "}",
+      );
       if (period) {
         write(
           ".horizontal",
@@ -219,7 +227,12 @@ export const sineTransformation: Model = {
           ".horizontal",
           a ? "ω = 0，相位恒为 φ，不能除以 ω。" : "A = 0，正弦项恒为零。",
         );
-        write(".vertical", a ? "y = A sin φ + k = " + min : "y = k = " + min);
+        write(
+          ".vertical",
+          a
+            ? "y = A sin φ + k " + (approximate ? "≈ " : "= ") + min
+            : "y = k = " + min,
+        );
         write(".direction", "直接画水平直线，无需五点作图。");
       }
       rows.forEach((row, i) => {
