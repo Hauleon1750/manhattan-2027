@@ -13,6 +13,7 @@ import {
   sectionHandles,
   defaultSectionLayers,
   draggedLine,
+  draggedIntercept,
 } from "../src/draw/parabola.ts";
 
 const near = (x, y, tol = 1e-8) =>
@@ -171,6 +172,51 @@ test("抛物线综合绘图 · 拖点目标、斜率和竖直分支互相反算�
   }
   assert.equal(draggedLine(v(1, 1), v(1.001, 3), 24).vertical, true);
   near(draggedLine(v(1, 1), v(-1, 2), 24).k, -0.5);
+});
+test("抛物线综合绘图 · 调截距时绕原截点转过竖直方向，横纵截距不可混用", () => {
+  for (const y of [-100, -1, 0, 1, 99.999999]) {
+    const pivot = v(0, y);
+    for (const offset of [-1, 0, 1]) {
+      const at = draggedIntercept(pivot, v(offset / 20, y + 2), 20);
+      assert.equal(at.vertical, true);
+      assert.equal(at.n, 0);
+    }
+    assert.deepEqual(draggedIntercept(pivot, v(2, y - 1), 20), {
+      vertical: false,
+      k: -0.5,
+      n: y,
+    });
+  }
+  for (const x of [
+    -100, -99.999999, -1.899999, -1, 0, 0.000001, 1, 12.25, 100,
+  ]) {
+    const pivot = v(x, 0);
+    assert.equal(draggedIntercept(pivot, v(x, 2), 20).n, x);
+    for (const target of [
+      v(x + 1, -80),
+      v(x - 1, -80),
+      v(x - 3, 1),
+      v(x + 8, 2),
+      v(x + 3, 0),
+    ]) {
+      const result = draggedIntercept(pivot, target, 20);
+      const { vertical, k, n } = result;
+      assert.equal(vertical, false);
+      assert.ok(Math.abs(n) <= 100 && Math.abs(k) <= 100);
+      assert.ok(Math.abs(k * x + n) <= 0.000000500001);
+      const input = {
+        ...initialParabola,
+        mode: "free",
+        line: [k, n, 0],
+        vertical,
+      };
+      const state = solveSection(input);
+      assert.equal(state.line.slope.value, k);
+      const want = target.y / (target.x - x);
+      const max = Math.min(100, 100 / Math.abs(x));
+      assert.ok(Math.abs(k - Math.max(-max, Math.min(max, want))) < 1.0001e-6);
+    }
+  }
 });
 test("抛物线综合绘图 · 隐藏辅助线、超大坐标及退化参数不产生旧交点或无效标记", () => {
   const noGuides = plot({}, { guides: false, mid: false });

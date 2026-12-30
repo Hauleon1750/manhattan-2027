@@ -239,6 +239,42 @@ test("抛物线综合 · 极近交点与精确代入对照，移动参数后保�
   await expect(box).not.toContainText("Δ");
 });
 
+test("抛物线综合 · 同一手势跨越竖直方向时保持起始截点，不交替改变直线与根数", async ({
+  page,
+}) => {
+  await open(page, "6");
+  await click(page, "K 方向");
+  await positionBoard(page);
+  const K = await snap(page, "K"),
+    N = await snap(page, "G");
+  await page.mouse.move(K.x, K.y);
+  await page.mouse.down();
+  for (const dx of [0, 0.75, 0, -0.75, 0]) {
+    await page.mouse.move(N.x + dx, K.y);
+    await expect(field(page, "k")).toBeDisabled();
+    await expect(field(page, "n")).toHaveValue("0");
+    await expect(read(page, "status")).toContainText("相切");
+    await expect(row(page, "交点 A")).toHaveText("(0, 0)");
+  }
+  await page.mouse.move(K.x, K.y);
+  await page.mouse.up();
+  await expect(field(page, "k")).toBeEnabled();
+  await expect(field(page, "n")).toHaveValue("1");
+  await click(page, "竖直线");
+  await edit(page, { n: 3 });
+  await positionBoard(page);
+  const start = await snap(page, "K");
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  await page.mouse.move(start.x - 28, start.y);
+  await page.mouse.up();
+  await expect(field(page, "k")).toBeEnabled();
+  const k = Number(await field(page, "k").inputValue());
+  expect(k).not.toBe(0);
+  expect(Number(await field(page, "n").inputValue()) + 3 * k).toBeCloseTo(0, 8);
+  await edit(page, { k: 0, n: 9 });
+  await expect(page.locator(".pa-view")).not.toContainText("整条弦");
+});
 test("抛物线综合 · 拖动描点、焦点、直线方向、截距及指定点，保留画布外滚动", async ({
   page,
 }, info) => {
