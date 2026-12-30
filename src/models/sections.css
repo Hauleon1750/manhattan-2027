@@ -114,7 +114,7 @@
 }
 .sc-angles > div {
   display: grid;
-  grid-template-columns: 3.5rem minmax(44px, 1fr) 6.75rem;
+  grid-template-columns: 3.5rem minmax(44px, 1fr) 8.25rem;
   align-items: center;
   gap: 4px;
 }
@@ -123,6 +123,8 @@
 }
 .sc-angles output {
   display: block;
+  margin: 0;
+  padding: 4px 5px;
   text-align: right;
   font: 0.94rem var(--serif);
   font-variant-numeric: tabular-nums;
@@ -255,8 +257,42 @@
   }
 }
 @container (width < 15rem) {
+  .sc-angles > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .sc-angles input {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
   .sc-panel .sc-bodies .segments {
     grid-template-columns: repeat(3, 1fr);
+  }
+}
+/* The single-column tablet view keeps the slice in sight, with the
+   graph and its moving labels above the full height of the slider. */
+@media (min-width: 621px) and (max-width: 840px) and (min-height: 700px) {
+  .sc-board {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: 8px;
+    box-shadow: 0 5px 12px #0c19220d;
+  }
+  .sc-board .sc-formula {
+    font-size: 1.02rem;
+  }
+  .sc-board .sc-formula .readout {
+    --lines: 1;
+  }
+  .sc-board .sc-plot {
+    height: clamp(130px, calc(50svh - 232px), 320px);
+    margin-block: 2px;
+  }
+  .sc-board .ex-values {
+    margin-top: 0;
+  }
+  .sc-panel :is(button, input, select, summary, a) {
+    scroll-margin-top: 50svh;
   }
 }
 @media (max-width: 620px) and (min-height: 700px) {

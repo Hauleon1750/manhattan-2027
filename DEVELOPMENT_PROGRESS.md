@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.6.0 · main · `8167c9d0afa1b6b23b6e00cde3c00f899253c747`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076) 成功。
-- 当前开发 V0.6.1 · `dev/spatial-sections`。本次记录前的提交 `909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/spatial-sections` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.6.1 · `dev/spatial-sections`。本次记录前的提交 `b540d4a96d269de4e5fc90682a18af0e0dc03bb3`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/spatial-sections` 交叉核对。
+- 针对 768 像素 WebKit 页面滚动 217 CSS px 和负倾角读数溢出，固定单栏平板图板位置、保留完整触控区并加宽倾角读数。极小非零面积用七位有效数字与十的幂表示。截面专项单元 21/21、构建、双引擎 22 组视口 1072 帧通过，最大意外变化 0 CSS px。另用宽字体核对 672 个状态，未见读数溢出。待提交注册及版本文档。
 
 ## 接续顺序
 
@@ -32,6 +32,17 @@
 | 0.5.0 | [`c6e9ce1949ddbd4dee3961eb99333425f61c8a80`](https://github.com/Hauleon1750/manhattan-2027/commit/c6e9ce1949ddbd4dee3961eb99333425f61c8a80) | [#13](https://github.com/Hauleon1750/manhattan-2027/pull/13) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52612255136) | 249 | 375 | 20540 帧，0 CSS px | [52614166993](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52614166993)，252 |
 | 0.5.1 | [`6d6e32b25fac6de69ac863497ea4760c57c55617`](https://github.com/Hauleon1750/manhattan-2027/commit/6d6e32b25fac6de69ac863497ea4760c57c55617) | [#14](https://github.com/Hauleon1750/manhattan-2027/pull/14) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52626947692) | 275 | 404 | 21631 帧，0 CSS px | [52631713331](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52631713331)，272 |
 | 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.6.2 | `dev/space-vectors` | [`a6cc21de6cc6cea006c38a956fe356dc382a5e8f`](https://github.com/Hauleon1750/manhattan-2027/blob/a6cc21de6cc6cea006c38a956fe356dc382a5e8f/DEVELOPMENT_PROGRESS.md) |
+| 0.7.0 | `dev/lines-circles` | [`2f1c8025f8aff806d2a014e8ce3c90f4361df503`](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md) |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -98,3 +109,5 @@
 ### V0.6.1 · 空间位置关系与动态截面实验室
 
 - 接续 `dev/spatial-sections` 的专项开发提交 `909e3dd15fcc061d0d20dfab56ffa2d147e1ecda`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/909e3dd15fcc061d0d20dfab56ffa2d147e1ecda/DEVELOPMENT_PROGRESS.md)。
+
+- **0.6.1 · 稳定截平面倾角读数和平板拖动，保留微小非零面积的幂次**（上一开发提交 `b540d4a96d269de4e5fc90682a18af0e0dc03bb3`）针对 768 像素 WebKit 页面滚动 217 CSS px 和负倾角读数溢出，固定单栏平板图板位置、保留完整触控区并加宽倾角读数。极小非零面积用七位有效数字与十的幂表示。截面专项单元 21/21、构建、双引擎 22 组视口 1072 帧通过，最大意外变化 0 CSS px。另用宽字体核对 672 个状态，未见读数溢出。待提交注册及版本文档。

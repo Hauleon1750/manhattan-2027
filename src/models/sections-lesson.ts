@@ -5,6 +5,7 @@ import {
   type Relations,
 } from "../math/sections.ts";
 import { intersectionName } from "../draw/sections.ts";
+import { superscript } from "../math/sequences.ts";
 import type { V3 } from "../math/space.ts";
 
 const minus = (s: string) => s.replaceAll("-", "−");
@@ -12,7 +13,9 @@ const number = (n: number) => minus(String(n));
 function rounded(v: number, precision: number) {
   if (!v) return "0";
   const s = Number(v.toPrecision(precision));
-  return minus(Math.abs(s) < 0.0001 ? s.toExponential() : String(s));
+  if (Math.abs(s) >= 0.0001) return number(s);
+  const [mantissa, exponent] = s.toExponential().split("e");
+  return minus(mantissa) + "×10" + superscript(Number(exponent));
 }
 // Coordinates and areas are display approximations, not predicate inputs.
 export const readMeasure = (v: number) =>

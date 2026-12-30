@@ -23,6 +23,7 @@ import {
 import { commitSpaceFrame } from "../ui/space-frame.ts";
 import { watchPlot, type Mount } from "../ui/controls.ts";
 import { bindParameters } from "../ui/parameters.ts";
+import { writeReadout as write } from "../ui/readout.ts";
 import { bindOrbit3 } from "../ui/orbit.ts";
 import {
   sectionsHtml,
@@ -37,9 +38,6 @@ const views: SectionView[] = ["solid", "flat", "relations"];
 const rounded = (x: number) => Math.round(x * 1e6) / 1e6;
 const select = (btns: HTMLButtonElement[], i: number) =>
   btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-const write = (el: Element, s: string) => {
-  if (el.textContent !== s) el.textContent = s;
-};
 const clamp = (x: number, lo: number, hi: number) =>
   Math.max(lo, Math.min(hi, x));
 

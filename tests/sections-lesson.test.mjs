@@ -53,7 +53,8 @@ test("开方近似不冒充精确值；切角极微小仍保留非零面积", ()
   assert.match(t.equation, /z = 2 \+ x \+ y/);
   assert.match(t.bounds, /端点|异号|同号/);
   assert.ok(s.area > 0);
-  assert.match(readMeasure(8.66e-13), /10|e/);
+  assert.equal(readMeasure(8.66e-13), "≈ 8.66×10⁻¹³");
+  assert.equal(readMeasure(1.23333379e-7), "≈ 1.233334×10⁻⁷");
   assert.notEqual(readMeasure(8.66e-13), "0");
 });
 test("退化、重合、空截面与空间关系的中文标签", () => {
