@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.7.1 · main · `48748ba99dc3616fa08368b4ea928494ce72fe21`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52701018410](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52701018410) 成功。
-- 当前开发 V0.7.2 · `dev/parabola-chords`。本次记录前的提交 `31a45b24cc136ae4799e8c8170fe56f34aff51fa`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/parabola-chords` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.7.2 · `dev/parabola-chords`。本次记录前的提交 `2dfa4c0b2eed5a1842b733719ab0f02cb278c25b`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/parabola-chords` 交叉核对。
+- 接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 7/7 项通过，新图板双引擎 22 组视口共 1265 帧，所有监测项意外变化均为 0 CSS px。追加两端宽字形 770 个状态，读数未溢出。已复核 320 与 375 像素竖屏、812 像素横屏和 1440 像素桌面，抽查焦点弦、渐近线降次、水平弦和中点弦。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
 
 ## 接续顺序
 
@@ -36,6 +36,14 @@
 | 0.6.2 | [`1b9fbcee098fe5ce60af6bbef976b4e3477f73c4`](https://github.com/Hauleon1750/manhattan-2027/commit/1b9fbcee098fe5ce60af6bbef976b4e3477f73c4) | [#17](https://github.com/Hauleon1750/manhattan-2027/pull/17) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52670720769) | 349 | 506 | 25080 帧，0 CSS px | [52673624100](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52673624100)，342 |
 | 0.7.0 | [`6d7e3e3a15614c0ede67dbeb9b8ecb274b52916b`](https://github.com/Hauleon1750/manhattan-2027/commit/6d7e3e3a15614c0ede67dbeb9b8ecb274b52916b) | [#18](https://github.com/Hauleon1750/manhattan-2027/pull/18) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52684243848) | 379 | 532 | 26260 帧，0 CSS px | [52686690430](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52686690430)，360 |
 | 0.7.1 | [`48748ba99dc3616fa08368b4ea928494ce72fe21`](https://github.com/Hauleon1750/manhattan-2027/commit/48748ba99dc3616fa08368b4ea928494ce72fe21) | [#19](https://github.com/Hauleon1750/manhattan-2027/pull/19) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52697777252) | 405 | 561 | 28046 帧，0 CSS px | [52701018410](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52701018410)，380 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.7.3 | `dev/site-review` | [`911cd10533ba3c7f95a539af2cf85e0a3caa123e`](https://github.com/Hauleon1750/manhattan-2027/blob/911cd10533ba3c7f95a539af2cf85e0a3caa123e/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -148,3 +156,5 @@
 ### V0.7.2 · 抛物线与圆锥曲线综合实验室
 
 - 接续 `dev/parabola-chords` 的专项开发提交 `31a45b24cc136ae4799e8c8170fe56f34aff51fa`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/31a45b24cc136ae4799e8c8170fe56f34aff51fa/DEVELOPMENT_PROGRESS.md)。
+
+- **0.7.2 · 接入抛物线与圆锥曲线综合实验室及逐帧验收，更新 V0.7.2 文档**（上一开发提交 `2dfa4c0b2eed5a1842b733719ab0f02cb278c25b`）接入知识目录、模型工厂、方法库和自由实验室。已通过类型检查与生产构建，针对性浏览器 7/7 项通过，新图板双引擎 22 组视口共 1265 帧，所有监测项意外变化均为 0 CSS px。追加两端宽字形 770 个状态，读数未溢出。已复核 320 与 375 像素竖屏、812 像素横屏和 1440 像素桌面，抽查焦点弦、渐近线降次、水平弦和中点弦。同步更新六份项目文档。下一步执行全站单元、生产构建、历史回归与完整浏览器测试，尚未合并或部署。
