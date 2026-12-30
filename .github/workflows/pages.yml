@@ -47,7 +47,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # The online phone suite now includes every lab, lesson and glossary link.
+    # Leave time to restore the previous artifact if verification fails.
+    timeout-minutes: 45
     permissions:
       actions: read
       pages: write
