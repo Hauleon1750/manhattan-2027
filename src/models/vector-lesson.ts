@@ -8,18 +8,41 @@ import {
 import type { Law } from "../draw/vectors.ts";
 
 const minus = (text: string) => text.replace("-", "−");
+function precision(n: number, compact: boolean) {
+  const abs = Math.abs(n);
+  const scientific =
+    abs < (compact ? 0.01 : 0.000001) || abs >= (compact ? 10000 : 1e12);
+  const places = scientific ? (compact ? 2 : 10) : compact ? 4 : 12;
+  return { scientific, places };
+}
 export function numberText(n: number, compact = false) {
   if (!n) return "0";
-  const abs = Math.abs(n);
-  const rounded = +n.toPrecision(compact ? 4 : 12);
-  if (abs < (compact ? 0.01 : 0.000001) || abs >= (compact ? 10000 : 1e12)) {
-    const [digits, exp] = n.toExponential(compact ? 1 : 9).split("e");
+  const { scientific, places } = precision(n, compact);
+  if (scientific) {
+    const [digits, exp] = n.toExponential(places - 1).split("e");
     const power = String(+exp).replace(/[-0-9]/g, (c) =>
       c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c],
     );
     return minus(String(+digits)) + "×10" + power;
   }
-  return minus(String(rounded));
+  return minus(String(+n.toPrecision(places)));
+}
+
+// Count digits in the unrounded product, including sums just beyond the
+// safe-integer range. Powers of ten do not consume significant digits.
+function productRounded(value: number, units: bigint, compact = false) {
+  const significant = String(units < 0n ? -units : units).replace(/0+$/, "");
+  return significant.length > precision(value, compact).places;
+}
+export function roundedPair(
+  p: Vec,
+  units: { x: bigint; y: bigint },
+  compact = false,
+) {
+  return (
+    productRounded(p.x, units.x, compact) ||
+    productRounded(p.y, units.y, compact)
+  );
 }
 export function pairText(p: Vec, compact = false) {
   return "(" + numberText(p.x, compact) + ", " + numberText(p.y, compact) + ")";
@@ -131,7 +154,10 @@ export function steps(state: VectorState, law: Law) {
           " 倍。",
     combine: "先求 λa 和 μb。" + lawText,
   }[mode];
-  const row = (x: number, y: number, value: number, name: string) => {
+  const row = (axis: "x" | "y", name: string) => {
+    const x = a[axis],
+      y = b[axis],
+      value = c![axis];
     const expr =
       mode === "combine" || mode === "scale"
         ? factor(lambda) +
@@ -139,8 +165,11 @@ export function steps(state: VectorState, law: Law) {
           factor(x) +
           (mode === "combine" ? " + " + factor(mu) + " × " + factor(y) : "")
         : numberText(x) + (mode === "add" ? " + " : " − ") + factor(y);
-    const sign = +value.toPrecision(12) === value ? " = " : " ≈ ";
+    const sign =
+      "units" in state && productRounded(value, state.units.c[axis])
+        ? " ≈ "
+        : " = ";
     return name + " = " + expr + sign + numberText(value);
   };
-  return [intro, row(a.x, b.x, c!.x, "横分量"), row(a.y, b.y, c!.y, "纵分量")];
+  return [intro, row("x", "横分量"), row("y", "纵分量")];
 }

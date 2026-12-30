@@ -31,6 +31,7 @@ import {
   numberText,
   pairText,
   productText,
+  roundedPair,
   signedComponents,
   steps,
 } from "./vector-lesson.ts";
@@ -163,7 +164,10 @@ export const vectors: Model = {
       const expression = c ? formulas[mode] : ["", "|a|", " = 0", ""];
       expression.forEach((s, i) => set(formula[i], s));
       const rounded =
-        c && [c.x, c.y].some((x) => numberText(x, true) !== numberText(x));
+        c &&
+        ("units" in state
+          ? roundedPair(c, state.units.c, true)
+          : [c.x, c.y].some((x) => numberText(x, true) !== numberText(x)));
       set(
         formula[4],
         c ? (rounded ? " ≈ " : " = ") + pairText(c, true) : " · 无法单位化",
@@ -191,8 +195,9 @@ export const vectors: Model = {
       set(find(".v-det"), "D = x₁y₂ − y₁x₂ = " + productText(rel.det));
       set(find(".v-condition"), describeRelation(state));
       const combined = combination(a, b, lambda, mu);
-      [combined.first, combined.second, combined.c].forEach((p, i) => {
-        const rounded = [p.x, p.y].some((n) => +n.toPrecision(12) !== n);
+      (["first", "second", "c"] as const).forEach((key, i) => {
+        const p = combined[key];
+        const rounded = roundedPair(p, combined.units[key]);
         set(
           terms[i],
           ["λa", "μb", "λa + μb"][i] + (rounded ? " ≈ " : " = ") + pairText(p),

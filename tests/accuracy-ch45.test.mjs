@@ -8,7 +8,7 @@ import { solveVectors } from "../src/math/vectors.ts";
 import { complexReadout } from "../src/models/complex-lesson.ts";
 import { dotReadout } from "../src/models/dot-lesson.ts";
 import { identities } from "../src/models/triangle-lesson.ts";
-import { steps } from "../src/models/vector-lesson.ts";
+import { roundedPair, steps } from "../src/models/vector-lesson.ts";
 
 // Independent reference for the same cancellation in three different labs.
 // cos 15° = sin 75° = √(2 + √3)/2. Rationalise R − S cos 15° twice:
@@ -117,6 +117,11 @@ test("向量 · 线性组合超出安全整数后，精确读数保留末位或�
       0,
       0,
     ]);
+    for (const compact of [false, true]) {
+      // The overview and the worked solution use different precisions.
+      assert.equal(roundedPair(model.c, model.units.c, compact), mu !== 0);
+      assert.equal(roundedPair(model.first, model.units.first, compact), false);
+    }
     return steps(model, "triangle").slice(1);
   };
   // 100 × 100 + 10⁻⁶ × 10⁻⁶ = 10000.000000000001.
