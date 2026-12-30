@@ -4,6 +4,7 @@ import {
   sectionGraph,
   sectionHandles,
   draggedLine,
+  draggedIntercept,
   defaultSectionLayers,
   type SectionHandle,
 } from "../draw/parabola.ts";
@@ -131,7 +132,7 @@ export const parabola: Model = {
     let state = solveSection(initialParabola);
     let scene = sectionScene(state, layers);
     let plane: AnalyticPlane, frozen: AnalyticPlane | undefined;
-    let target: Vec | undefined;
+    let target: Vec | undefined, pivot: Vec | undefined;
     let handles: ReturnType<typeof sectionHandles> = [];
     const plot = watchPlot(
       board,
@@ -315,7 +316,7 @@ export const parabola: Model = {
         !state.shape.usable
           ? "请先恢复有效的曲线。"
           : scene.limited
-            ? "有交点在近景之外。点“全景”查看远交点及整条弦。"
+            ? "交点离原点较远。点“全景”可将全部交点纳入视野。"
             : layers.wide
               ? "全景会纳入远处交点。很接近的点请对照数值。"
               : note[mode],
@@ -362,9 +363,16 @@ export const parabola: Model = {
           setCurve([Math.max(-limit, Math.min(limit, t))], 1);
         } else if (name === "K") {
           target = p;
-          const next = draggedLine(state.anchor, p, start.scale);
-          vertical = next.vertical;
-          setLine([vertical ? line[0] : next.k]);
+          if (mode === "free") {
+            pivot ??= state.anchor;
+            const next = draggedIntercept(pivot, p, start.scale);
+            vertical = next.vertical;
+            setLine([vertical ? line[0] : next.k, next.n]);
+          } else {
+            const next = draggedLine(state.anchor, p, start.scale);
+            vertical = next.vertical;
+            setLine([vertical ? line[0] : next.k]);
+          }
         } else if (mode === "focus" && state.shape.kind === "parabola") {
           const n = 2 * state.shape.sign * p[state.shape.axis];
           const value = draggedValue(n, values[0], start.scale / 2);
@@ -386,14 +394,14 @@ export const parabola: Model = {
       },
       (name) => {
         active = name;
-        target = undefined;
+        target = pivot = undefined;
         frozen = undefined;
         render();
       },
     );
     function update(change: () => void) {
       cancel();
-      target = undefined;
+      target = pivot = undefined;
       frozen = undefined;
       batch = true;
       active = "G";

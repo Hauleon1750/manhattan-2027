@@ -108,6 +108,22 @@ export function draggedLine(anchor: Vec, target: Vec, scale: number) {
         : onGrid(Math.max(-100, Math.min(100, dy / dx))),
   };
 }
+// N is a y-intercept for a sloped line and an x-intercept for a vertical
+// line. Use the intercept at pointer-down as the pivot for the whole drag.
+export function draggedIntercept(pivot: Vec, target: Vec, scale: number) {
+  const next = draggedLine(pivot, target, scale);
+  if (next.vertical) return { ...next, n: pivot.x };
+  if (pivot.x === 0) return { ...next, n: pivot.y };
+
+  // The gesture started on x = h, so n = −kh. Restrict k first, rather
+  // than clipping n and translating the line. Work on the six-place input
+  // grid. The constrained integer product is at most 10^14 (< 2^53).
+  const h = Math.round(pivot.x * 1e6);
+  const limit = Math.floor(1e14 / Math.abs(h));
+  const ticks = Math.max(-limit, Math.min(limit, Math.round(next.k * 1e6)));
+  const n = Math.round((-ticks * h) / 1e6) / 1e6 || 0;
+  return { vertical: false, k: ticks / 1e6 || 0, n };
+}
 const xy = (p: Vec) => p.x + " " + p.y;
 function parabolaPath(
   s: Extract<SectionShape, { kind: "parabola" }>,
