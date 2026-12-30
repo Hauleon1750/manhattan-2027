@@ -704,3 +704,44 @@ test("立体几何 · 平板竖屏将棱长滑块居中后可触及整行", asyn
     expect(misses, width + "×" + height).toEqual([]);
   }
 });
+
+test("立体几何 · 小球的完整有效数字和十的幂在宽字体下不溢出", async ({
+  page,
+}) => {
+  await ready(page);
+  await pick(page, ".sl-choices", 8).click();
+  const metrics = page.locator(".sl-metrics");
+  await metrics.evaluate((el) =>
+    el.style.setProperty("--serif", '"DejaVu Serif", serif'),
+  );
+  const sizes = async () =>
+    metrics.locator(".readout").evaluateAll(async (boxes) => {
+      await document.fonts.ready;
+      return boxes.map((el) => [
+        el.clientWidth,
+        el.clientHeight,
+        Math.max(
+          0,
+          el.scrollWidth - el.clientWidth,
+          el.scrollHeight - el.clientHeight,
+        ),
+      ]);
+    });
+  for (const width of [320, 375, 390, 412, 430, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    const radius = page.locator("#sl-size-0");
+    await radius.fill("3");
+    const baseline = await sizes();
+    await radius.fill("0.000001");
+    await expect(metrics.locator(".readout")).toHaveText([
+      "≈ 1.2566371×10⁻¹¹",
+      "≈ 4.1887902×10⁻¹⁸",
+    ]);
+    const changed = await sizes();
+    expect(
+      changed.map((s) => s[2]),
+      width + "px",
+    ).toEqual([0, 0]);
+    expect(changed).toEqual(baseline);
+  }
+});

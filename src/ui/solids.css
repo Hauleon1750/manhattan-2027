@@ -259,6 +259,11 @@
   margin-block: 8px;
   overflow-wrap: anywhere;
 }
+@container (width < 28rem) {
+  .sl-metrics .readout {
+    --lines: 2;
+  }
+}
 @container (width < 25rem) {
   .sl-block .sl-reason {
     --lines: 6;
@@ -280,7 +285,6 @@
     font-size: 1.04rem;
   }
   .sl-metrics .readout {
-    --lines: 2;
     font-size: 0.87rem;
   }
   .sl-dimensions .coeff-note .readout {
