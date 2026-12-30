@@ -178,7 +178,7 @@ function guides(p: Projector3, s: Solid, marks: Label3[]) {
   if (!s.mesh) return "";
   const { vertices: v } = s.mesh;
   const edge = (a: V3, b: V3, label: string, dashed = false, color = rust) => {
-    marks.push({ point: mean3([a, b]), text: label, color });
+    marks.push({ point: mean3([a, b]), text: label, color, dimension: true });
     return segment3(p, a, b, color, dashed ? 1.7 : 2.55, dashed ? "5 3" : "");
   };
   let result = "";
@@ -311,7 +311,22 @@ export function plotSolid(
       : pair && relation === "outer"
         ? pair
         : { center: origin, radius: s.radius };
-  const p = projector3(width, height, bounds.center, bounds.radius, camera, 24);
+  // An exact fit would make *every* cube or sphere fill the same pixels,
+  // hiding all changes of its only dimension. Reserve a decreasing margin
+  // while keeping very small positive solids legible.
+  const d = s.dimensions[0];
+  const fit =
+    s.dimensions.length === 1
+      ? 0.5 + (0.5 * d) / (d + solidsData[s.id].defaults[0] / 5)
+      : 1;
+  const p = projector3(
+    width,
+    height,
+    bounds.center,
+    bounds.radius / fit,
+    camera,
+    24,
+  );
   const marks = vertexLabels(s, net ?? undefined);
   let drawing = "";
   if (net) drawing += drawNet(p, s, net, opacity, auxiliary);
@@ -351,6 +366,7 @@ export function plotSolid(
         drawing += segment3(p, c, anchor, green, 2.2, "5 3");
         marks.push({
           point: mean3([c, anchor]),
+          dimension: true,
           text: s.id === "sphere" ? "R" : "ρ",
           color: green,
         });

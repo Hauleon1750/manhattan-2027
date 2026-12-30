@@ -1,0 +1,287 @@
+.sum-board,
+.sum-panel {
+  --sum-face: Georgia, "Liberation Serif", var(--serif);
+}
+.sum-board .toolbar h2 {
+  font-size: 1.25rem;
+  color: var(--blue);
+}
+.sum-original .readout,
+.sum-line .readout {
+  font-family: var(--sum-face);
+  text-align: center;
+  color: var(--blue);
+  font-size: 1.08rem;
+  font-weight: bold;
+}
+.sum-original .readout {
+  margin: 4px 0;
+}
+.sum-line .readout {
+  font-size: 1.1rem;
+  color: var(--green);
+}
+.sum-line {
+  margin-bottom: 7px;
+}
+.sum-plot {
+  height: clamp(220px, 60cqi, min(54vh, 355px));
+  margin: 0;
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.sum-plot svg {
+  display: block;
+  height: 100%;
+  max-height: none;
+  user-select: none;
+}
+.sum-plot [data-cell] text {
+  font-family: var(--sum-face);
+}
+.sum-plot [data-tone="hot"] text {
+  font-weight: 700;
+}
+.sum-position {
+  display: grid;
+  align-items: center;
+  /* Reserve the step and column numbers even with wide fallback digits.
+     Flexible tracks alone can wrap “14/23 步” by one glyph on WebKit. */
+  grid-template-columns: minmax(4.7em, 1fr) minmax(0, 2.5fr) minmax(
+      6.3em,
+      1.2fr
+    );
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  margin-top: 4px;
+  font-size: 0.89rem;
+  color: var(--muted);
+}
+.sum-position [data-sum="title"] {
+  text-align: center;
+  font-weight: bold;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.sum-position [data-sum="window"] {
+  text-align: right;
+}
+.sum-player {
+  grid-template-columns: 1fr 1fr 1fr 1.3fr;
+}
+.sum-player button:last-child {
+  color: var(--accent);
+}
+.sum-methods .segments {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sum-timeline {
+  display: grid;
+  grid-template-columns: 4.3rem minmax(0, 1fr) 5.1rem;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  accent-color: var(--rust);
+  color: var(--accent);
+  font-size: 0.93rem;
+}
+.sum-timeline button {
+  padding-inline: 4px;
+}
+.sum-timeline :disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.sum-step {
+  padding: 6px 10px;
+  background: var(--sand);
+  margin: 8px 0;
+  border-radius: 6px;
+}
+.sum-step .readout {
+  --lines: 4;
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+.sum-note,
+.sum-closed {
+  color: var(--blue);
+  font-size: 1rem;
+  margin: 8px 0;
+}
+.sum-closed {
+  color: var(--green);
+}
+.sum-note .readout,
+.sum-closed .readout {
+  --lines: 2;
+  font-family: var(--sum-face);
+}
+.sum-fields input.sum-wide {
+  padding-inline: 1px;
+  letter-spacing: -0.047em;
+}
+.sum-panel .coeff-note .readout {
+  --lines: 4;
+}
+.sum-list .sum-invalid {
+  padding: 30px 6px;
+  text-align: center;
+  color: var(--rust);
+}
+.sum-guide button {
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.sum-dialog {
+  padding: 0 18px 16px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  width: min(93vw, 42rem);
+  max-width: 93vw;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  border-radius: 12px;
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+.sum-dialog::backdrop {
+  background: #0f1d2e99;
+}
+.sum-dialog-bar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 0;
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+}
+.sum-document h3 {
+  margin-top: 14px;
+  font-size: 1.08rem;
+  color: var(--accent);
+}
+.sum-document p {
+  margin: 5px 0;
+}
+.sum-document ol {
+  padding-left: 1.55rem;
+}
+.sum-document li + li {
+  margin-top: 14px;
+}
+.sum-document button {
+  scroll-margin-top: 72px;
+  color: var(--accent);
+  font-size: 0.95rem;
+}
+.sum-document .sum-doc-line {
+  color: var(--blue);
+  font-family: var(--sum-face);
+  font-weight: bold;
+}
+.sum-document table {
+  width: 100%;
+  table-layout: fixed;
+  margin: 8px 0;
+  border-collapse: collapse;
+  font-family: var(--sum-face);
+}
+.sum-document :is(th, td) {
+  border: 1px solid var(--border);
+  text-align: center;
+  height: 2.4rem;
+  padding: 2px;
+}
+.sum-document thead th {
+  background: var(--sand);
+  color: var(--accent);
+}
+.sum-document tr :first-child {
+  width: 2rem;
+}
+@container (width < 27rem) {
+  .sum-original .readout,
+  .sum-line .readout {
+    --lines: 2;
+    --extra: 0px;
+    font-size: 1rem;
+  }
+  .sum-position [data-sum="title"] {
+    font-size: 0.92rem;
+  }
+  .sum-position {
+    font-size: 0.84rem;
+  }
+  .sum-step .readout {
+    --lines: 5;
+  }
+}
+@container (width < 23rem) {
+  .sum-step .readout {
+    --lines: 6;
+  }
+  .sum-panel .sum-note .readout,
+  .sum-panel .sum-closed .readout {
+    --lines: 3;
+  }
+  .sum-panel .coeff-note .readout {
+    --lines: 5;
+  }
+  .sum-fields .coeff label {
+    margin: 0;
+  }
+}
+@container (width < 19rem) {
+  .sum-board .toolbar h2 {
+    font-size: 1.08rem;
+  }
+  .sum-position {
+    gap: 2px;
+    font-size: 0.8rem;
+  }
+  .sum-position [data-sum="title"] {
+    font-size: 0.84rem;
+  }
+  .sum-original .readout,
+  .sum-line .readout {
+    font-size: 0.95rem;
+  }
+  .sum-step .readout {
+    --lines: 7;
+  }
+}
+@media (max-width: 620px) and (min-height: 700px) {
+  .sum-plot {
+    height: clamp(144px, calc(54vh - 250px), 252px);
+  }
+}
+@media (min-width: 661px) and (orientation: landscape) and (max-height: 490px) {
+  .sum-board {
+    padding-block: 5px;
+    top: 2px;
+  }
+  .sum-board .sum-plot {
+    height: clamp(134px, calc(100vh - 222px), 248px);
+  }
+  .sum-board .sum-original .readout,
+  .sum-board .sum-line .readout {
+    font-size: 0.92rem;
+    margin-top: 0;
+  }
+  .sum-board .sum-line {
+    margin-bottom: 2px;
+  }
+}
+@media (max-height: 350px) and (orientation: landscape) {
+  .sum-board {
+    position: static;
+  }
+}

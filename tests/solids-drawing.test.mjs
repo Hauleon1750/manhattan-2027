@@ -112,3 +112,88 @@ test("三维绘图 · 正侧俯视与透视，极端尺寸、内外接和所有�
     check(plotSolid(300, 200, s, camera3(), { net: 0.99999 }), 300, 200);
   }
 });
+
+test("三维绘图 · 配球球心与高度中点重合，点名不得与尺寸合写", () => {
+  const s = solveSolid("frustum", [4, 1, 4]);
+  const frame = plotSolid(375, 230, s, camera3(), {
+    pair: spherePartner(s, "inner"),
+    relation: "inner",
+  });
+  assert.match(frame, />S<\/text>/);
+  assert.match(frame, />h<\/text>/);
+  assert.doesNotMatch(frame, /S·h|h·S/);
+});
+
+test("三维绘图 · 正方体和球改变尺寸时可见大小连续变化，极小实体保留辨识空间", () => {
+  for (const id of ["cube", "sphere"]) {
+    let prior = 0;
+    for (const n of [0.000001, 0.1, 1, 4, 10, 100]) {
+      const s = solveSolid(id, [n]);
+      const frame = plotSolid(355, 260, s, camera3("front"));
+      const points = frame.match(
+        /data-sp="(?:visible|ball)"[^>]*?(?:><defs>.*?<path|data-count="4") d="([^"]+)"/,
+      )?.[1];
+      assert.ok(points);
+      const xs = points
+        .match(/-?\d+(?:\.\d+)?/g)
+        .map(Number)
+        .filter((_, i) => i % 2 === 0);
+      const width = Math.max(...xs) - Math.min(...xs);
+      assert.ok(width > prior && width > 45 && width < 260);
+      prior = width;
+    }
+  }
+});
+
+test("三维绘图 · 圆柱、圆锥和圆台共享边只画一次，轮廓面积等于全部可见曲面片之和", () => {
+  const area = (points) =>
+    points.reduce((sum, [x, y], i) => {
+      const [u, v] = points[(i + 1) % points.length];
+      return sum + (x * v - y * u) / 2;
+    }, 0);
+  for (const id of ["cylinder", "cone", "frustum"]) {
+    const s = solveSolid(id, solidsData[id].defaults);
+    for (const perspective of [false, true]) {
+      for (const view of ["home", "front", "top"]) {
+        const p = projector3(
+          350,
+          260,
+          [0, 0, 0],
+          s.radius,
+          camera3(view, perspective),
+        );
+        const html = drawMesh3(s.mesh, p, { smooth: true });
+        const d =
+          html.match(/<path d="([^"]+)" fill="url\(#sp-side\)"/)?.[1] ?? "";
+        const loops = d.split("M").filter(Boolean);
+        assert.ok(loops.length <= 2, "侧面只允许一条外轮廓和至多一条内轮廓");
+        const projected = s.mesh.vertices.map((v) => {
+          const { x, y } = p.project(v);
+          return [Math.round(x * 1000) / 1000, Math.round(y * 1000) / 1000];
+        });
+        const reference = s.mesh.faces
+          .filter(
+            (f) =>
+              f.indices.length <= 4 &&
+              dot3(f.normal, p.towardEye(f.center)) > 1e-11,
+          )
+          .reduce(
+            (sum, f) => sum + area(f.indices.map((i) => projected[i])),
+            0,
+          );
+        const actual = loops.reduce(
+          (sum, loop) =>
+            sum +
+            area(
+              loop
+                .slice(0, -1)
+                .split("L")
+                .map((xy) => xy.split(" ").map(Number)),
+            ),
+          0,
+        );
+        close(reference, actual);
+      }
+    }
+  }
+});

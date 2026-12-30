@@ -97,8 +97,8 @@ function turnsOfDerivative(m: Trend) {
   return m.id === "exp" ? [m.a - 2] : [];
 }
 
-function trace(
-  row: Panel,
+export function trace(
+  row: Pick<Panel, "X" | "Y" | "height" | "sy">,
   left: number,
   right: number,
   fn: (x: number) => number,
