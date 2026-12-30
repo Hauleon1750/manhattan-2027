@@ -335,6 +335,11 @@
   }
 }
 @container (width < 19rem) {
+  /* AB and MN can both have a signed rational slope and a 30-digit
+     intercept. Fallback serif fonts can wrap each part onto two lines. */
+  .lc-formulas > div:is(:nth-child(3), :nth-child(9)) .readout {
+    --lines: 4;
+  }
   .lc-panel .lc-editor .coeff {
     grid-template-columns: minmax(3rem, 1fr) 44px minmax(0, 11.35rem);
   }

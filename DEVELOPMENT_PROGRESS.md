@@ -4,8 +4,8 @@
 
 - 最新正式版 V0.6.2 · main · `1b9fbcee098fe5ce60af6bbef976b4e3477f73c4`。已核对正式版本、公开页面和 revision.txt。
 - 发布工作流 [52673624100](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52673624100) 成功。
-- 当前开发 V0.7.0 · `dev/lines-circles`。本次记录前的提交 `2f1c8025f8aff806d2a014e8ce3c90f4361df503`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/lines-circles` 交叉核对。
-- 独立数学、绘图、界面及专项测试成果已保留。尚待完成四个学习入口、逐帧布局、全站回归与正式部署。本次同步没有新增测试结果，前期专项结果见页面底部的分支检查点。
+- 当前开发 V0.7.0 · `dev/lines-circles`。本次记录前的提交 `1637fa7aa0b81a77869cf5687715b237aad94a89`。最新开发提交可用 `git rev-parse HEAD` 与 `git ls-remote origin refs/heads/dev/lines-circles` 交叉核对。
+- 双引擎备用字体下复现了 320 像素宽度时分数斜截式高度多出 17 像素，为 AB 与 MN 对应读数预留第四行。修复后双引擎 616 份状态检查无溢出和页面脚本错误。
 
 ## 接续顺序
 
@@ -34,6 +34,16 @@
 | 0.6.0 | [`8167c9d0afa1b6b23b6e00cde3c00f899253c747`](https://github.com/Hauleon1750/manhattan-2027/commit/8167c9d0afa1b6b23b6e00cde3c00f899253c747) | [#15](https://github.com/Hauleon1750/manhattan-2027/pull/15) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52644759384) | 303 | 442 | 22568 帧，0 CSS px | [52649439076](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52649439076)，298 |
 | 0.6.1 | [`348f999720cd6c4c3af08acf1950438747f375eb`](https://github.com/Hauleon1750/manhattan-2027/commit/348f999720cd6c4c3af08acf1950438747f375eb) | [#16](https://github.com/Hauleon1750/manhattan-2027/pull/16) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52658796568) | 324 | 468 | 23763 帧，0 CSS px | [52661487664](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52661487664)，316 |
 | 0.6.2 | [`1b9fbcee098fe5ce60af6bbef976b4e3477f73c4`](https://github.com/Hauleon1750/manhattan-2027/commit/1b9fbcee098fe5ce60af6bbef976b4e3477f73c4) | [#17](https://github.com/Hauleon1750/manhattan-2027/pull/17) / [验收](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52670720769) | 349 | 506 | 25080 帧，0 CSS px | [52673624100](https://github.com/Hauleon1750/manhattan-2027/actions/runs/52673624100)，342 |
+
+## 待集成的并行分支
+
+以下是更新本记录时的远端快照。各分支的阶段通过数、具体问题和下一步见对应链接。恢复时先核对分支是否有更新，按版本顺序集成。
+
+| 版本 | 开发分支 | 已推送的独立检查点 |
+| --- | --- | --- |
+| 0.7.1 | `dev/ellipse-hyperbola` | [`0d26ea7427d4eba86ea2a1b8908edc03292df27e`](https://github.com/Hauleon1750/manhattan-2027/blob/0d26ea7427d4eba86ea2a1b8908edc03292df27e/DEVELOPMENT_PROGRESS.md) |
+| 0.7.2 | `dev/parabola-chords` | [`bb8c09678a12ea4e8917c0bf5740e881a3080e5b`](https://github.com/Hauleon1750/manhattan-2027/blob/bb8c09678a12ea4e8917c0bf5740e881a3080e5b/DEVELOPMENT_PROGRESS.md) |
+| 0.7.3 | `dev/site-review` | [`c49eb7f92b6357cdab56e116eac53d3b3216a17b`](https://github.com/Hauleon1750/manhattan-2027/blob/c49eb7f92b6357cdab56e116eac53d3b3216a17b/DEVELOPMENT_PROGRESS.md) |
 
 ## 阶段记录
 
@@ -122,3 +132,5 @@
 ### V0.7.0 · 直线与圆实验室
 
 - 接续 `dev/lines-circles` 的专项开发提交 `2f1c8025f8aff806d2a014e8ce3c90f4361df503`。已同步上一个正式版本。独立阶段的测试记录见 [分支检查点](https://github.com/Hauleon1750/manhattan-2027/blob/2f1c8025f8aff806d2a014e8ce3c90f4361df503/DEVELOPMENT_PROGRESS.md)。
+
+- **0.7.0 · 为窄屏的两条斜截式预留完整分数行**（上一开发提交 `1637fa7aa0b81a77869cf5687715b237aad94a89`）双引擎备用字体下复现了 320 像素宽度时分数斜截式高度多出 17 像素，为 AB 与 MN 对应读数预留第四行。修复后双引擎 616 份状态检查无溢出和页面脚本错误。
