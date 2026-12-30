@@ -4,11 +4,14 @@ export type Solution = {
   delta?: number;
   vertex?: [number, number];
 };
-// Inputs are bounded to six decimal places. Determine the sign before rounding.
+// The plotted and algebraic solutions share the same six-place input grid.
+export function coefficientTicks(a: number, b: number, c: number) {
+  return [a, b, c].map((n) => Math.round(n * 1e6));
+}
 export function solve(a: number, b: number, c: number): Solution {
   // Keep the same integer scale through the root divisions. Converting
   // coefficients back to decimals first can move an open endpoint by one ulp.
-  const [A, B, C] = [a, b, c].map((n) => Math.round(n * 1e6));
+  const [A, B, C] = coefficientTicks(a, b, c);
   if (A === 0) {
     if (B === 0)
       return {

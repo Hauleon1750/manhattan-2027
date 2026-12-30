@@ -52,6 +52,20 @@ test("精确解集 · 单点与补集不能把 1/3 替换成截断的有限小�
   assert.equal(answer(-9, 9, -2, ">"), "(1/3, 2/3)");
 });
 
+test("精确解集 · 开口向下也按从小到大排列根式，约去系数公因子", () => {
+  assert.equal(answer(1, 0, -2, "≤"), "[-√2, √2]");
+  assert.equal(answer(-1, 0, 2, ">"), "(-√2, √2)");
+  for (const d of [1, 0.000001, 25]) {
+    assert.equal(answer(-d, 3 * d, -d, "≥"), "[(3−√5)/2, (3+√5)/2]");
+  }
+  // The discriminant of the integer coefficients exceeds 2^53.
+  assert.equal(answer(100, 0, -100, "≤"), "[-1, 1]");
+  assert.equal(
+    answer(100, 0, -99.999999, "≤"),
+    "[-√(99999999/100000000), √(99999999/100000000)]",
+  );
+});
+
 test("精确数轴 · 单点根的标签与无障碍解集一致，不改变开闭和射线", () => {
   for (const width of [260, 620]) {
     for (const [op, expected, arrows, hollow] of [
@@ -121,6 +135,16 @@ test("精确代入 · 数轴的浮点根不等于输入的十进制数，四种�
       }
     }
   }
+});
+
+test("精确代入 · 科学记数与极小量仍有符号，无穷和非数值不是解", () => {
+  const positive = solveInequality(1, 0, 0, ">");
+  for (const x of [1e-18, -1e-18, 1e27, Number.MIN_VALUE])
+    assert.equal(positive.contains(x), true);
+  assert.equal(positive.contains(-0), false);
+  const all = solveInequality(0, 0, 0, "≥");
+  for (const x of [NaN, Infinity, -Infinity])
+    assert.equal(all.contains(x), false);
 });
 
 test("变换读数 · a = 0 时水平线不变，菱形对应点仍按 h 平移", () => {
