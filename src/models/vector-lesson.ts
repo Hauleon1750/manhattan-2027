@@ -132,7 +132,9 @@ export function steps(state: VectorState, law: Law) {
       return [
         "D = 0，a、b 共线，不能作基底。",
         describeBasis(state) + "。",
-        "改变一个分量，使 D ≠ 0，再试着分解目标。",
+        state.rel.kind === "bothZero"
+          ? "把 a、b 分别改为 (1, 0)、(0, 1)，再分解目标。"
+          : "改变一个分量，使 D ≠ 0，再试着分解目标。",
       ];
     return [
       "令 c = λa + μb，分别比较横、纵分量。",

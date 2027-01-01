@@ -45,6 +45,10 @@ test("知识索引 · 第一至八章实验都有释义与两条不重复的关�
       assert.ok(question.endsWith("？"), question);
     }
   }
+  // At a hyperbola's vertex the sum can equal the focal distance.
+  const range = guide.conics.next.find(([to]) => to === "sets")[1];
+  assert.match(range, /非退化椭圆/);
+  assert.match(range, /距离和/);
   // Follow directed links, not just the order of chapters.
   for (const start of labs) {
     const reached = new Set([start]);

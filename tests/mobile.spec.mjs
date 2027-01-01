@@ -2760,6 +2760,7 @@ test("平面向量 · 正向线性组合、反向分解、共线和双零基底"
   await expect(factors).toHaveText(["例如 λ = 0", "μ = −2/3"]);
   await press("相等");
   await expect(count).toContainText("无解");
+  await expect(page.locator(".v-proof")).toContainText("a、b 分别");
   await fields.nth(6).fill("0");
   await fields.nth(7).fill("0");
   await expect(count).toContainText("任意系数");
@@ -3935,6 +3936,7 @@ test("导数 · 反比例跨支与断点、对数边界及极小步长保护", a
   await expect(page.locator(".dt-tangent,.dt-secant")).toHaveCount(0);
   await expect(page.locator("[data-side]:disabled")).toHaveCount(2);
   await set("0.000001", "0.000001");
+  await expect(read("notice")).toContainText("横坐标离 0 远些");
   await expect(read("at")).toHaveText("f′(0.000001) = −1000000000000");
   await expect(read("secant")).toHaveText("= −500000000000");
   await expect(left).toBeDisabled();
@@ -3949,6 +3951,8 @@ test("导数 · 反比例跨支与断点、对数边界及极小步长保护", a
   await set(-1, -1);
   await expect(read("notice")).toContainText("x > 0");
   await expect(page.locator('[data-defined="false"]')).toHaveCount(2);
+  await set("0.000001", 1);
+  await expect(read("notice")).toContainText("横坐标离 0 远些");
   await set("0.000002", 0);
   await expect(left).toBeEnabled();
   await action(left, info);
