@@ -130,6 +130,39 @@ test("空间向量教学 · 无法定线、定面和二面角时不借用零向�
   assert.match(spatialLesson(exercise(5), "dihedral", "dot").result, /135°/);
 });
 
+test("空间向量教学 · 相同的数量积不能决定共线，分量比例与垂直分别检验", () => {
+  const points = { ...initialSpatial, P: [0, 0, 1], Q: [1, 0, 1] };
+  const check = (change, mode) => {
+    const s = solveSpatial({ ...points, ...change }, 1);
+    const rows = Object.fromEntries(spatialLesson(s, mode, "dot").rows);
+    return rows[mode === "planes" ? "检验法向量" : "检查方向"];
+  };
+  for (const [z, relation] of [
+    [1, /分量成比例.*共线/],
+    [2, /分量不成比例.*不共线/],
+  ]) {
+    const planes = check({ R: [0, 1, z] }, "planes");
+    const line = check({ Q: [z - 1, 0, 2] }, "linePlane");
+    assert.match(planes, relation);
+    assert.match(planes, /n·m = 1.*不垂直/);
+    assert.match(line, relation);
+    assert.match(line, /w·n = 1.*不垂直/);
+  }
+  assert.match(check({ R: [0, -1, 1] }, "planes"), /分量成比例.*n·m = −1/);
+  assert.match(check({ R: [0, 0, 2] }, "planes"), /n·m = 0，二者垂直/);
+  assert.match(check({}, "linePlane"), /w·n = 0，二者垂直/);
+  assert.match(check({ Q: [0, 0, 0.999999] }, "linePlane"), /w·n = −0\.000001/);
+  for (const invalid of [
+    check({ C: points.A }, "planes"),
+    check({ R: points.P }, "planes"),
+    check({ C: points.A }, "linePlane"),
+    check({ Q: points.P }, "linePlane"),
+  ]) {
+    assert.match(invalid, /无法确定/);
+    assert.doesNotMatch(invalid, /·|成比例|垂直/);
+  }
+});
+
 import { spatialPreset, activePreset } from "../src/models/spatial-presets.ts";
 test("空间向量教学 · 二十组预设载入后逐一独立核对位置和角度", () => {
   const expected = {

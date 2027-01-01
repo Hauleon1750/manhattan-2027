@@ -325,12 +325,13 @@ export function readSection(state: ParabolaState) {
     return {
       ...common,
       status: s.status === "swapped" ? "参数无效" : "曲线退化",
-      metric: "无弦",
+      metric: "未联立",
+      precision: "当前曲线未参与联立，暂不判断交点个数。",
       curve: "无有效标准式",
       linear: "请先调整曲线",
       elimination: "暂无联立式",
       basis: "不适用",
-      rows: rows(["—", "—", "—", "无", "无第二点"]),
+      rows: rows(["—", "—", "—"]),
       proof: [
         reason,
         "先检查焦准距 p 或两条半轴的长度。",
@@ -430,7 +431,7 @@ export function sectionHint(state: ParabolaState, canTurn: boolean) {
   const { shape, result: r, input } = state;
   if (!r)
     return shape.status === "swapped"
-      ? "椭圆要求 a ≥ b，请调整半轴以匹配所选方向。"
+      ? "请调整半轴使 a ≥ b > 0。a = b 时曲线为圆。"
       : "长度为零时曲线退化。请把长度调为正数。";
   const place = {
     two: "交点 A、B。",
