@@ -1997,7 +1997,8 @@ dd {
 }
 .trig-panel .coeff {
   margin: 9px 0;
-  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(11rem, 35%);
+  /* Leave the original 24-character angle visible, including spaces in π fractions. */
+  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(14rem, 35%);
   gap: 7px;
 }
 .trig-panel .coeff input[type="text"] {
@@ -2109,13 +2110,9 @@ dd {
 }
 @container (width < 25.5rem) {
   .trig-panel .coeff {
-    grid-template-columns: auto 44px minmax(0, 1fr);
+    grid-template-columns: minmax(44px, max-content) minmax(0, 1fr);
     margin-block: 5px;
     gap: 0 5px;
-  }
-  .trig-panel .coeff input[type="range"] {
-    grid-row: 2;
-    grid-column: 1 / -1;
   }
   .circle-section {
     margin-block: 2px;
