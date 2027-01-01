@@ -143,3 +143,56 @@ test("手机横屏 · 转屏后复核实际刻度字号、刻度间隔和图板�
     }
   }
 });
+
+test("函数性质 · 平板转屏后完整显示带符号的边界刻度与描边", async ({
+  page,
+}) => {
+  await page.goto("./#properties");
+  const plot = page.locator(".property-board .plot");
+  await expect(plot.locator("svg")).toBeVisible();
+  for (const [width, height] of [
+    [768, 1024],
+    [1024, 768],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction((w) => {
+      const plot = document.querySelector(".property-board .plot");
+      return (
+        innerWidth === w &&
+        plot.querySelector("svg").viewBox.baseVal.width === plot.clientWidth
+      );
+    }, width);
+    for (const family of ["DejaVu Sans, sans-serif", "monospace"]) {
+      const marks = await plot.evaluate(async (node, family) => {
+        node.style.fontFamily = family;
+        await document.fonts.ready;
+        const svg = node.querySelector("svg");
+        const frame = svg.getBoundingClientRect();
+        return [...svg.querySelectorAll(".ticks text")]
+          .filter((label) => ["-2.5", "2.5"].includes(label.textContent))
+          .map((label) => {
+            const rect = label.getBoundingClientRect();
+            const style = getComputedStyle(label);
+            const scale = label.getScreenCTM().a;
+            return {
+              value: label.textContent,
+              width: rect.width,
+              size: parseFloat(style.fontSize) * scale,
+              gap:
+                Math.min(rect.left - frame.left, frame.right - rect.right) -
+                (parseFloat(style.strokeWidth) * scale) / 2,
+            };
+          });
+      }, family);
+      expect(marks.map((m) => m.value)).toEqual(["-2.5", "2.5"]);
+      for (const mark of marks) {
+        expect(mark.width).toBeGreaterThan(0);
+        expect(mark.size).toBeGreaterThanOrEqual(12);
+        expect(
+          mark.gap,
+          [family, width, mark.value].join(" "),
+        ).toBeGreaterThanOrEqual(0);
+      }
+    }
+  }
+});

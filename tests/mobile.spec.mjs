@@ -1292,11 +1292,21 @@ test("函数性质 · 拖动图上两点越过彼此，双向联动、重合和�
     .evaluate((el) => el.scrollIntoView({ block: "start" }));
   async function move(i, units) {
     const point = await page.locator(".plot [data-probe]").nth(i).boundingBox();
-    const scale = await page
-      .locator(".plot svg")
-      .evaluate(
-        (el) => ((el.viewBox.baseVal.width - 24) / 5) * el.getScreenCTM().a,
-      );
+    // Read the four-unit span from the rendered x ticks. The y ticks with
+    // the same numbers sit near the center, inside these two outer marks.
+    const scale = await page.locator(".plot svg").evaluate((svg) => {
+      const ticks = [...svg.querySelectorAll(".ticks text")];
+      const centers = (value) =>
+        ticks
+          .filter((t) => t.textContent === value)
+          .map((t) => {
+            const r = t.getBoundingClientRect();
+            return r.left + r.width / 2;
+          });
+      return (Math.max(...centers("2")) - Math.min(...centers("-2"))) / 4;
+    });
+    expect(Number.isFinite(scale)).toBe(true);
+    expect(scale).toBeGreaterThan(0);
     const x = point.x + point.width / 2,
       y = point.y + point.height / 2;
     await page.mouse.move(x, y);

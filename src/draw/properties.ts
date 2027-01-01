@@ -26,7 +26,10 @@ export function propertyPlane(width: number, id: Preset, compact = false) {
     2.5,
     heights[id],
     compact,
-    12,
+    // At five ticks per half-axis the outer labels become ±2.5.
+    // Reserve four wide glyphs plus the outline, keeping the grid and
+    // both draggable probes on this same mapping. Keep narrow plots intact.
+    !compact && width >= 5 * 86 ? 20 : 12,
     undefined,
     (x, y, value) => {
       ticks.push({ x, y, half: 4 * String(value).length });

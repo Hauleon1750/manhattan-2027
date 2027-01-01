@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { coordinatePlane } from "../src/draw/curve.ts";
-import { propertyGraph } from "../src/draw/properties.ts";
+import { propertyGraph, propertyPlane } from "../src/draw/properties.ts";
 import { sineGraph } from "../src/draw/sine.ts";
 import { analyze, presets } from "../src/math/properties.ts";
 import { defaults, sine } from "../src/math/sine.ts";
@@ -83,4 +83,24 @@ test("正弦五点 · 峰谷编号与投影刻度分行，正负振幅都能看�
         spacing(m, xs[i]);
       });
     }
+});
+
+test("函数性质 · 横轴两端的小数刻度与网格对齐，宽字体和描边留在图内", () => {
+  for (const id of Object.keys(presets)) {
+    for (const width of [430, 472, 614, 720]) {
+      const { X, Y, grid } = propertyPlane(width, id);
+      const axis = marks(propertyGraph(width, analyze(id, -1.5, -0.5))).filter(
+        (m) => m.y === Y(0) + 17,
+      );
+      for (const word of ["-2.5", "2.5"]) {
+        const tick = axis.find((m) => m.word === word);
+        assert.ok(tick, id + " " + width + " " + word);
+        assert.equal(tick.x, X(Number(word)));
+        assert.ok(grid.includes(`<line x1="${tick.x}" y1="0" x2="${tick.x}"`));
+        // 8 units per character plus the outline on both sides.
+        const margin = Math.min(tick.x, width - tick.x) - 4 * word.length;
+        assert.ok(margin >= 2, JSON.stringify({ id, width, word, margin }));
+      }
+    }
+  }
 });
