@@ -430,8 +430,18 @@ test("小数重根、非法输入和切换恢复", async ({ page }, info) => {
   ])
     await page.locator("#num-" + id).fill(value);
   await expect(page.locator("output")).toContainText("-3（重根）");
-  await expect(page.locator("dd").first()).toHaveText("0");
-  await expect(page.locator("dd").last()).toHaveText("x = -3");
+  const properties = page.locator(".experiment .properties");
+  await expect(properties.locator("dt")).toHaveText([
+    "判别式 Δ",
+    "顶点",
+    "对称轴",
+  ]);
+  await expect(properties.locator("dd")).toHaveText(["0", "(-3, 0)", "x = -3"]);
+  await expect(page.locator(".study-companion dt")).toHaveText([
+    "零点",
+    "判别式",
+    "重根",
+  ]);
   await page.locator("#num-a").fill("0.0000001");
   await expect(page.getByRole("alert")).toContainText("输入无效");
   await expect(page.locator("output")).toContainText("-3（重根）");
