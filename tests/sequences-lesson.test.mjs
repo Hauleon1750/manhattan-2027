@@ -116,3 +116,40 @@ test("反求说明明确区分偶次方双解、零和无穷多解与首项不�
   assert.match(d.answer, /√2/);
   assert.ok(d.solutions.every((s) => s.exact === null));
 });
+
+test("反求公比的长根式按精确值舍入，区分六位有效数字的中点两侧", () => {
+  const s = run("99.999999", "2", 3);
+  const targets = ["117261845687/129593", "359842833749/368895"].map((t) =>
+    parseTerm(t, "target"),
+  );
+  const results = targets.map((t) => reverseLesson(s, "step", t));
+  // Compare q² with 95.12345² and 98.76545² before taking a square root.
+  const difference = (a, m) =>
+    a.num * s.first.den * 100000n ** 2n - a.den * s.first.num * m ** 2n;
+  assert.ok(difference(targets[0], 9512345n) > 0n);
+  assert.ok(difference(targets[1], 9876545n) < 0n);
+  assert.deepEqual(
+    results.map((r) => r.answer),
+    ["q ≈ 95.1235、−95.1235", "q ≈ 98.7654、−98.7654"],
+  );
+  for (const r of results) {
+    assert.ok(r.solutions.every((x) => x.exact === null));
+    assert.match(r.full, /^√\(.+\)、−√\(.+\)$/);
+  }
+});
+
+test("长根式简读保留奇次负根、科学记数与跨数量级进位", () => {
+  for (const [first, target, n, answer] of [
+    ["99.999999", "-117261845687/129593", 32, "q ≈ −1.34163"],
+    ["99.999999", "1/999983", 3, "q ≈ 1.00001×10⁻⁴、−1.00001×10⁻⁴"],
+    ["0.999999", "799998400001/800000", 3, "q ≈ 1000、−1000"],
+    ["1/1000000", "999998999999/999999", 3, "q ≈ 1×10⁶、−1×10⁶"],
+  ]) {
+    const r = reverseLesson(
+      run(first, "2", n),
+      "step",
+      parseTerm(target, "target"),
+    );
+    assert.equal(r.answer, answer);
+  }
+});

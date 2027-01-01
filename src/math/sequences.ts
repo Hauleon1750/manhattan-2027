@@ -123,7 +123,9 @@ export function sequence(
 export type Sequence = ReturnType<typeof sequence>;
 export type SequenceRow = Sequence["rows"][number];
 
-type Solution = { exact: Fraction | null; value: number; expression: string };
+type Solution = { value: number; expression: string } & (
+  { exact: Fraction } | { exact: null; radicand: Fraction; degree: number }
+);
 const asRoot = (x: Fraction): Solution => ({
   exact: x,
   value: x.value,
@@ -157,6 +159,8 @@ function positiveRoot(x: Fraction, degree: number): Solution {
   const radicand = x.den === 1n ? fractionText(x) : "(" + fractionText(x) + ")";
   return {
     exact: null,
+    radicand: x,
+    degree,
     value: x.value ** (1 / degree),
     expression: index + "√" + radicand,
   };
@@ -223,7 +227,7 @@ export function inverse(
     const root = positiveRoot(fraction(absolute(r.num), r.den), k);
     const negative = root.exact
       ? asRoot(fraction(-root.exact.num, root.exact.den))
-      : { exact: null, value: -root.value, expression: "−" + root.expression };
+      : { ...root, value: -root.value, expression: "−" + root.expression };
     if (k % 2 === 0) return finite("power", root, negative);
     return finite("power", r.num > 0n ? root : negative);
   }
