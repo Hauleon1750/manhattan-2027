@@ -110,3 +110,13 @@ test("导数应用读数 · 所有预设中分界与观察位置同步，无浮�
     }
   }
 });
+
+test("导数应用读数 · 试一试按有效端点、内部缺口和并列取点提问", () => {
+  const check = (...args) => read(...args).values.rangeCheck;
+  assert.match(check("quartic", 2, 0), /并列/);
+  assert.match(check("quadratic", 1, 0, -2, 0), /比较两端/);
+  assert.match(check("log", 2, 1, -2, 2), /左端.*定义域/);
+  assert.match(check("hole", 1, 1, -2, 1), /右端.*定义域/);
+  assert.match(check("reciprocal", 2, 0), /缺口.*两侧/);
+  assert.match(check("absolute", 0, 0), /恒定/);
+});

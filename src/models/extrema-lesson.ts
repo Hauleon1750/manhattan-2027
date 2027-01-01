@@ -210,6 +210,24 @@ function checkRange(m: Trend, b: RangeResult) {
   );
 }
 
+function rangeQuestion(b: RangeResult) {
+  if (!b.domain.length)
+    return "把一个端点移入定义域，再检查另一个端点能否代入原函数。";
+  if (b.l === b.r)
+    return "把两个端点向两边分开，再检查有无驻点或折点落在它们之间。";
+  if (b.min.status === "all")
+    return "函数恒定时，除表中的点以外，哪些点也能取到最大值和最小值？";
+  if (b.domain.length > 1)
+    return "区间内部有缺口。从两侧靠近它时，函数值怎样变化？只比较端点够吗？";
+  if (!b.domain[0].lc || !b.domain[0].rc) {
+    const side = !b.domain[0].lc ? "左端" : "右端";
+    return side + "点不在定义域内。沿有效区间靠近开端点时，函数值怎样变化？";
+  }
+  if (b.max.points.length > 1 || b.min.points.length > 1)
+    return "哪些点的函数值并列最大或并列最小？写出每个对应的 x，再对照表格。";
+  return "比较两端的函数值。区间内部还有需要检查的驻点或折点吗？";
+}
+
 export function lesson(m: Trend, p: TrendPoint, b: RangeResult) {
   const interval = (i: Interval) =>
     formatInterval(i, (x) => xText(m, x)).replace("-∞", "−∞");
@@ -295,11 +313,7 @@ export function lesson(m: Trend, p: TrendPoint, b: RangeResult) {
         : reading(p.d, p.slope, true),
     notice,
     signCheck: extremaChecks[m.id],
-    rangeCheck: !b.domain.length
-      ? "把一个端点移入定义域，再检查另一个端点能否代入原函数。"
-      : b.l === b.r
-        ? "把两个端点向两边分开，再检查有无驻点或折点落在它们之间。"
-        : "检查未列入表中的端点。函数在这里有定义吗？再从区间内部靠近它，观察函数值的变化。",
+    rangeCheck: rangeQuestion(b),
     domain: list(m.domain),
     roots,
     proof:

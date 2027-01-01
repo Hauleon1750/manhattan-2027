@@ -149,3 +149,11 @@ test("空间向量教学 · 二十组预设载入后逐一独立核对位置和�
     });
   }
 });
+
+test("空间向量教学 · 线面角例题的易错提示也要对负数量积取绝对值并归一化", () => {
+  const { P, Q } = spatialExamples[3].points;
+  assert.equal(Q[2] - P[2], -2);
+  const warning = spatialExamples[3].steps.at(-1);
+  assert.match(warning, /数量积.*绝对值.*除以.*模.*乘积/);
+  assert.match(warning, /垂直.*90°/);
+});

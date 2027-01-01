@@ -67,3 +67,13 @@ test("极小交点的坐标按八位小数舍入，保留数学负号且不混�
     assert.doesNotMatch(roots, /[e-]/);
   }
 });
+
+test("判号表下的说明对应平移后的 f，保留开口和两支的端点", () => {
+  const hole = explain(analyzeApplication("hole", 1, ">"));
+  assert.equal(hole.min, "0（不取到）");
+  assert.equal(hole.max, "2，x = 2");
+  assert.match(hole.proof, /趋近 a − 1.*取到 a \+ 1/);
+  const branches = explain(analyzeApplication("reciprocal", -0.5));
+  assert.match(branches.proof, /左支.*a − 1\/2.*负无穷/);
+  assert.match(branches.proof, /右支.*正无穷.*a \+ 1\/2/);
+});
