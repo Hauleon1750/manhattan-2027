@@ -207,3 +207,58 @@ test("单位圆 · 极点两侧的弧度与角度往返，跨周回填不会变�
   await expect(field).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator(".location")).toHaveText("第一象限");
 });
+
+test("统一操作 · 拖动符号初值时保持量程和刻度配置，松手后方向键精确走一格", async ({
+  page,
+}) => {
+  for (const [model, selector, token, value] of [
+    ["sine", "#num-φ", "π/2", Math.PI / 2],
+    ["sequences", "#seq-first", "1/3", 1 / 3],
+    ["sums", "#sum-x", "-1/3", -1 / 3],
+  ]) {
+    await page.goto("./#" + model);
+    const field = page.locator(selector);
+    if (model !== "sine") await field.fill(token);
+    const slider = field.locator("..").getByRole("slider");
+    await expect(field).toHaveValue(token);
+    await expect(slider).toHaveAttribute("step", "any");
+    expect(Number(await slider.inputValue())).toBeCloseTo(value, 12);
+    await slider.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      scrollBy(
+        0,
+        box.top +
+          box.height / 2 -
+          innerHeight * (innerWidth <= 620 ? 0.72 : 0.5),
+      );
+    });
+    const config = () => slider.evaluate((el) => [el.min, el.max, el.step]);
+    const before = await config();
+    const { x, y, width, height } = await slider.boundingBox();
+    const move = (fraction) =>
+      page.mouse.move(x + width * fraction, y + height / 2);
+    const values = new Set();
+    await move(0.2);
+    await page.mouse.down();
+    try {
+      for (const t of [0.3, 0.45, 0.67, 0.79]) {
+        await move(t);
+        expect(await config(), model).toEqual(before);
+        const n = Number(await slider.inputValue());
+        expect(Number.isInteger(n * 10)).toBe(true);
+        await expect(field).toHaveValue(String(n));
+        values.add(n);
+      }
+    } finally {
+      await page.mouse.up();
+    }
+    expect(values.size).toBe(4);
+    expect(await config()).toEqual([before[0], before[1], "0.1"]);
+    const last = [...values].at(-1);
+    await expect(slider).toHaveValue(String(last));
+    await slider.press("ArrowRight");
+    const next = String((last * 10 + 1) / 10);
+    await expect(slider).toHaveValue(next);
+    await expect(field).toHaveValue(next);
+  }
+});

@@ -18,7 +18,7 @@ import {
   type Sequence,
 } from "../math/sequences.ts";
 import { watchPlot, type Model } from "../ui/controls.ts";
-import { resumeDecimalTicks } from "../ui/parameters.ts";
+import { bindDecimalSlider } from "../ui/parameters.ts";
 import { sequenceMarkup } from "../ui/sequences.ts";
 import {
   indexLabel,
@@ -295,11 +295,10 @@ export const sequences: Model = {
         }
       };
       const range = ranges[i];
-      range.oninput = () => {
-        resumeDecimalTicks(range);
+      bindDecimalSlider(range, () => {
         field.value = String(range.valueAsNumber);
         edit(i, true);
-      };
+      });
       const sign = field.parentElement!.querySelector("button");
       if (sign)
         sign.onclick = () => {

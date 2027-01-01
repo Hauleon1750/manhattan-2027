@@ -47,14 +47,33 @@ export function parameterInputs(
 export const parameterNote = `<div class="coeff-note"><div class="error" role="alert"></div>
 <p class="hint">滑块默认范围为 −10 到 10。可输入 −100 到 100 的数，最多六位小数。点 ± 切换正负。</p></div>`;
 
-// A fraction or radical can lie between decimal ticks. Preserve it until a
-// slider gesture, then restore keyboard and pointer stepping together. The
-// DOM forbids stepUp()/stepDown() while step="any".
-export function resumeDecimalTicks(range: HTMLInputElement) {
-  if (range.step !== "any") return;
-  const tick = Math.round(range.valueAsNumber * 10) / 10;
-  range.step = "0.1";
-  range.value = String(tick);
+// Keep the native track configuration fixed throughout a gesture. A
+// symbolic starting value stays exact until the first actual input. Snap
+// the live reading to tenths, but enable native keyboard steps on release.
+export function bindDecimalSlider(range: HTMLInputElement, update: () => void) {
+  let dragging = false;
+  range.onpointerdown = (event) => {
+    if (event.isPrimary && event.button === 0) dragging = true;
+  };
+  const finish = () => {
+    if (
+      dragging &&
+      range.step === "any" &&
+      Number.isInteger(range.valueAsNumber * 10)
+    )
+      range.step = "0.1";
+    dragging = false;
+  };
+  // The native change event also covers releasing outside the input.
+  range.onpointerup = range.onpointercancel = range.onchange = finish;
+  range.oninput = () => {
+    if (range.step === "any") {
+      const tick = Math.round(range.valueAsNumber * 10) / 10;
+      if (!dragging) range.step = "0.1";
+      range.value = String(tick);
+    }
+    update();
+  };
 }
 
 export function bindParameters(
@@ -121,8 +140,7 @@ export function bindParameters(
       }
     };
     const range = ranges[i];
-    range.oninput = () => {
-      resumeDecimalTicks(range);
+    bindDecimalSlider(range, () => {
       // Skip an excluded tick (e.g. base 1) in the direction of travel.
       if (!rules.accepts(range.valueAsNumber, i)) {
         if (range.valueAsNumber > values[i]) range.stepUp();
@@ -132,7 +150,7 @@ export function bindParameters(
       }
       setField(i, range.valueAsNumber);
       update(i);
-    };
+    });
     const sign = field.parentElement!.querySelector("button");
     if (sign)
       sign.onclick = () => {
