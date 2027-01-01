@@ -39,7 +39,7 @@ export function parameterInputs(
       const sign = rules.signed
         ? `<button aria-label="${symbol} 变号">±</button>`
         : "";
-      return `<div class="coeff"><label for="num-${symbol}">${label}</label>${range}${sign}<input type="text" inputmode="decimal" autocomplete="off" id="num-${symbol}" maxlength="18" spellcheck="false" value="${n}"></div>`;
+      return `<div class="coeff"><label for="num-${symbol}">${label}</label>${range}${sign}<input type="text" inputmode="decimal" autocomplete="off" id="num-${symbol}" spellcheck="false" value="${n}"></div>`;
     })
     .join("")}</div>`;
 }
@@ -97,9 +97,14 @@ export function bindParameters(
   fields.forEach((field, i) => {
     field.oninput = () => {
       const s = field.value.trim().replace("−", "-").replace(",", ".");
-      const n = /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s)
-        ? Number(s)
-        : (rules.parseSymbol?.(s, i) ?? null);
+      // Check the full edit. A native maxlength could turn a pasted fraction
+      // or an extra decimal place into a different, valid value.
+      const n =
+        s.length > 24
+          ? null
+          : /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s)
+            ? Number(s)
+            : (rules.parseSymbol?.(s, i) ?? null);
       const valid = n !== null && rules.accepts(n, i);
       field.setAttribute("aria-invalid", String(!valid));
       if (valid) {

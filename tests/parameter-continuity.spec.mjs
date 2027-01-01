@@ -105,3 +105,68 @@ test("统一操作 · 指数底数用键盘双向越过禁值，六位小数的�
     await expect(page.locator(".log-base")).toHaveText(start);
   }
 });
+
+// insertText goes through the browser's editing pipeline, including any
+// native length limit. A scripted assignment would miss silent truncation.
+async function insert(page, selector, raw) {
+  const field = page.locator(selector);
+  await field.selectText();
+  await page.keyboard.insertText(raw);
+  await expect(field).toHaveValue(raw);
+  return field;
+}
+
+test("完整输入 · 长分数的分母必须完整，反求目标和原图都按原值计算", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("./#sequences");
+  const value = "−10000000 / 1000000";
+  const first = await insert(page, "#seq-first", value);
+  await expect(first.locator("..").getByRole("slider")).toHaveValue("-10");
+  await expect(page.locator("[data-seq=term]")).toHaveText("−1");
+  await expect(page.locator("[data-seq=sum]")).toHaveText("−22");
+  const goal = await insert(page, "#seq-target", "−100000000000 / 1000000");
+  await expect(page.locator("[data-seq=answer]")).toHaveText("d = −33330");
+  await insert(page, "#seq-target", "−100000000000 / 10000001");
+  await expect(goal).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("[data-seq=answer]")).toHaveText("暂不反求");
+  await goal.press("Escape");
+  await expect(goal).toHaveValue("−100000000000 / 1000000");
+  const count = await insert(page, "#seq-count", "10.5");
+  await expect(count).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("[data-seq=sum]")).toHaveText("−22");
+});
+
+test("完整输入 · 错位相减不把 10.5 项截成 10 项，错误输入不改图", async ({
+  page,
+}) => {
+  await page.goto("./#sums");
+  const answer = page.locator("[data-sum=answer]");
+  const count = await insert(page, "#sum-n", "10.5");
+  await expect(count).toHaveAttribute("aria-invalid", "true");
+  await expect(answer).toHaveText("49");
+  await count.press("Escape");
+  await expect(count).toHaveValue("4");
+  const x = await insert(page, "#sum-x", "−10000000 / 1000000");
+  await expect(x.locator("..").getByRole("slider")).toHaveValue("-10");
+  await expect(answer).toHaveText("−490");
+  await insert(page, "#sum-x", "+100000000/10000001");
+  await expect(x).toHaveAttribute("aria-invalid", "true");
+  await expect(answer).toHaveText("−490");
+});
+
+test("完整输入 · 长小数末尾超精度时拒绝整串，禁止按合法前缀出结果", async ({
+  page,
+}) => {
+  for (const [route, selector, text] of [
+    ["curve", "#num-a", "000000000001.1234567"],
+    ["triangle", "#tri-field-0", "00000001.1234567"],
+  ]) {
+    await page.goto("./#" + route);
+    const field = await insert(page, selector, text);
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await field.press("Escape");
+    await expect(field).not.toHaveAttribute("aria-invalid", "true");
+  }
+});

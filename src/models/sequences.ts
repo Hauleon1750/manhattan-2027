@@ -192,7 +192,7 @@ export const sequences: Model = {
       for (const field of [fields[0], fields[1], target])
         field.classList.toggle(
           "seq-wide",
-          field.value.length >= field.maxLength - 1,
+          field.value.length >= (field === target ? 21 : 17),
         );
       const goal = parseTerm(target.value, "target");
       if (goal) lastTarget = target.value;
@@ -286,7 +286,6 @@ export const sequences: Model = {
       field.id = "seq-" + names[i];
       field.parentElement!.querySelector("label")!.htmlFor = field.id;
       field.inputMode = i === 2 ? "numeric" : "text";
-      field.maxLength = i === 2 ? 3 : 18;
       field.oninput = () => edit(i);
       field.onkeydown = (e) => {
         if (e.key === "Enter") field.blur();

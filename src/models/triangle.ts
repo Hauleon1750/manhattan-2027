@@ -310,7 +310,8 @@ export const triangleLab: Model = {
       values = triple((i) => {
         if (measured.has(i)) return values[i];
         const s = fields[i].value.trim().replace(",", ".").replace("−", "-");
-        const ok = /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s);
+        const ok =
+          s.length <= 24 && /^[+-]?(?:\d+(?:\.\d{0,6})?|\.\d{1,6})$/.test(s);
         const n = ok ? Number(s) : NaN;
         malformed ||= !ok;
         fields[i].setAttribute("aria-invalid", String(!validKnown(keys[i], n)));
