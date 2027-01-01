@@ -32,6 +32,25 @@ test("全站导览 · 目录、模型、名词、关联问题与自由实验室�
     expect(await urls(page.locator(".catalog .links a"))).toEqual(
       ids.map((id) => "#" + id),
     );
+    const groups = await page
+      .locator(".catalog > *")
+      .evaluateAll((rows) =>
+        rows.map((row) =>
+          Array.from(row.querySelectorAll("a"), (a) => a.hash.slice(1)),
+        ),
+      );
+    expect(groups).toEqual([
+      ["sets", "inequality"],
+      ["curve", "transform", "exp-log", "properties"],
+      ["derivative", "extrema", "applications"],
+      ["trig", "sine", "triangle"],
+      ["vectors", "dot-product", "complex"],
+      ["sequences", "sums"],
+      ["solids", "sections", "spatial"],
+      ["lines", "conics", "parabola"],
+      [],
+      [],
+    ]);
   }
 
   await page.goto("./#methods");
@@ -85,6 +104,76 @@ test("全站导览 · 目录、模型、名词、关联问题与自由实验室�
   expect(issues).toEqual([]);
 });
 
+// Validate the actual controls as well as the title and solution. An example
+// may carry a different unit than its field (e.g. squared radius vs radius).
+function presetFields(m) {
+  const fields = {};
+  const check = (keys, values) => {
+    const ids = keys.split(" ");
+    expect(values, m.title).toHaveLength(ids.length);
+    ids.forEach((id, i) => (fields[id] = String(values[i])));
+  };
+  switch (m.model) {
+    case "extrema":
+      check("num-a num-x num-u num-v", m.values);
+      break;
+    case "applications":
+      check("num-a", [m.a]);
+      break;
+    case "sequences":
+      check("seq-first seq-step seq-count seq-target", [
+        m.first,
+        m.step,
+        m.n,
+        m.target,
+      ]);
+      break;
+    case "sums":
+      check("sum-x sum-y sum-n", m.values);
+      break;
+    case "solids":
+      m.values.forEach((v, i) => check("sl-size-" + i, [v]));
+      break;
+    case "sections":
+      check("num-h num-u num-v num-t", m.values);
+      check("sc-m sc-n sc-beta", m.choice);
+      break;
+    case "spatial":
+      check("sv-x sv-y sv-z sv-factor", [...m.points[m.selected], m.lambda]);
+      break;
+    case "lines": {
+      const { ab, mn, c, d } = m.values;
+      if (ab) check("lc-Ax lc-Ay lc-Bx lc-By", ab);
+      if (mn) check("lc-Mx lc-My lc-Nx lc-Ny", mn);
+      for (const [circle, keys] of [
+        [c, "lc-Cx lc-Cy lc-r"],
+        [d, "lc-Dx lc-Dy lc-s"],
+      ]) {
+        if (!circle) continue;
+        const [x, y, r2] = circle;
+        check(keys, [x, y, r2 < 0 ? r2 : Math.sqrt(r2)]);
+      }
+      break;
+    }
+    case "conics":
+      check(
+        m.kind === "ellipse" ? "cn-a cn-b cn-θ" : "cn-a cn-b cn-t",
+        m.values,
+      );
+      break;
+    case "parabola": {
+      const { kind, values, mode, line } = m.params;
+      check(kind && kind !== "parabola" ? "pa-a pa-b" : "pa-p pa-t", values);
+      if (line)
+        check(mode === "free" ? "pa-k pa-n pa-j" : "pa-k pa-h pa-j", line);
+      break;
+    }
+    default:
+      throw Error("此实验还没有例题参数校验规则 " + m.model);
+  }
+  return fields;
+}
+
 test("全站导览 · 核对方法库每一条题解，按链接逐题载入预设和推导", async ({
   page,
 }) => {
@@ -112,6 +201,7 @@ test("全站导览 · 核对方法库每一条题解，按链接逐题载入预�
   const demos = rows.filter((row) => row.href.includes("?example="));
   expect(new Set(demos.map((row) => row.href)).size).toBe(demos.length);
 
+  const presets = new Map(methods.map((m) => [destination(m), m]));
   for (const { href, title, steps } of demos) {
     await page.goto("./" + href);
     const shown = page.locator(
@@ -124,12 +214,19 @@ test("全站导览 · 核对方法库每一条题解，按链接逐题载入预�
       "data-model",
       href.slice(1).split("?")[0],
     );
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth - innerWidth,
+    const { overflow, fields } = await page.evaluate(() => ({
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      fields: Object.fromEntries(
+        Array.from(
+          document.querySelectorAll(
+            '.experiment input[type="text"], .experiment select',
+          ),
+          (n) => [n.id, n.value],
+        ),
       ),
-      href,
-    ).toBeLessThanOrEqual(0);
+    }));
+    expect(overflow, href).toBeLessThanOrEqual(0);
+    expect(fields, href).toMatchObject(presetFields(presets.get(href)));
   }
   expect(errors).toEqual([]);
 });
