@@ -2,13 +2,48 @@ export type AngleUnit = "deg" | "rad";
 export type Ratio = "sin" | "cos" | "tan";
 export type Trig = ReturnType<typeof trig>;
 export const limit = 3600;
+export const angleInputLimit = 24;
 const rad = Math.PI / 180;
+const scale = 1e9;
 const signed = (text: string) => text.replaceAll("-", "−");
 const decimal = /^[+-]?(?:\d+(?:\.\d{0,9})?|\.\d{1,9})$/;
+const decimalText = (v: number) => signed(v.toFixed(9).replace(/\.?0+$/, ""));
+const fromPiTicks = (p: number, q: number) => (p * 180) / (scale * q);
+
+// p counts billionths of π/q. A decimal degree always fits q = 180, but
+// 179.999999999π/360 lies halfway between two degree ticks. Only accept
+// an exact round trip, never snap a nearby angle to a fraction or a pole.
+function piTicks(degrees: number, fractions = true) {
+  const ticks = Math.round(degrees * scale);
+  if (ticks / scale === degrees) return { p: ticks, q: 180 };
+  if (fractions) {
+    for (let q = 1; q <= 360; q++) {
+      const p = Math.round((degrees * scale * q) / 180);
+      if (fromPiTicks(p, q) === degrees) return { p, q };
+    }
+  }
+  return null;
+}
+
+// Select the higher-precision path only. This never classifies an axis.
+const nearAxis = (d: number) => Math.abs(d - Math.round(d / 90) * 90) < 1e-6;
+
+// 1.570796327 − π/2. Subtract the nearest whole nanoradian in integers,
+// then restore the remainder without subtracting two large nearby doubles.
+const quarterExcess = 2.051033807686783e-10;
+function decimalOffset(degrees: number, quarter: number) {
+  const ticks = Math.round(degrees * rad * scale);
+  if (((ticks / scale) * 180) / Math.PI !== degrees)
+    return degrees - 90 * quarter;
+  return (
+    ((ticks - quarter * 1570796327) / scale + quarter * quarterExcess) / rad
+  );
+}
 
 // Keep the unwrapped angle in degrees. Interpret π symbolically so that a
 // decimal close to π/2 never inherits the singularity of the exact fraction.
 export function parseAngle(input: string, unit: AngleUnit): number | null {
+  if (input.length > angleInputLimit) return null;
   let s = input.trim().replace("−", "-").replace(",", ".");
   if (unit === "deg") s = s.replace(/°$/, "").trim();
   const pi =
@@ -21,7 +56,7 @@ export function parseAngle(input: string, unit: AngleUnit): number | null {
     const [, n, q = "1"] = pi;
     if (+q === 0 || +q > 360) return null;
     const p = n === "-" ? -1 : n === "+" || !n ? 1 : Number(n);
-    d = (Math.round(p * 1e9) * 180) / (1e9 * Number(q));
+    d = fromPiTicks(Math.round(p * scale), Number(q));
   } else {
     if (!decimal.test(s)) return null;
     d = unit === "deg" ? Number(s) : (Number(s) * 180) / Math.PI;
@@ -33,44 +68,44 @@ export function angleText(
   degrees: number,
   unit: AngleUnit,
 ): { text: string; exact: boolean } {
-  if (unit === "rad") {
-    if (!degrees) return { text: "0", exact: true };
-    // A small reduced fraction is often clearer than a decimal in radians.
-    for (let q = 1; q <= 360; q++) {
-      const n = Math.round((Math.abs(degrees) * q) / 180);
-      if (n && (n * 180) / q === Math.abs(degrees)) {
-        const text =
-          (degrees < 0 ? "−" : "") +
-          (n === 1 ? "" : n) +
-          "π" +
-          (q > 1 ? "/" + q : "");
-        return { text, exact: true };
-      }
+  if (unit === "deg") {
+    let rounded = +degrees.toFixed(9);
+    // The nearest representable degree on the same side of an axis.
+    if (rounded % 90 === 0 && rounded !== degrees)
+      rounded =
+        (Math.round(rounded * scale) + Math.sign(degrees - rounded)) / scale;
+    return { text: decimalText(rounded) + "°", exact: rounded === degrees };
+  }
+  if (!degrees) return { text: "0", exact: true };
+  // A small reduced fraction is often clearer than a decimal in radians.
+  for (let q = 1; q <= 360; q++) {
+    const n = Math.round((Math.abs(degrees) * q) / 180);
+    if (n && (n * 180) / q === Math.abs(degrees)) {
+      const text =
+        (degrees < 0 ? "−" : "") +
+        (n === 1 ? "" : n) +
+        "π" +
+        (q > 1 ? "/" + q : "");
+      return { text, exact: true };
     }
   }
-  const n = unit === "deg" ? degrees : degrees * rad;
-  const rounded = +n.toFixed(9);
-  // Rounding radians can move a point across an axis (even across a pole),
-  // round a tiny angle to zero, or exceed the input limit. Use θπ/180 then.
-  if (
-    unit === "rad" &&
-    (rounded === 0 ||
-      Math.floor(rounded / (Math.PI / 2)) !== Math.floor(degrees / 90) ||
-      Math.abs(rounded) > limit * rad)
-  ) {
+  const rounded = +(degrees * rad).toFixed(9);
+  const exact = (rounded * 180) / Math.PI === degrees;
+  // Decimal rounding near a pole can change the tangent dramatically even
+  // without changing the quadrant. Prefer an exact, re-enterable π fraction.
+  const unsafe =
+    rounded === 0 ||
+    Math.floor(rounded / (Math.PI / 2)) !== Math.floor(degrees / 90) ||
+    Math.abs(rounded) > limit * rad;
+  if (!exact && (nearAxis(degrees) || unsafe)) {
+    const f = piTicks(degrees);
+    if (f) return { text: decimalText(f.p / scale) + "π/" + f.q, exact: true };
+    // A decimal radian plus a full turn need not fit either exact format.
+    // Degree ticks are finer, and always stay on the original side.
     const d = angleText(degrees, "deg");
-    return { text: d.text.replace("°", "π/180"), exact: d.exact };
+    return { text: d.text.replace("°", "π/180"), exact: false };
   }
-  const value = rounded || n;
-  const text =
-    Math.abs(value) < 1e-6 && value !== 0
-      ? value.toFixed(12).replace(/0+$/, "")
-      : String(value);
-  return {
-    text: signed(text) + (unit === "deg" ? "°" : ""),
-    exact:
-      unit === "deg" ? rounded === n : (rounded * 180) / Math.PI === degrees,
-  };
+  return { text: decimalText(rounded), exact };
 }
 
 // Each graph covers one period. Positive full turns land at the right end.
@@ -100,28 +135,40 @@ const locations = [
   "第四象限",
 ];
 const halfRoot3 = Math.sqrt(3) / 2;
-export function trig(degrees: number) {
-  if (!Number.isFinite(degrees) || Math.abs(degrees) > limit)
+export function trig(degrees: number, turns = 0) {
+  // Keep the input separate from the turn count. Adding 360 to decimal
+  // radians in degrees can otherwise change the last visible tangent digit.
+  const close = nearAxis(degrees);
+  const f = piTicks(degrees, close);
+  const position = turns && !close && !f ? piTicks(degrees) : f;
+  const angle = position
+    ? fromPiTicks(position.p + turns * 2 * scale * position.q, position.q)
+    : degrees + turns * 360;
+  if (
+    !Number.isInteger(turns) ||
+    !Number.isFinite(angle) ||
+    Math.abs(degrees) > limit ||
+    Math.abs(angle) > limit
+  )
     throw new RangeError("角度须在 −3600° 到 3600° 之间。");
-  // Decimal angles in both the unit circle and the conic lab can reach an
-  // axis within one input tick. Subtract quarter-turns as exact integers
-  // (at most 3.6e12, below 2^53). Keep non-grid angles such as radians
-  // and sampled drawing parameters at their original precision.
-  const scale = 1e9;
-  const ticks = Math.round(degrees * scale);
-  const onGrid = ticks / scale === degrees;
+  // Subtract quarter-turns as integers (at most 1.296e15, below 2^53).
+  const ticks = f ? f.p * 180 : 0;
+  const denominator = f ? f.q * scale : 1;
+  const turn = 360 * denominator;
   const residue = degrees % 360;
-  const normalized = onGrid
-    ? (((ticks % (360 * scale)) + 360 * scale) % (360 * scale)) / scale
+  const normalized = f
+    ? (((ticks % turn) + turn) % turn) / denominator
     : residue < 0
       ? residue + 360
       : residue || 0;
   // Reduce about the nearest axis before taking a sine. At an exact pole
   // this gives a true zero. Close to the pole it preserves the small offset.
   const quarter = Math.round(degrees / 90);
-  const offset = onGrid
-      ? (ticks - quarter * 90 * scale) / scale
-      : degrees - 90 * quarter,
+  const offset = f
+      ? (ticks - quarter * 90 * denominator) / denominator
+      : close
+        ? decimalOffset(degrees, quarter)
+        : degrees - 90 * quarter,
     distance = Math.abs(offset);
   const s =
     distance === 30
@@ -141,7 +188,9 @@ export function trig(degrees: number) {
   const tan = cos === 0 ? null : sin / cos || 0;
   const location = locations[(k * 2 + Math.sign(offset) + 8) % 8];
   return {
-    degrees: degrees || 0,
+    degrees: angle || 0,
+    initial: degrees || 0,
+    turns,
     normalized,
     cos,
     sin,

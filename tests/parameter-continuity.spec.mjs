@@ -170,3 +170,40 @@ test("完整输入 · 长小数末尾超精度时拒绝整串，禁止按合法�
     await expect(field).not.toHaveAttribute("aria-invalid", "true");
   }
 });
+
+test("单位圆 · 极点两侧的弧度与角度往返，跨周回填不会变成正切无定义", async ({
+  page,
+}) => {
+  await page.goto("./#trig");
+  const tap = (name) => page.getByRole("button", { name, exact: true }).click();
+  await tap("弧度制");
+  for (const [raw, quadrant, sign] of [
+    ["179.999999999π/360", "第一象限", "正切为正"],
+    ["180.000000001π/360", "第二象限", "正切为负"],
+  ]) {
+    const field = await insert(page, "#num-θ", raw);
+    const tan = page.locator(".tan b");
+    const expected = await tan.textContent();
+    expect(expected).not.toMatch(/无定义|Infinity|NaN/);
+    for (const name of ["加一周", "减一周", "角度制", "弧度制"]) {
+      await tap(name);
+      await expect(tan).toHaveText(expected);
+      await expect(page.locator(".location")).toHaveText(quadrant);
+      await expect(page.locator(".signs")).toContainText(sign);
+      if (name !== "角度制") {
+        const written = await field.inputValue();
+        await field.fill("π/2");
+        await expect(tan).toHaveText("无定义");
+        await field.fill(written);
+        await expect(tan).toHaveText(expected);
+      }
+    }
+  }
+  const long = "-7199.999999999pi/360";
+  const field = await insert(page, "#num-θ", long);
+  await expect(field).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator(".location")).toHaveText("第一象限");
+  await insert(page, "#num-θ", long + "x");
+  await expect(field).toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator(".location")).toHaveText("第一象限");
+});
