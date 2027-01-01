@@ -3,8 +3,11 @@
 export function keepEditorVisible(root: HTMLElement, nav: HTMLElement) {
   const viewport = window.visualViewport;
   let frame = 0;
+  let width = innerWidth;
+  let layoutHeight = innerHeight;
+  let visibleHeight = viewport?.height ?? innerHeight;
 
-  function adjust() {
+  function adjust(canMove: boolean) {
     const field = document.activeElement;
     const editing =
       field instanceof HTMLInputElement &&
@@ -16,7 +19,7 @@ export function keepEditorVisible(root: HTMLElement, nav: HTMLElement) {
       "data-short-view",
       !!editing && !zoomed && height < innerHeight * 0.8,
     );
-    if (!editing || zoomed) return;
+    if (!editing || zoomed || !canMove) return;
 
     const box = field.getBoundingClientRect();
     let top = viewport?.offsetTop ?? 0;
@@ -41,8 +44,27 @@ export function keepEditorVisible(root: HTMLElement, nav: HTMLElement) {
   }
 
   function resize() {
+    // A rotation changes the layout width. Do not treat it as a keyboard
+    // opening or run the same adjustment twice for a visualViewport echo.
+    const nextHeight = viewport?.height ?? innerHeight;
+    const sameWidth = width === innerWidth;
+    if (
+      sameWidth &&
+      layoutHeight === innerHeight &&
+      visibleHeight === nextHeight
+    )
+      return;
+    width = innerWidth;
+    layoutHeight = innerHeight;
+    visibleHeight = nextHeight;
+    const field = document.activeElement;
+    const y = window.scrollY;
     cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(adjust);
+    frame = requestAnimationFrame(() =>
+      adjust(
+        sameWidth && field === document.activeElement && y === window.scrollY,
+      ),
+    );
   }
   window.addEventListener("resize", resize);
   viewport?.addEventListener("resize", resize);

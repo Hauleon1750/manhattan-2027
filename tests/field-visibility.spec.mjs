@@ -63,3 +63,42 @@ test("手机编辑 · 输入时可视区域变矮再还原，输入框始终可�
     await field.blur();
   }
 });
+
+test("手机编辑 · 变宽或转屏后查看图板，重复的视口通知不得把页面拉回输入框", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("./#sine");
+  const field = page.locator("#num-k");
+  await field.fill("-99.123456");
+  await expect(field).toBeFocused();
+  for (const [width, height] of [
+    [320, 640],
+    [667, 375],
+    [375, 812],
+  ]) {
+    await page.setViewportSize({ width, height });
+    const frames = await page.locator(".experiment").evaluate(async (root) => {
+      await document.fonts.ready;
+      const board = root.querySelector(".sine-board");
+      const read = () => [scrollY, board.getBoundingClientRect().top];
+      // Resize events on window and visualViewport can straddle a scroll.
+      // Reproduce both event orders without delaying the scroll.
+      window.dispatchEvent(new Event("resize"));
+      root.scrollIntoView({ block: "start" });
+      const log = [read()];
+      window.visualViewport.dispatchEvent(new Event("resize"));
+      for (let i = 0; i < 3; i++) {
+        await new Promise(requestAnimationFrame);
+        log.push(read());
+      }
+      return log;
+    });
+    for (const sample of frames) {
+      expect(sample, width + "×" + height).toEqual(frames[0]);
+      expect(sample[1]).toBeGreaterThanOrEqual(-0.5);
+    }
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("-99.123456");
+  }
+});
