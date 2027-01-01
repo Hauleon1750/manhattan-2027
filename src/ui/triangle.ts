@@ -40,7 +40,7 @@ const inputRows = indices
     (i) => `<div class="coeff">
   <label for="tri-field-${i}"><span></span><i></i></label>
   ${slider("已知量", 1, 0, 20, 0.1)}
-  <div class="tri-field"><input id="tri-field-${i}" type="text" inputmode="decimal" maxlength="14" autocomplete="off" spellcheck="false" aria-describedby="tri-condition"><span aria-hidden="true"></span></div>
+  <div class="tri-field"><input id="tri-field-${i}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="tri-condition"><span aria-hidden="true"></span></div>
 </div>`,
   )
   .join("");

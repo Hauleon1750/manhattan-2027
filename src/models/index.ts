@@ -24,8 +24,8 @@ import { parabola } from "./parabola.ts";
 import type { Model } from "../ui/controls.ts";
 export const models: Model[] = [
   sets,
-  curve,
   inequality,
+  curve,
   transformation,
   exponentialLogarithm,
   properties,

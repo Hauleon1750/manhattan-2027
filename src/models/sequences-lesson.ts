@@ -12,19 +12,52 @@ export const indexLabel = (k: number) =>
 const group = (s: string) =>
   s.startsWith("−") || s.includes("/") ? "(" + s + ")" : s;
 
-function approx(x: number) {
-  const [m, e] = x.toExponential(5).split("e");
-  const exp = Number(e);
-  const digits =
-    exp > 5 || exp < -3
-      ? Number(m) + "×10" + superscript(exp)
-      : String(Number(x.toPrecision(6)));
-  return digits.replace("-", "−");
+// Round (p/den)^(1/d) after scaling it into [100000, 1000000).
+// Compare each half-step exactly, even when the floating root lands on
+// the wrong side. The upper endpoint allows a carry to the next power of 10.
+function roundedDigits(p: bigint, den: bigint, d: bigint) {
+  if (d === 1n) return Number((2n * p + den) / (2n * den));
+  const scaled = 2n ** d * p;
+  let lo = 100000n,
+    hi = 1000000n;
+  while (lo < hi) {
+    const m = (lo + hi + 1n) / 2n;
+    if ((2n * m - 1n) ** d * den <= scaled) lo = m;
+    else hi = m - 1n;
+  }
+  return Number(lo);
+}
+
+function roundedFraction({ num, den }: Fraction, degree = 1) {
+  if (!num) return "0";
+  let p = num < 0n ? -num : num;
+  const d = BigInt(degree);
+  let exp = Math.floor((String(p).length - String(den).length) / degree);
+  // The digit counts give the exponent or one above it. Put six digits
+  // before the decimal point, then round once, including a possible carry.
+  if (exp <= 5) p *= 10n ** (BigInt(5 - exp) * d);
+  else den *= 10n ** (BigInt(exp - 5) * d);
+  if (p < 100000n ** d * den) {
+    p *= 10n ** d;
+    exp--;
+  }
+  let digits = roundedDigits(p, den, d);
+  if (digits === 1000000) {
+    digits = 100000;
+    exp++;
+  }
+  const sign = num < 0n ? "−" : "";
+  return (
+    sign +
+    (exp > 5 || exp < -3
+      ? digits / 100000 + "×10" + superscript(exp)
+      : String(digits / 10 ** (5 - exp)))
+  );
 }
 
 export function readValue(q: Fraction) {
   const exact = fractionText(q);
-  return exact.length <= 10 ? exact : "≈" + approx(q.value);
+  return exact.length <= 10 ? exact : "≈" + roundedFraction(q);
 }
 const result = (q: Fraction) => {
   const s = readValue(q);
@@ -134,6 +167,10 @@ export function reverseLesson(
   function explain() {
     switch (recovered.reason) {
       case "zeroTerm":
+        if (mode === "sum")
+          return step.num === step.den
+            ? "q = 1，Sₙ = na₁。因 n ≥ 1，零和要求 a₁ = 0，不符合等比定义。"
+            : "(1 − qⁿ)/(1 − q) 非零，Sₙ = 0 要求 a₁ = 0，不符合等比定义。";
         return "此条件要求至少一项为零，与等比数列各项非零的条件矛盾。";
       case "zeroRatio":
         return "教材中的公比必须非零。乘法递推可以继续，但不能按等比数列反求。";
@@ -190,6 +227,13 @@ export function reverseLesson(
           ? symbol + " = " + full
           : symbol +
             " ≈ " +
-            recovered.solutions.map((r) => approx(r.value)).join("、");
+            recovered.solutions
+              .map((r) =>
+                r.exact
+                  ? roundedFraction(r.exact)
+                  : (r.value < 0 ? "−" : "") +
+                    roundedFraction(r.radicand, r.degree),
+              )
+              .join("、");
   return { ...recovered, conditions, rule: explain(), answer, full };
 }

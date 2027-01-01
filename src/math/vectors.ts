@@ -115,6 +115,13 @@ export function combination(a: Vec, b: Vec, lambda: number, mu: number) {
     first: v(decimal(ax), decimal(ay)),
     second: v(decimal(bx), decimal(by)),
     c: v(decimal(ax + bx), decimal(ay + by)),
+    // Preserve 10⁻¹² units for equality signs. Above 2⁵³ the values used
+    // for plotting may have already lost the last decimal digit.
+    units: {
+      first: { x: ax, y: ay },
+      second: { x: bx, y: by },
+      c: { x: ax + bx, y: ay + by },
+    },
   };
 }
 function byFraction(p: Vec, q: Fraction) {

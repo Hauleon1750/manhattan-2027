@@ -1,4 +1,4 @@
-import { fmt } from "../math/curve.ts";
+import { rootName } from "../math/quadratic-exact.ts";
 import {
   matchesSign,
   solutionText,
@@ -32,14 +32,14 @@ export function signLine(w: number, solution: InequalitySolution) {
     );
   });
   roots.forEach((root, i) => {
-    const value = fmt(root);
-    const name = roots.length === 1 ? "x₀" : i === 0 ? "x₁" : "x₂";
+    const value = solution.exact.roots[i].exact;
+    const name = rootName(roots.length, i);
     s += label(x(root), 54, value.length * 10 < cell - 8 ? value : name);
   });
   return svg(
     w,
     60,
     s,
-    "解集数轴，按零点分段，解集为 " + solutionText(intervals),
+    "解集数轴，按零点分段，解集为 " + solutionText(intervals, solution),
   );
 }

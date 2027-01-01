@@ -2,9 +2,14 @@ import "./style.css";
 import { models } from "./models";
 import { chapters, chapter, methods } from "./content";
 import { icon } from "./ui/icons";
+import { readingHistory } from "./ui/reading.ts";
+import { keepEditorVisible } from "./ui/editor-viewport.ts";
+import { chapterOptions, companion, lesson, library } from "./ui/study.ts";
 import type { Model } from "./ui/controls";
 const main = document.querySelector("main")!;
 const nav = document.querySelector("nav")!;
+const visits = readingHistory(main);
+keepEditorVisible(main, nav);
 const theme = document.querySelector<HTMLButtonElement>("#theme")!;
 const system = matchMedia("(prefers-color-scheme: dark)");
 let preference: string | null = null;
@@ -78,14 +83,6 @@ function catalog() {
 function bar(title: string, link: string, text: string) {
   return `<div class="bar"><h2>${title}</h2><a href="#${link}">${icon(link === "models" ? "grid" : "catalog")}${text}</a></div>`;
 }
-function library() {
-  return methods
-    .map(
-      (m) =>
-        `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol><a href="#${m.model}${"example" in m ? "?example=" + m.example : ""}">${icon("play")}用实验验证</a></details>`,
-    )
-    .join("");
-}
 const intro = (title: string, desc: string) =>
   `<div class="intro"><h1>${title}</h1><p>${desc}</p></div>`;
 let dispose: (() => void) | void;
@@ -94,6 +91,7 @@ function mount(m: Model, example?: string) {
   dispose = m.mount(main.querySelector(".experiment")!, example);
 }
 function route() {
+  const place = visits.enter();
   dispose?.();
   dispose = undefined;
   const [hash, example] = location.hash.slice(1).split("?example=");
@@ -106,14 +104,14 @@ function route() {
   document.title = (model?.title ?? routes[active]) + " · 数学超级工厂";
   if (model) {
     main.innerHTML =
-      `<div class="crumb"><a href="#models">模型工厂</a> / ${chapter(model.chapter)}${model.section ? " · " + model.section : ""}</div><h1>${model.title}</h1><div class="experiment"></div><div class="bar"><h2>相关方法</h2></div>` +
+      `<div class="crumb"><a href="#models">模型工厂</a> / ${chapter(model.chapter)}${model.section ? " · " + model.section : ""}</div><h1>${model.title}</h1><div class="experiment"></div>${companion(model.id, models)}<div class="bar"><h2>相关方法</h2></div>` +
       methods
         .filter((m) => m.model === model.id)
-        .map(
-          (m) =>
-            `<details class="lesson"><summary>${m.title}</summary><ol>${m.steps.map((s) => "<li>" + s + "</li>").join("")}</ol></details>`,
-        )
+        .map((m) => lesson(m))
         .join("");
+    visits.backLink((id) =>
+      pages.includes(id as Page) ? routes[id as Page] : "上个实验",
+    );
     mount(model, example);
   } else if (active === "home") {
     main.innerHTML =
@@ -129,21 +127,40 @@ function route() {
     main.innerHTML =
       intro(routes[active], "选择一个模型，动手验证数学规律。") +
       featureCards();
-  else if (active === "methods")
+  else if (active === "methods") {
     main.innerHTML =
-      intro(routes[active], "从解题步骤出发，结合实例验证方法。") + library();
-  else {
+      intro(routes[active], "查解法、读释义，再用实验验证。") +
+      '<div class="study-library"></div>';
+    library(main.querySelector(".study-library")!, models, place);
+  } else {
     main.innerHTML =
-      intro(routes.lab, "自由切换实验，切换时参数恢复默认值。") +
+      `<div class="intro lab-intro"><h1>${routes.lab}</h1><select class="study-chapter" aria-label="选择实验章节">${chapterOptions(models)}</select><p>自由切换实验，切换时参数恢复默认值。</p></div>` +
       '<div class="tabs">' +
       models.map((m) => "<button>" + m.title + "</button>").join("") +
-      '</div><div class="experiment"></div>';
+      '</div><div class="experiment"></div><div class="lab-study"></div>';
     const tabs = main.querySelectorAll<HTMLButtonElement>(".tabs button");
+    const scope = main.querySelector<HTMLSelectElement>(".study-chapter")!;
+    scope.onchange = () => {
+      const visible: number[] = [];
+      tabs.forEach((btn, i) => {
+        btn.hidden = !!scope.value && String(models[i].chapter) !== scope.value;
+        btn.classList.remove("last-single");
+        if (!btn.hidden) visible.push(i);
+      });
+      if (visible.length % 2)
+        tabs[visible[visible.length - 1]].classList.add("last-single");
+      if (!visible.some((i) => tabs[i].getAttribute("aria-pressed") === "true"))
+        choose(visible[0]);
+    };
     function choose(i: number) {
       tabs.forEach((btn, k) =>
         btn.setAttribute("aria-pressed", String(k === i)),
       );
       mount(models[i]);
+      main.querySelector(".lab-study")!.innerHTML = companion(
+        models[i].id,
+        models,
+      );
     }
     tabs.forEach(
       (btn, i) =>
@@ -151,12 +168,20 @@ function route() {
           if (btn.getAttribute("aria-pressed") !== "true") choose(i);
         }),
     );
-    choose(0);
+    if (tabs.length % 2) tabs[tabs.length - 1].classList.add("last-single");
+    choose(place && place.tab >= 0 ? place.tab : 0);
+    if (place?.chapter) {
+      scope.value = place.chapter;
+      scope.dispatchEvent(new Event("change"));
+    }
   }
-  window.scrollTo(0, 0);
+  visits.restore(place);
 }
-window.addEventListener("hashchange", () => {
+function navigate() {
+  if (visits.isCurrent()) return;
   route();
   main.focus({ preventScroll: true });
-});
+}
+window.addEventListener("popstate", navigate);
+window.addEventListener("hashchange", navigate);
 route();

@@ -32,7 +32,7 @@ function hint(m: DerivativeState, reason: string) {
     return (
       "当前精度下" +
       name(m.x < 0 ? 1 : -1) +
-      "没有更近的同支点。可把 P 移离零点。"
+      "没有更近的同支点。让 P 的横坐标离 0 远些。"
     );
   if (m.id === "sin")
     return "角度用弧度表示。拖 P 时 Q 固定，拖 Q 改变增量 h。";

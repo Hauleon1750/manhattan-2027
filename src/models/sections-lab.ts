@@ -87,14 +87,21 @@ export const mountSections: Mount = (root, example) => {
     frame: ReturnType<typeof sectionFrame>,
     pending = 0;
   const mesh = () => bodies[id].mesh;
+  let optionCount = 0;
   function choices(selected: readonly string[] = ["AB", "BC", "ABC"]) {
+    const count = mesh().vertices.length;
     selectors.forEach((selector, i) => {
-      const options = chooseVertices(mesh().vertices.length, i === 2 ? 3 : 2);
-      selector.replaceChildren(
-        ...options.map((text) => new Option(text, text)),
-      );
+      // Vertex names depend only on the number of vertices. Keep the options
+      // and just reset the selection when switching cuts on the same solid.
+      if (count !== optionCount) {
+        const options = chooseVertices(count, i === 2 ? 3 : 2);
+        selector.replaceChildren(
+          ...options.map((text) => new Option(text, text)),
+        );
+      }
       selector.value = selected[i];
     });
+    optionCount = count;
   }
   choices(["AB", "FG", "ABC"]);
   const plane = () => cutPlane(params[0], params[1], params[2], axis);
@@ -123,8 +130,11 @@ export const mountSections: Mount = (root, example) => {
     },
     true,
     commitSpaceFrame,
+    "manual",
   );
+  let applying = false;
   function render() {
+    if (applying) return;
     section = sliceSolid(mesh(), plane());
     relation = compare();
     const lesson = sectionLesson(section, relation);
@@ -258,9 +268,16 @@ export const mountSections: Mount = (root, example) => {
     axis = cutAxis;
     view = mode;
     choices(selected);
-    // Both setters update synchronously, so no intermediate state is painted.
-    setPlane(p);
-    setMotion([t]);
+    // Skip the intermediate cut with the old point, including the hull
+    // calculation and SVG parse. Standalone inputs still refresh immediately.
+    applying = true;
+    try {
+      setPlane(p);
+      setMotion([t]);
+    } finally {
+      applying = false;
+    }
+    render();
     write(motion[0], "播放轨迹");
   }
   shapes.forEach(

@@ -92,6 +92,10 @@ test("抛物线综合读数 · 无效曲线、坐标边界和无解状态不残�
     { ...initialParabola, values: [0, 0] },
     { ...solve(8).input, values: [0, 0] },
     { ...solve(7).input, values: [1, 2] },
+    { ...solve(7).input, values: [0, 2] },
+    { ...solve(7).input, values: [2, 0] },
+    { ...solve(11).input, values: [0, 0] },
+    { ...solve(11).input, values: [0, 1] },
     { ...solve(11).input, values: [1, 0] },
     { ...solve(11).input, line: [0, 1, 0] },
     { ...initialParabola, values: [0.000001, -0.000001] },
@@ -110,9 +114,41 @@ test("抛物线综合读数 · 无效曲线、坐标边界和无解状态不残�
     if (!s.result) {
       assert.match(info.status, /退化|无效/);
       assert.doesNotMatch(info.elimination, /²/);
-      assert.equal(Object.fromEntries(info.rows)["交点 A"], "无");
+      if (s.shape.status === "swapped")
+        assert.match(sectionHint(s, false), /a ≥ b > 0.*圆/);
+      assert.equal(info.metric, "未联立");
+      assert.match(info.precision, /暂不判断交点个数/);
+      for (const [name, value] of info.rows.slice(3))
+        assert.equal(value, "不适用", name);
     }
   }
+});
+test("抛物线综合读数 · 未联立与联立后无实交点分别标注", () => {
+  // p = 0 时等距轨迹为 x 轴，x = 1、y = 0、y = 1 与它的交点数各不相同。
+  const free = { ...initialParabola, mode: "free" };
+  for (const [vertical, n] of [
+    [true, 1],
+    [false, 0],
+    [false, 1],
+  ]) {
+    const s = solveSection({
+      ...free,
+      values: [0, 1],
+      vertical,
+      line: [0, n, 0],
+    });
+    assert.equal(s.result, null);
+    const info = readSection(s);
+    assert.match(info.proof[0], /退化为直线/);
+    assert.doesNotMatch(JSON.stringify(info), /无交点|无弦|无第二点/);
+    const rows = Object.fromEntries(info.rows);
+    assert.equal(rows["交点 A"], "不适用");
+    assert.equal(rows["交点 B"], "不适用");
+  }
+  const empty = readSection(solveSection({ ...free, line: [1, 2, 0] }));
+  assert.match(empty.status, /无实交点/);
+  assert.equal(empty.metric, "无弦");
+  assert.equal(Object.fromEntries(empty.rows)["交点 A"], "无");
 });
 test("抛物线综合读数 · 十二题条件、推导和答案逐项核对", () => {
   assert.equal(parabolaExamples.length, 12);

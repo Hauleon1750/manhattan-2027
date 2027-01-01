@@ -1,3 +1,4 @@
+import { angleSum } from "./angle-precision.ts";
 import { determinant, isZero, measure, v, validInput, type Vec } from "./vectors.ts";
 
 export type Onto = "a" | "b";
@@ -85,7 +86,10 @@ function finish(
     ? Math.hypot(Number(ticks(a.x) - ticks(b.x)) / 1e6,
                  Number(ticks(a.y) - ticks(b.y)) / 1e6)
     : Math.hypot(lengthA - lengthB, 2 * Math.sqrt(bound) * Math.sin(rad(theta / 2)));
-  const distributed = units === null ? squareA + dot : real(exact(a, a) + units);
+  // Compute r(r + s cos θ) before rounding the two opposing products.
+  const distributed = units === null
+    ? clean(lengthA * angleSum(theta!, lengthA, lengthB))
+    : real(exact(a, a) + units);
   return {
     a, b, onto, source, target, lengthA, lengthB, coordinate, geometric, units,
     dot, cross, kind, angle: geometry?.angle ?? null,

@@ -430,8 +430,18 @@ test("小数重根、非法输入和切换恢复", async ({ page }, info) => {
   ])
     await page.locator("#num-" + id).fill(value);
   await expect(page.locator("output")).toContainText("-3（重根）");
-  await expect(page.locator("dd").first()).toHaveText("0");
-  await expect(page.locator("dd").last()).toHaveText("x = -3");
+  const properties = page.locator(".experiment .properties");
+  await expect(properties.locator("dt")).toHaveText([
+    "判别式 Δ",
+    "顶点",
+    "对称轴",
+  ]);
+  await expect(properties.locator("dd")).toHaveText(["0", "(-3, 0)", "x = -3"]);
+  await expect(page.locator(".study-companion dt")).toHaveText([
+    "零点",
+    "判别式",
+    "重根",
+  ]);
   await page.locator("#num-a").fill("0.0000001");
   await expect(page.getByRole("alert")).toContainText("输入无效");
   await expect(page.locator("output")).toContainText("-3（重根）");
@@ -1282,11 +1292,21 @@ test("函数性质 · 拖动图上两点越过彼此，双向联动、重合和�
     .evaluate((el) => el.scrollIntoView({ block: "start" }));
   async function move(i, units) {
     const point = await page.locator(".plot [data-probe]").nth(i).boundingBox();
-    const scale = await page
-      .locator(".plot svg")
-      .evaluate(
-        (el) => ((el.viewBox.baseVal.width - 24) / 5) * el.getScreenCTM().a,
-      );
+    // Read the four-unit span from the rendered x ticks. The y ticks with
+    // the same numbers sit near the center, inside these two outer marks.
+    const scale = await page.locator(".plot svg").evaluate((svg) => {
+      const ticks = [...svg.querySelectorAll(".ticks text")];
+      const centers = (value) =>
+        ticks
+          .filter((t) => t.textContent === value)
+          .map((t) => {
+            const r = t.getBoundingClientRect();
+            return r.left + r.width / 2;
+          });
+      return (Math.max(...centers("2")) - Math.min(...centers("-2"))) / 4;
+    });
+    expect(Number.isFinite(scale)).toBe(true);
+    expect(scale).toBeGreaterThan(0);
     const x = point.x + point.width / 2,
       y = point.y + point.height / 2;
     await page.mouse.move(x, y);
@@ -2750,6 +2770,7 @@ test("平面向量 · 正向线性组合、反向分解、共线和双零基底"
   await expect(factors).toHaveText(["例如 λ = 0", "μ = −2/3"]);
   await press("相等");
   await expect(count).toContainText("无解");
+  await expect(page.locator(".v-proof")).toContainText("a、b 分别");
   await fields.nth(6).fill("0");
   await fields.nth(7).fill("0");
   await expect(count).toContainText("任意系数");
@@ -3925,6 +3946,7 @@ test("导数 · 反比例跨支与断点、对数边界及极小步长保护", a
   await expect(page.locator(".dt-tangent,.dt-secant")).toHaveCount(0);
   await expect(page.locator("[data-side]:disabled")).toHaveCount(2);
   await set("0.000001", "0.000001");
+  await expect(read("notice")).toContainText("横坐标离 0 远些");
   await expect(read("at")).toHaveText("f′(0.000001) = −1000000000000");
   await expect(read("secant")).toHaveText("= −500000000000");
   await expect(left).toBeDisabled();
@@ -3939,6 +3961,8 @@ test("导数 · 反比例跨支与断点、对数边界及极小步长保护", a
   await set(-1, -1);
   await expect(read("notice")).toContainText("x > 0");
   await expect(page.locator('[data-defined="false"]')).toHaveCount(2);
+  await set("0.000001", 1);
+  await expect(read("notice")).toContainText("横坐标离 0 远些");
   await set("0.000002", 0);
   await expect(left).toBeEnabled();
   await action(left, info);
@@ -4320,7 +4344,8 @@ test("导数应用 · 知识目录、模型工厂、方法库与自由实验室�
     .filter({ has: page.locator('a[href^="#extrema?example="]') });
   await expect(demos).toHaveCount(3);
   await action(demos.nth(1).locator("summary"), info);
-  await expect(demos.nth(1).locator("li")).toHaveCount(4);
+  await expect(demos.nth(1).locator("li")).toHaveCount(6);
+  await expect(demos.nth(1).locator("li").last()).toContainText("易错点");
   await action(demos.nth(1).locator("a"), info);
   await expect(page.locator("h1")).toHaveText(extremaTitle);
   await expect(page.locator("#num-a")).toHaveValue("2");
@@ -4336,7 +4361,8 @@ test("导数应用 · 知识目录、模型工厂、方法库与自由实验室�
   const lab = page.getByRole("button", { name: extremaTitle });
   await action(lab, info);
   await action(page.locator("[data-demo='2']"), info);
-  await expect(page.locator(".ex-solution li")).toHaveCount(4);
+  await expect(page.locator(".ex-solution li")).toHaveCount(6);
+  await expect(page.locator(".ex-solution li").last()).toContainText("易错点");
   await expect(page.locator("#num-a")).toHaveValue("0.5");
   await action(page.getByRole("button", { name: derivativeTitle }), info);
   await expect(page.locator(".dt-plot svg")).toBeVisible();

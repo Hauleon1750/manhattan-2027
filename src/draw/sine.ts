@@ -11,12 +11,18 @@ export function sinePlane(
   m: Sine,
   view = initialView,
   compact = false,
+  frameHeight?: number,
 ) {
-  const height = compact ? 154 : Math.min(356, Math.max(185, width * 0.63));
+  // The tick rows and the numbered extrema need 82 logical pixels between
+  // them. Keep at least 70 more for the curve on short landscape screens.
+  const height = compact
+    ? 154
+    : Math.max(152, frameHeight ?? Math.min(356, Math.max(185, width * 0.63)));
   const left = compact ? 4 : 34,
     right = width - (compact ? 4 : 12);
-  const top = compact ? 13 : 25,
-    bottom = height - (compact ? 13 : 43);
+  // Keep a full text row between the numbered peaks/troughs and axis labels.
+  const top = compact ? 13 : 34,
+    bottom = height - (compact ? 13 : 48);
   const points = view.image ? m.points : [];
   // Keep zero in view while there is room. Pan only when a marked point
   // would leave the frame, and keep the five points at least 1/9 width apart.
@@ -64,6 +70,7 @@ export function sineGraph(
   m: Sine,
   view = initialView,
   compact = false,
+  frameHeight?: number,
 ) {
   const {
     height,
@@ -80,7 +87,7 @@ export function sineGraph(
     low,
     high,
     dense,
-  } = sinePlane(width, m, view, compact);
+  } = sinePlane(width, m, view, compact, frameHeight);
   const grid = "var(--grid)",
     muted = "var(--muted)";
   let s = "",
@@ -172,7 +179,7 @@ export function sineGraph(
   if (!compact) {
     ticks +=
       label(width - 6, height - 5, "x", muted, 13) +
-      label(15, 12, "y", muted, 13);
+      label(15, 17, "y", muted, 13);
     s += '<g class="ticks">' + ticks + "</g>";
   }
   const desc = [

@@ -91,6 +91,100 @@ test("单位圆 · 换算显示的弧度可再次输入，不会越界或跳到�
     }
 });
 
+test("单位圆 · 小数倍 π 在极点两侧换算和复填，不能把非零偏角舍入到坐标轴", () => {
+  for (const quarter of [-39, -5, -1, 0, 1, 5, 39]) {
+    for (const side of [-1, 1]) {
+      const p = (quarter * 180e9 + side) / 1e9;
+      const input = p.toFixed(9) + "π/360";
+      const d = parseAngle(input, "rad");
+      assert.notEqual(d, null);
+      const rad = angleText(d, "rad");
+      assert.equal(parseAngle(rad.text, "rad"), d, input + " → " + rad.text);
+      assert.equal(rad.exact, true);
+      const deg = angleText(d, "deg");
+      assert.equal(deg.exact, false);
+      const degrees = parseAngle(deg.text, "deg");
+      assert.notEqual(degrees, null);
+      assert.equal(Math.sign(degrees - 90 * quarter), side);
+      const value = trig(d);
+      assert.notEqual(value.tan, null);
+      assert.equal(Math.sign(value.tan), quarter ? -side : side);
+      assert.equal(trig(degrees).location, value.location);
+    }
+  }
+});
+
+test("单位圆 · 长度检查针对完整原文，允许带符号的长分数并拒绝超长输入", () => {
+  const full = "-7199.999999999pi/360";
+  const spaced = "-7199.999999999 pi / 360";
+  assert.equal(parseAngle(full, "rad"), -3599.9999999995);
+  assert.equal(parseAngle(spaced, "rad"), -3599.9999999995);
+  assert.equal(parseAngle(spaced + " ", "rad"), null);
+  for (const bad of [
+    full + "x",
+    "0".repeat(100) + "π/2",
+    " ".repeat(100) + "1",
+  ])
+    assert.equal(parseAngle(bad, "rad"), null);
+  assert.equal(parseAngle("0".repeat(100) + "90", "deg"), null);
+});
+
+test("单位圆 · 在正切极点两侧加减一周，偏角、正切与弧度回填不变", () => {
+  for (const q of [1, 7, 45, 179, 180, 359, 360]) {
+    for (const side of [-1, 1]) {
+      const angleAt = (turns) =>
+        parseAngle(
+          ((0.5 + turns * 2) * q + side / 1e9).toFixed(9) + "π/" + q,
+          "rad",
+        );
+      const start = angleAt(0);
+      const initial = trig(start);
+      near(initial.tan * Math.tan((side * Math.PI) / (q * 1e9)), -1);
+      for (const direction of [-1, 1]) {
+        let m = initial;
+        for (let i = 1; i <= 9; i++) {
+          m = trig(m.initial, m.turns + direction);
+          const d = m.degrees;
+          assert.equal(d, angleAt(i * direction));
+          assert.equal(m.tan, initial.tan);
+          assert.equal(m.normalized, initial.normalized);
+          assert.equal(parseAngle(angleText(d, "rad").text, "rad"), d);
+        }
+        for (let i = 1; i <= 9; i++) m = trig(m.initial, m.turns - direction);
+        assert.deepEqual(m, initial);
+      }
+    }
+  }
+});
+
+test("单位圆 · 十进制弧度极接近坐标轴时，整数圈平移保留原偏角", () => {
+  // Reference values use the exact decimal input and 50 digits of π.
+  for (const [s, tangent] of [
+    ["15.707963268", 5.103380768678308e-11],
+    ["21.991148575", -1.2855266923850367e-10],
+    ["39.269908170", -7837941516.239115],
+    ["39.269908171", -886851480.2725762],
+    ["54.977871438", -5598529654.456511],
+    ["61.261056745", 1032897771776.2863],
+  ]) {
+    const d = parseAngle(s, "rad");
+    const m = trig(d);
+    near(m.tan / tangent, 1);
+    near(trig(-d).tan / tangent, -1);
+    assert.equal(parseAngle(angleText(d, "rad").text, "rad"), d);
+    const turned = trig(d, -1);
+    assert.equal(turned.degrees, d - 360);
+    assert.equal(turned.tan, m.tan);
+    assert.equal(turned.normalized, m.normalized);
+  }
+  const turned = trig(parseAngle("-26.703537556", "rad"), 14);
+  const label = angleText(turned.degrees, "rad");
+  assert.equal(label.exact, false);
+  const reentered = trig(parseAngle(label.text, "rad"));
+  assert.equal(reentered.location, turned.location);
+  near(reentered.tan / turned.tan, 1, 0.01);
+});
+
 test("单位圆 · 所有坐标轴上准确取零，只有奇数倍 π/2 的正切无定义", () => {
   const axes = [
     [1, 0, 0, "x 轴正半轴"],
@@ -106,6 +200,12 @@ test("单位圆 · 所有坐标轴上准确取零，只有奇数倍 π/2 的正�
   }
   for (const invalid of [NaN, Infinity, 3600.01, -3601])
     assert.throws(() => trig(invalid), RangeError);
+  for (const [d, turns] of [
+    [3599, 1],
+    [-3599, -1],
+    [30, 0.5],
+  ])
+    assert.throws(() => trig(d, turns), RangeError);
 });
 test("单位圆 · 正切在无定义点左右异号，不能因接近轴线就判为无定义", () => {
   for (const pole of [-3510, -450, -90, 90, 270, 810, 3510]) {
@@ -132,6 +232,10 @@ test("单位圆 · 特殊角的精确值、参考角、象限符号及同终边�
       const m = trig(degrees + 360 * turns);
       assert.equal(m.location, location);
       assert.equal(m.normalized, (degrees + 360) % 360);
+      const shifted = trig(degrees, turns);
+      assert.equal(shifted.degrees, m.degrees);
+      assert.equal(shifted.tan, m.tan);
+      assert.equal(shifted.location, m.location);
       assert.deepEqual(
         ["sin", "cos", "tan"].map((k) => valueLabel(m, k)),
         values,

@@ -1,5 +1,11 @@
 import { functionValue, validParameter, ticks, scale } from "./derivative.ts";
 import { combine, type Interval } from "./sets.ts";
+import {
+  decimalNumber,
+  expOrdinate,
+  logOrdinate,
+  logPeak,
+} from "./extrema-decimal.ts";
 import { fraction, type Fraction } from "./vectors.ts";
 
 // a, observation x and the two unordered bounds u,v.
@@ -28,6 +34,7 @@ export interface Cut extends CutSpec {
   role: "valley" | "peak" | "flat" | "gap";
   y: number | null;
   exact: Fraction | null;
+  decimal?: bigint;
 }
 export interface Trend {
   id: Family;
@@ -140,7 +147,7 @@ function cutValue(
   id: Family,
   a: number,
   c: CutSpec,
-): [number | null, Fraction | null] {
+): [number | null, Fraction | null, bigint?] {
   if (c.kind === "gap") return [null, null];
   const x = c.x,
     A = integer(a);
@@ -151,8 +158,11 @@ function cutValue(
   if (exact) return [exact.value, exact];
   // Substitute the root relation before evaluating a non-decimal root.
   if (id === "cubic") return [-2 * a * x, null];
-  if (id === "log") return [Math.log(x) - 1, null];
-  return [-Math.exp(x), null];
+  if (id === "log") {
+    const decimal = logPeak(A);
+    return [decimalNumber(decimal), null, decimal];
+  }
+  return [-Math.exp(x), null, expOrdinate(A, A - S)];
 }
 
 function root(a: number) {
@@ -220,8 +230,8 @@ export function analyzeTrend(id: Family, a: number): Trend {
           : right > 0
             ? "valley"
             : "peak";
-    const [y, exact] = cutValue(id, a, c);
-    return { ...c, left, right, role, y, exact };
+    const [y, exact, decimal] = cutValue(id, a, c);
+    return { ...c, left, right, role, y, exact, decimal };
   });
   const domain = [open(id === "log" ? 0 : -Infinity, Infinity)];
   if (id === "hole" || id === "reciprocal") {
@@ -268,15 +278,25 @@ export function pointAt(m: Trend, x: number) {
       y: cut.y,
       d: cut.kind === "stationary" ? 0 : null,
       exact: cut.exact,
+      decimal: cut.decimal,
       slope: cut.kind === "stationary" ? fraction(0n, 1n) : null,
     };
   if (!validParameter(x)) throw new RangeError("观察点限 ±4，最多六位小数。");
   const [exact, slope] = exactPair(id, a, x);
-  const [v, k] = samplePair(id, a, x);
-  // x−a and x+1−a are differences on the original grid.
-  const e = id === "exp" ? Math.exp(x) : null;
-  const y = e === null ? v : ((ticks(x) - ticks(a)) / scale) * e;
-  const d = e === null ? k : ((ticks(x) + scale - ticks(a)) / scale) * e;
-  return { x, cut, y: exact?.value ?? y, d: slope?.value ?? d, exact, slope };
+  // Only transcendental readings need extra decimal digits. The graph still
+  // uses samplePair at arbitrary abscissas, without BigInt series evaluation.
+  let decimal: bigint | undefined;
+  if (!exact && id === "exp") decimal = expOrdinate(integer(a), integer(x));
+  if (!exact && id === "log" && x > 0)
+    decimal = logOrdinate(integer(a), integer(x));
+  const y =
+    decimal === undefined ? (exact?.value ?? null) : decimalNumber(decimal);
+  // x+1−a is an exact difference on the input grid, even next to a turn.
+  const d =
+    slope?.value ??
+    (id === "exp"
+      ? ((ticks(x) + scale - ticks(a)) / scale) * Math.exp(x)
+      : null);
+  return { x, cut, y, d, exact, slope, decimal };
 }
 export type TrendPoint = ReturnType<typeof pointAt>;

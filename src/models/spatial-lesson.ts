@@ -214,6 +214,20 @@ function lines(s: SpatialState): Lesson3 {
   };
 }
 
+function checkDirections(
+  product: "w·n" | "n·m",
+  dot: bigint,
+  collinear: boolean,
+) {
+  const comparison = collinear
+    ? "对应分量成比例，两向量共线。"
+    : "对应分量不成比例，两向量不共线。";
+  // Only w carries the six-decimal coordinate scale. Both normals are integers.
+  const value = decimal(dot, product === "w·n" ? 6 : 0);
+  const perpendicular = dot === 0n ? "二者垂直。" : "二者不垂直。";
+  return comparison + product + " = " + value + "，" + perpendicular;
+}
+
 function linePlane(s: SpatialState): Lesson3 {
   const { linePlane: l, exact: t } = s;
   const relation = {
@@ -240,13 +254,7 @@ function linePlane(s: SpatialState): Lesson3 {
           ? !t.n
             ? planeA
             : invalidW
-          : "w·n = " +
-            decimal(l.dot, 6) +
-            (l.relation === "perpendicular"
-              ? "。w 与 n 共线。"
-              : l.dot === 0n
-                ? "。w 垂直于 n。"
-                : "。w 既不垂直也不平行于 n。"),
+          : checkDirections("w·n", l.dot, l.relation === "perpendicular"),
       ],
       [
         "检查公共点",
@@ -292,9 +300,7 @@ function planes(s: SpatialState): Lesson3 {
         "检验法向量",
         p.dot === null
           ? "任意非零倍数仍是法向量。三点共线时无法确定平面。"
-          : "n·m = " +
-            decimal(p.dot, 0) +
-            (parallel ? "，n 与 m 共线。" : "，n 与 m 不共线。"),
+          : checkDirections("n·m", p.dot, parallel),
       ],
       [
         "检查位置",

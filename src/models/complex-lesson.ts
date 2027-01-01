@@ -194,7 +194,10 @@ export function complexReadout(m: ComplexState) {
     power,
     exponent,
   } = m;
-  const key = focus === "a" ? "z₁" : "z₂";
+  // Selection changes the operand for unary operations only. The displayed
+  // product and quotient always start with z₁, even while editing z₂.
+  const key =
+    (op === "power" || op === "conjugate") && focus === "b" ? "z₂" : "z₁";
   const expression = {
     add: "z₁ + z₂",
     subtract: "z₁ − z₂",

@@ -1,6 +1,7 @@
 import { trigNotes } from "../content.ts";
 import { circleGraph, waveGraph } from "../draw/trig.ts";
 import {
+  angleInputLimit,
   angleText,
   limit,
   parseAngle,
@@ -8,6 +9,7 @@ import {
   unwrap,
   valueLabel,
   type AngleUnit,
+  type Trig,
 } from "../math/trig.ts";
 import { segments, watchPlot, type Model } from "../ui/controls.ts";
 import { icon } from "../ui/icons.ts";
@@ -106,20 +108,22 @@ export const trigonometry: Model = {
       return (
         (a.exact ? "" : "≈ ") +
         a.text +
-        (u === "rad" && !a.text.endsWith("π/180") ? " 弧度" : "")
+        (u === "rad" && !(a.text.includes(".") && a.text.includes("π"))
+          ? " 弧度"
+          : "")
       );
     };
     field.setAttribute("aria-describedby", "angle-note");
-    field.maxLength = 20;
     slider.setAttribute("aria-describedby", "angle-note");
     // The selected angle can be a fractional multiple of π. The slider snaps
     // on user movement only, not when synchronizing a typed value.
     slider.step = "any";
     function update(
-      d: number,
+      angle: number | Trig,
       source: "field" | "slider" | "control" = "control",
     ) {
-      model = trig(d);
+      model = typeof angle === "number" ? trig(angle) : angle;
+      const d = model.degrees;
       const { cos, sin, tan, location, normalized, special } = model;
       const primary = angleText(d, unit),
         radians = unit === "rad";
@@ -191,7 +195,7 @@ export const trigonometry: Model = {
           ? "拖动点 P 或滑块。可输入小数、π/2 或 −3pi/4，范围为 −20π 到 20π。"
           : "拖动点 P 或滑块，按 1° 调整。可输入 −3600° 到 3600°，点 ± 变号。",
       );
-      update(model.degrees);
+      update(model);
     }
     field.oninput = () => {
       const d = parseAngle(field.value, unit);
@@ -200,15 +204,17 @@ export const trigonometry: Model = {
         field.setAttribute("aria-invalid", "true");
         write(
           ".error",
-          (unit === "deg"
-            ? rules.error
-            : "请输入 −20π 到 20π 内的弧度，如 π/2 或 1.5。") +
+          (field.value.length > angleInputLimit
+            ? `输入不能超过${angleInputLimit}个字符。`
+            : unit === "deg"
+              ? rules.error
+              : "请输入 −20π 到 20π 内的弧度，如 π/2 或 1.5。") +
             "保留上次有效角。",
         );
       }
     };
     field.onkeydown = (e) => {
-      if (e.key === "Escape") update(model.degrees);
+      if (e.key === "Escape") update(model);
       if (e.key === "Enter") field.blur();
     };
     slider.oninput = () =>
@@ -228,11 +234,13 @@ export const trigonometry: Model = {
       );
     };
     root.querySelector<HTMLButtonElement>(".coeff button")!.onclick = () =>
-      update(-model.degrees);
+      update(trig(-model.initial, -model.turns));
     units.forEach((b, i) => (b.onclick = () => setUnit(i ? "rad" : "deg")));
     examples.forEach((b, i) => (b.onclick = () => update(presets[i])));
     turns.forEach(
-      (b, i) => (b.onclick = () => update(model.degrees + (i ? 360 : -360))),
+      (b, i) =>
+        (b.onclick = () =>
+          update(trig(model.initial, model.turns + (i ? 1 : -1)))),
     );
 
     // Capture on the permanent wrapper, not the point replaced at each draw.

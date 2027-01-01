@@ -1,4 +1,5 @@
-import { solve, equation, fmt } from "../math/curve.ts";
+import "./quadratic.css";
+import { solve, equation } from "../math/curve.ts";
 import { graph } from "../draw/curve.ts";
 import { watchPlot, type Model } from "../ui/controls.ts";
 import { icon } from "../ui/icons.ts";
@@ -7,6 +8,8 @@ import {
   coefficientInputs,
   bindCoefficients,
   displayRoots,
+  displayPrecision,
+  precisionPanel,
   rootValues,
   type Coefficients,
 } from "../ui/quadratic.ts";
@@ -22,7 +25,7 @@ export const curve: Model = {
     const values: Coefficients = [...defaults];
     let fixed = false;
     let solution = solve(...values);
-    root.innerHTML = `<section class="board"><div class="toolbar"><h2 class="formula readout"></h2><button class="reset">${icon("reset")}重置</button></div>
+    root.innerHTML = `<section class="board curve-board"><div class="toolbar"><h2 class="formula readout"></h2><button class="reset">${icon("reset")}重置</button></div>
 <div class="plot"></div><div class="toolbar"><span class="kind"></span><button class="view" aria-pressed="false">固定视野</button></div>
 <output class="roots readout">${rootValues}</output></section>
 <section class="panel"><h2>函数系数</h2>${coefficientInputs(values)}
@@ -30,7 +33,7 @@ export const curve: Model = {
 <div><dt>判别式 Δ</dt><dd class="readout"></dd></div>
 <div><dt>顶点</dt><dd class="vertex readout"></dd></div>
 <div><dt>对称轴</dt><dd class="readout"></dd></div>
-</dl><p class="hint">数值最多显示 12 位有效数字。自动视野下两轴刻度可能不同。</p></section>`;
+</dl>${precisionPanel()}</section>`;
     const [discriminant, point, axis] = root.querySelectorAll("dd");
     const view = root.querySelector<HTMLButtonElement>(".view")!;
     const plot = watchPlot(root.querySelector(".plot")!, (w) =>
@@ -39,16 +42,25 @@ export const curve: Model = {
     function update() {
       const [a, b, c] = values;
       solution = solve(a, b, c);
-      const { kind, delta, vertex } = solution;
+      const { kind } = solution;
       root.querySelector(".formula")!.textContent = equation(a, b, c);
       root.querySelector(".kind")!.textContent = kind;
-      displayRoots(root, solution);
-      discriminant.textContent = delta === undefined ? "不适用" : fmt(delta);
-      point.textContent = vertex
-        ? "(" + vertex.map(fmt).join(", ") + ")"
+      const readings = displayRoots(root, solution, values);
+      displayPrecision(root, solution, readings);
+      const { delta, axis: h, ordinate: k } = readings;
+      discriminant.textContent = delta
+        ? (delta.exact === delta.decimal ? "" : "≈ ") + delta.decimal
         : "不适用";
-      axis.textContent = vertex
-        ? "x = " + fmt(vertex[0])
+      point.textContent =
+        h && k
+          ? (h.short === h.exact && k.short === k.exact ? "(" : "≈ (") +
+            h.short +
+            ", " +
+            k.short +
+            ")"
+          : "不适用";
+      axis.textContent = h
+        ? (h.short === h.exact ? "x = " : "x ≈ ") + h.short
         : b
           ? "无"
           : "任意竖直直线";

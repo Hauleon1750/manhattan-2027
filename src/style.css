@@ -1477,12 +1477,24 @@ dd {
   }
 }
 @media (min-width: 661px) and (max-height: 490px) and (orientation: landscape) {
+  /* Give the longest signed terms the same three lines at 667px as at
+     800px, leaving the second column at least 44px for the slider. */
+  .experiment:has(> .transform-board) {
+    grid-template-columns: minmax(320px, 1fr) 1fr;
+    column-gap: 10px;
+  }
   .transform-board {
     position: sticky;
     top: 4px;
   }
+  /* Match the viewBox width to the short landscape frame. This prevents
+     shrinking the tick labels along with unused horizontal space. */
+  .transform-board .plot {
+    max-width: 80vh;
+    margin-inline: auto;
+  }
   .transform-board .plot svg {
-    max-height: 42vh;
+    max-height: min(49vh, max(132px, calc(100vh - 206px)));
   }
   .transform-board output {
     margin-top: 6px;
@@ -1657,8 +1669,12 @@ dd {
     position: sticky;
     top: 4px;
   }
+  .exp-log-board .plot {
+    max-width: 92vh;
+    margin-inline: auto;
+  }
   .exp-log-board .plot svg {
-    max-height: 44vh;
+    max-height: min(57vh, calc(100vh - 158px));
   }
   .exp-log-board output {
     margin-top: 6px;
@@ -1870,8 +1886,12 @@ dd {
     position: sticky;
     top: 4px;
   }
+  .property-board .plot {
+    max-width: 96vh;
+    margin-inline: auto;
+  }
   .property-board .plot svg {
-    max-height: 45vh;
+    max-height: min(57vh, calc(100vh - 162px));
   }
   .property-board output {
     margin-top: 5px;
@@ -1977,7 +1997,8 @@ dd {
 }
 .trig-panel .coeff {
   margin: 9px 0;
-  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(11rem, 35%);
+  /* Leave the original 24-character angle visible, including spaces in π fractions. */
+  grid-template-columns: auto minmax(44px, 1fr) 44px minmax(14rem, 35%);
   gap: 7px;
 }
 .trig-panel .coeff input[type="text"] {
@@ -2089,13 +2110,9 @@ dd {
 }
 @container (width < 25.5rem) {
   .trig-panel .coeff {
-    grid-template-columns: auto 44px minmax(0, 1fr);
+    grid-template-columns: minmax(44px, max-content) minmax(0, 1fr);
     margin-block: 5px;
     gap: 0 5px;
-  }
-  .trig-panel .coeff input[type="range"] {
-    grid-row: 2;
-    grid-column: 1 / -1;
   }
   .circle-section {
     margin-block: 2px;
@@ -2204,8 +2221,12 @@ dd {
     text-align: right;
     font-size: 0.93rem;
   }
+  .trig-board .waves {
+    max-width: 88vh;
+    margin-inline: auto;
+  }
   .trig-board .plot svg {
-    max-height: 25vh;
+    max-height: 28vh;
   }
   .trig-board .point-coordinates,
   .trig-board .waves {
@@ -2224,6 +2245,12 @@ dd {
 }
 .sine-board .plot {
   margin: 4px 0 10px;
+  /* Keep the frame independent of its SVG, even during rotation. */
+  height: clamp(185px, 63cqi, 356px);
+}
+.sine-board .plot svg {
+  height: 100%;
+  max-height: none;
 }
 .curve-options {
   display: grid;
@@ -2433,7 +2460,7 @@ dd {
   }
 }
 @media (max-width: 620px) and (min-height: 700px) {
-  .sine-board .plot svg {
+  .sine-board .plot {
     max-height: min(26vh, calc(54vh - 250px));
   }
 }
@@ -2448,9 +2475,7 @@ dd {
   }
   .sine-board .plot {
     margin: 0 0 4px;
-  }
-  .sine-board .plot svg {
-    max-height: min(49vh, calc(100vh - 224px));
+    max-height: min(49vh, max(106px, calc(100vh - 224px)));
   }
   .sine-board .sine-result {
     margin-top: 4px;
@@ -4295,4 +4320,10 @@ dd {
     height: clamp(128px, calc(100vh - 212px), 244px);
     margin: 2px 0;
   }
+}
+
+/* An overlaid keyboard can leave less room than the sticky graph.
+   Return the complete board to the normal scroll flow while editing. */
+main.wrap[data-short-view] .experiment .board {
+  position: static;
 }

@@ -197,7 +197,9 @@ export const conics: Model = {
       write(
         find(".cn-view"),
         !s.usable
-          ? "退化轨迹按两段距离的原始条件绘制。参数矛盾时只显示坐标系。"
+          ? s.status === "undetermined"
+            ? "两个焦点重合，图内任一点到它们的距离差都是 0。整个平面都符合条件。"
+            : "退化轨迹按两段距离的原始条件绘制。参数矛盾时只显示坐标系。"
           : !layers.guides
             ? "打开“准线与渐近线”，查看曲线与辅助直线的关系。"
             : circle

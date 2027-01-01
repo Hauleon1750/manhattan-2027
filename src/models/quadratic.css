@@ -1,0 +1,66 @@
+.quad-precision {
+  margin-block: 14px 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.experiment .quad-precision h2 {
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+.quad-precision .quad-equations {
+  --lines: 4;
+  font-size: 0.96rem;
+  margin-block: 4px;
+}
+.quad-equations span {
+  display: inline-block;
+  white-space: pre;
+}
+.quad-precision .quad-indexed {
+  --lines: 1;
+  color: var(--green);
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+@container (width < 32rem) {
+  .quad-precision .quad-equations {
+    --lines: 6;
+  }
+}
+@container (width < 20rem) {
+  .quad-precision .quad-equations {
+    --lines: 7;
+    font-size: 0.92rem;
+  }
+  .quad-precision .quad-indexed {
+    --lines: 2;
+  }
+}
+
+/* Allocate the label's own row at the widths where the longest root
+   plus its comma, an approximation sign and the label cannot fit. */
+@container (width < 24rem) {
+  .curve-board .roots {
+    --lines: 3;
+    flex-direction: column;
+    gap: 0;
+    padding-inline: 6px;
+  }
+}
+@container (width < 17.5rem) {
+  .experiment :is(.curve-board, .inequality-board) .formula {
+    --lines: 4;
+  }
+  .properties div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .properties dd {
+    text-align: left;
+    --lines: 1;
+  }
+  .properties dd.vertex {
+    --lines: 2;
+  }
+}

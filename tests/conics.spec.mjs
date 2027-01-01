@@ -129,6 +129,8 @@ test("椭圆与双曲线 · 不合法半轴、圆、极薄椭圆、远准线和�
   ]) {
     await apply(page, { a, b });
     await expect(read(page, "status")).toContainText(name);
+    if (name === "全平面")
+      await expect(page.locator(".cn-view")).toContainText("任一点");
     await expect(page.locator(".cn-plot [data-cn-branch]")).toHaveCount(0);
     await expect(point(page)).toHaveCount(0);
   }

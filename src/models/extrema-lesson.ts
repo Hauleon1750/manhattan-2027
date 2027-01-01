@@ -1,5 +1,6 @@
 import { extremaChecks } from "../content.ts";
 import { ticks, scale } from "../math/derivative.ts";
+import { decimalNumber } from "../math/extrema-decimal.ts";
 import type { Trend, TrendPoint, Cut, Sign } from "../math/extrema.ts";
 import type { Bound, RangeResult } from "../math/extrema-range.ts";
 import { contains, formatInterval, type Interval } from "../math/sets.ts";
@@ -112,7 +113,7 @@ function proof({ id, a, roots }: Trend) {
   }
 }
 
-type Value = { y: number | null; exact: Fraction | null; x: number };
+type Value = Pick<Cut, "x" | "y" | "exact" | "decimal">;
 function reading(y: number, exact: Fraction | null, brief: boolean) {
   if (exact) {
     const text = exactText(exact);
@@ -124,6 +125,15 @@ function ordinate(m: Trend, p: Value, brief = false) {
   if (p.y === null) return "无定义";
   if (!brief && m.id === "cubic" && !p.exact) {
     return "= " + coefficient(scaled(m.a, p.x < 0 ? 2 : -2)) + "√" + n(m.a);
+  }
+  if (p.decimal !== undefined) {
+    // Match the existing ordinary/scientific formats, but round in base 10
+    // before numberText would discard the digits that distinguish the sides.
+    const magnitude = Math.abs(p.y);
+    const scientific =
+      magnitude < (brief ? 0.01 : 1e-6) || magnitude >= (brief ? 1e4 : 1e12);
+    const digits = brief ? (scientific ? 2 : 4) : scientific ? 10 : 12;
+    return "≈ " + numberText(decimalNumber(p.decimal, digits), brief);
   }
   return reading(p.y, p.exact, brief);
 }
@@ -198,6 +208,24 @@ function checkRange(m: Trend, b: RangeResult) {
     (m.id === "absolute" ? "折点" : "驻点") +
     "的函数值，保留并列的取点。"
   );
+}
+
+function rangeQuestion(b: RangeResult) {
+  if (!b.domain.length)
+    return "把一个端点移入定义域，再检查另一个端点能否代入原函数。";
+  if (b.l === b.r)
+    return "把两个端点向两边分开，再检查有无驻点或折点落在它们之间。";
+  if (b.min.status === "all")
+    return "函数恒定时，除表中的点以外，哪些点也能取到最大值和最小值？";
+  if (b.domain.length > 1)
+    return "区间内部有缺口。从两侧靠近它时，函数值怎样变化？只比较端点够吗？";
+  if (!b.domain[0].lc || !b.domain[0].rc) {
+    const side = !b.domain[0].lc ? "左端" : "右端";
+    return side + "点不在定义域内。沿有效区间靠近开端点时，函数值怎样变化？";
+  }
+  if (b.max.points.length > 1 || b.min.points.length > 1)
+    return "哪些点的函数值并列最大或并列最小？写出每个对应的 x，再对照表格。";
+  return "比较两端的函数值。区间内部还有需要检查的驻点或折点吗？";
 }
 
 export function lesson(m: Trend, p: TrendPoint, b: RangeResult) {
@@ -285,11 +313,7 @@ export function lesson(m: Trend, p: TrendPoint, b: RangeResult) {
         : reading(p.d, p.slope, true),
     notice,
     signCheck: extremaChecks[m.id],
-    rangeCheck: !b.domain.length
-      ? "把一个端点移入定义域，再检查另一个端点能否代入原函数。"
-      : b.l === b.r
-        ? "把两个端点向两边分开，再检查有无驻点或折点落在它们之间。"
-        : "检查未列入表中的端点。函数在这里有定义吗？再从区间内部靠近它，观察函数值的变化。",
+    rangeCheck: rangeQuestion(b),
     domain: list(m.domain),
     roots,
     proof:
