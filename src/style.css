@@ -4324,3 +4324,9 @@ dd {
     margin: 2px 0;
   }
 }
+
+/* An overlaid keyboard can leave less room than the sticky graph.
+   Return the complete board to the normal scroll flow while editing. */
+main.wrap[data-short-view] .experiment .board {
+  position: static;
+}
