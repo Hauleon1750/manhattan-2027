@@ -4334,7 +4334,8 @@ test("导数应用 · 知识目录、模型工厂、方法库与自由实验室�
     .filter({ has: page.locator('a[href^="#extrema?example="]') });
   await expect(demos).toHaveCount(3);
   await action(demos.nth(1).locator("summary"), info);
-  await expect(demos.nth(1).locator("li")).toHaveCount(4);
+  await expect(demos.nth(1).locator("li")).toHaveCount(6);
+  await expect(demos.nth(1).locator("li").last()).toContainText("易错点");
   await action(demos.nth(1).locator("a"), info);
   await expect(page.locator("h1")).toHaveText(extremaTitle);
   await expect(page.locator("#num-a")).toHaveValue("2");
@@ -4350,7 +4351,8 @@ test("导数应用 · 知识目录、模型工厂、方法库与自由实验室�
   const lab = page.getByRole("button", { name: extremaTitle });
   await action(lab, info);
   await action(page.locator("[data-demo='2']"), info);
-  await expect(page.locator(".ex-solution li")).toHaveCount(4);
+  await expect(page.locator(".ex-solution li")).toHaveCount(6);
+  await expect(page.locator(".ex-solution li").last()).toContainText("易错点");
   await expect(page.locator("#num-a")).toHaveValue("0.5");
   await action(page.getByRole("button", { name: derivativeTitle }), info);
   await expect(page.locator(".dt-plot svg")).toBeVisible();
