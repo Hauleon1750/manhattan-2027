@@ -2,10 +2,12 @@ import "./style.css";
 import { models } from "./models";
 import { chapters, chapter, methods } from "./content";
 import { icon } from "./ui/icons";
+import { readingHistory } from "./ui/reading.ts";
 import { chapterOptions, companion, lesson, library } from "./ui/study.ts";
 import type { Model } from "./ui/controls";
 const main = document.querySelector("main")!;
 const nav = document.querySelector("nav")!;
+const visits = readingHistory(main);
 const theme = document.querySelector<HTMLButtonElement>("#theme")!;
 const system = matchMedia("(prefers-color-scheme: dark)");
 let preference: string | null = null;
@@ -87,6 +89,7 @@ function mount(m: Model, example?: string) {
   dispose = m.mount(main.querySelector(".experiment")!, example);
 }
 function route() {
+  const place = visits.enter();
   dispose?.();
   dispose = undefined;
   const [hash, example] = location.hash.slice(1).split("?example=");
@@ -104,6 +107,9 @@ function route() {
         .filter((m) => m.model === model.id)
         .map((m) => lesson(m))
         .join("");
+    visits.backLink((id) =>
+      pages.includes(id as Page) ? routes[id as Page] : "上个实验",
+    );
     mount(model, example);
   } else if (active === "home") {
     main.innerHTML =
@@ -123,7 +129,7 @@ function route() {
     main.innerHTML =
       intro(routes[active], "查解法、读释义，再用实验验证。") +
       '<div class="study-library"></div>';
-    library(main.querySelector(".study-library")!, models);
+    library(main.querySelector(".study-library")!, models, place);
   } else {
     main.innerHTML =
       `<div class="intro lab-intro"><h1>${routes.lab}</h1><select class="study-chapter" aria-label="选择实验章节">${chapterOptions(models)}</select><p>自由切换实验，切换时参数恢复默认值。</p></div>` +
@@ -161,12 +167,19 @@ function route() {
         }),
     );
     if (tabs.length % 2) tabs[tabs.length - 1].classList.add("last-single");
-    choose(0);
+    choose(place && place.tab >= 0 ? place.tab : 0);
+    if (place?.chapter) {
+      scope.value = place.chapter;
+      scope.dispatchEvent(new Event("change"));
+    }
   }
-  window.scrollTo(0, 0);
+  visits.restore(place);
 }
-window.addEventListener("hashchange", () => {
+function navigate() {
+  if (visits.isCurrent()) return;
   route();
   main.focus({ preventScroll: true });
-});
+}
+window.addEventListener("popstate", navigate);
+window.addEventListener("hashchange", navigate);
 route();

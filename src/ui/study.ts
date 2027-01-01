@@ -77,7 +77,11 @@ export function chapterOptions(models: Model[]) {
   return '<option value="">全部章节</option>' + options;
 }
 
-export function library(root: HTMLElement, models: Model[]) {
+export function library(
+  root: HTMLElement,
+  models: Model[],
+  place?: { query: string; chapter: string; glossary: boolean },
+) {
   const byId = new Map(models.map((m) => [m.id, m]));
   const prepare = (m: Model, markup: string, ...content: string[]) => ({
     markup,
@@ -159,5 +163,10 @@ export function library(root: HTMLElement, models: Model[]) {
     filter();
     input.focus({ preventScroll: true });
   };
+  if (place) {
+    input.value = place.query;
+    scope.value = place.chapter;
+  }
   filter();
+  if (place?.glossary) switches[1].click();
 }
